@@ -1,0 +1,111 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { easeOutExpo } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+type Side = "left" | "right" | "top" | "bottom";
+
+export interface SheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  side?: Side;
+  children?: React.ReactNode;
+  className?: string;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+}
+
+const sideStyles: Record<Side, string> = {
+  left: "left-0 top-0 h-full w-[min(90vw,24rem)] border-r",
+  right: "right-0 top-0 h-full w-[min(90vw,24rem)] border-l",
+  top: "left-0 top-0 w-full max-h-[90vh] border-b",
+  bottom: "left-0 bottom-0 w-full max-h-[90vh] border-t",
+};
+
+const sideMotion: Record<Side, { from: object; to: object }> = {
+  left: { from: { x: "-100%" }, to: { x: 0 } },
+  right: { from: { x: "100%" }, to: { x: 0 } },
+  top: { from: { y: "-100%" }, to: { y: 0 } },
+  bottom: { from: { y: "100%" }, to: { y: 0 } },
+};
+
+export function Sheet({
+  open,
+  onOpenChange,
+  side = "right",
+  children,
+  className,
+  title,
+  description,
+}: SheetProps) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onOpenChange]);
+
+  const m = sideMotion[side];
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <div className="fixed inset-0 z-50">
+          <motion.div
+            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => onOpenChange(false)}
+            aria-hidden
+          />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            initial={m.from}
+            animate={m.to}
+            exit={m.from}
+            transition={{ duration: 0.4, ease: easeOutExpo }}
+            className={cn(
+              "absolute flex flex-col bg-cream-50 border-ink/10 text-ink shadow-2xl",
+              sideStyles[side],
+              className,
+            )}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-ink/10 p-6">
+              <div>
+                {title ? (
+                  <h2 className="font-display text-xl tracking-tight">
+                    {title}
+                  </h2>
+                ) : null}
+                {description ? (
+                  <p className="mt-1 text-sm text-ink-muted">{description}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                aria-label="Close"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">{children}</div>
+          </motion.aside>
+        </div>
+      ) : null}
+    </AnimatePresence>
+  );
+}

@@ -1,0 +1,214 @@
+/* eslint-disable @next/next/no-img-element */
+// Shared layout for ImageResponse-based OG images. Keep CSS to flex,
+// background colors, padding, fontSize, and color — that's what next/og supports.
+
+import * as React from "react";
+
+export const OG_SIZE = { width: 1200, height: 630 } as const;
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  badge?: string;
+  metaLine?: string;
+  imageUrl?: string | null;
+}
+
+export function OgTemplate({
+  eyebrow,
+  title,
+  badge,
+  metaLine,
+  imageUrl,
+}: Props) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        background: "#FAF7F2",
+        position: "relative",
+      }}
+    >
+      {imageUrl ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 540,
+            display: "flex",
+          }}
+        >
+          <img
+            src={imageUrl}
+            alt=""
+            width={540}
+            height={630}
+            style={{ width: 540, height: 630, objectFit: "cover" }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 200,
+              background: "linear-gradient(to right, #FAF7F2, transparent)",
+            }}
+          />
+        </div>
+      ) : null}
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          padding: 64,
+          width: imageUrl ? 720 : "100%",
+          height: "100%",
+          position: "relative",
+        }}
+      >
+        {/* Logo wordmark */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          <div
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              background: "#11110F",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                width: 12,
+                height: 12,
+                borderRadius: 6,
+                background: "#FAF7F2",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: 4,
+                right: 4,
+                width: 14,
+                height: 14,
+                borderRadius: 7,
+                background: "#E2725B",
+                border: "3px solid #FAF7F2",
+              }}
+            />
+          </div>
+          <div
+            style={{
+              fontSize: 36,
+              fontWeight: 600,
+              color: "#11110F",
+              letterSpacing: -0.5,
+              display: "flex",
+            }}
+          >
+            paw<span style={{ color: "#E2725B", fontStyle: "italic" }}>haven</span>
+          </div>
+        </div>
+
+        {/* Eyebrow */}
+        <div
+          style={{
+            marginTop: "auto",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <div
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 4,
+              background: "#E2725B",
+            }}
+          />
+          <div
+            style={{
+              fontSize: 18,
+              fontWeight: 500,
+              color: "#5C5A53",
+              letterSpacing: 3,
+              textTransform: "uppercase",
+            }}
+          >
+            {eyebrow}
+          </div>
+        </div>
+
+        {/* Title */}
+        <div
+          style={{
+            marginTop: 24,
+            fontSize: 84,
+            lineHeight: 1,
+            letterSpacing: -2,
+            color: "#11110F",
+            fontWeight: 600,
+            display: "flex",
+            maxWidth: imageUrl ? 600 : 1000,
+          }}
+        >
+          {title}
+        </div>
+
+        {/* Meta line */}
+        <div
+          style={{
+            marginTop: 32,
+            display: "flex",
+            alignItems: "center",
+            gap: 16,
+          }}
+        >
+          {badge ? (
+            <div
+              style={{
+                display: "flex",
+                fontSize: 18,
+                color: "#FAF7F2",
+                background: "#11110F",
+                padding: "8px 18px",
+                borderRadius: 999,
+                letterSpacing: 0.5,
+              }}
+            >
+              {badge}
+            </div>
+          ) : null}
+          {metaLine ? (
+            <div
+              style={{
+                fontSize: 22,
+                color: "#5C5A53",
+                display: "flex",
+              }}
+            >
+              {metaLine}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

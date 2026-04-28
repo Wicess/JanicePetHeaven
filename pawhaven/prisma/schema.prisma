@@ -1,0 +1,804 @@
+// Pawhaven — full data model
+// Auth tables (Account / Session / VerificationToken) will be added in Step 9
+// when NextAuth is installed.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================
+// Users & roles
+// =============================================================
+
+enum Role {
+  ADOPTER
+  FOSTER
+  VOLUNTEER
+  STAFF
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  phone         String?
+  role          Role      @default(ADOPTER)
+  emailVerified DateTime?
+
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  state        String?
+  postalCode   String?
+  country      String?   @default("US")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications        Application[]
+  reviewedApplications Application[] @relation("ApplicationReviewer")
+  savedPets           SavedPet[]
+  savedSearches       SavedSearch[]
+  fosterProfile       FosterProfile?
+  volunteer           Volunteer?
+  donations           Donation[]
+  orders              Order[]
+  carts               Cart[]
+  blogPosts           BlogPost[]
+  eventRsvps          EventRsvp[]
+  auditLogs           AuditLog[]
+  sessions            Session[]
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// =============================================================
+// Pets
+// =============================================================
+
+enum Species {
+  DOG
+  CAT
+  OTHER
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum SizeCategory {
+  TOY
+  SMALL
+  MEDIUM
+  LARGE
+  GIANT
+}
+
+enum EnergyLevel {
+  LOW
+  MEDIUM
+  HIGH
+  VERY_HIGH
+}
+
+enum Compatibility {
+  YES
+  NO
+  UNKNOWN
+  WITH_TRAINING
+}
+
+enum PetStatus {
+  INTAKE
+  MEDICAL_HOLD
+  AVAILABLE
+  PENDING
+  ADOPTED
+  FOSTERED
+  RETURNED
+  ARCHIVED
+}
+
+enum IntakeSource {
+  STRAY
+  OWNER_SURRENDER
+  TRANSFER
+  BORN_IN_CARE
+  RETURN
+}
+
+model Pet {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  name           String
+  species        Species      @default(DOG)
+  breedPrimary   String?
+  breedSecondary String?
+  sex            Sex          @default(UNKNOWN)
+  ageMonths      Int?
+  size           SizeCategory @default(MEDIUM)
+  weightLbs      Decimal?     @db.Decimal(6, 2)
+  color          String?
+
+  bio              String?  @db.Text
+  temperamentNotes String?  @db.Text
+
+  energyLevel       EnergyLevel   @default(MEDIUM)
+  goodWithKids      Compatibility @default(UNKNOWN)
+  goodWithDogs      Compatibility @default(UNKNOWN)
+  goodWithCats      Compatibility @default(UNKNOWN)
+  isHouseTrained    Boolean       @default(false)
+  hasSpecialNeeds   Boolean       @default(false)
+  specialNeedsNotes String?       @db.Text
+
+  status         PetStatus     @default(INTAKE)
+  intakeDate     DateTime      @default(now())
+  intakeSource   IntakeSource  @default(STRAY)
+  holdUntil      DateTime?
+  adoptionFeeCents Int        @default(0)
+
+  microchipId         String?
+  isSpayedNeutered    Boolean   @default(false)
+  sterilizationDate   DateTime?
+
+  shelterCity   String?
+  shelterState  String?
+  shelterZip    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media          PetMedia[]
+  medical        MedicalRecord[]
+  vaccinations   VaccinationRecord[]
+  applications   Application[]
+  fosterAssignments FosterAssignment[]
+  savedBy        SavedPet[]
+
+  @@index([status])
+  @@index([species, status])
+  @@index([size])
+  @@index([shelterZip])
+  @@index([createdAt])
+}
+
+enum MediaType {
+  PHOTO
+  VIDEO
+}
+
+model PetMedia {
+  id        String    @id @default(cuid())
+  petId     String
+  url       String
+  type      MediaType @default(PHOTO)
+  altText   String?
+  sortOrder Int       @default(0)
+  isPrimary Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, sortOrder])
+}
+
+enum MedicalRecordType {
+  EXAM
+  TREATMENT
+  SURGERY
+  MEDICATION
+  NOTE
+  OTHER
+}
+
+model MedicalRecord {
+  id         String            @id @default(cuid())
+  petId      String
+  type       MedicalRecordType @default(NOTE)
+  title      String
+  notes      String?           @db.Text
+  recordedAt DateTime          @default(now())
+  vetName    String?
+  cost       Decimal?          @db.Decimal(10, 2)
+  createdAt  DateTime          @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, recordedAt])
+}
+
+model VaccinationRecord {
+  id             String   @id @default(cuid())
+  petId          String
+  vaccine        String
+  administeredAt DateTime
+  dueAt          DateTime?
+  lotNumber      String?
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, dueAt])
+}
+
+// =============================================================
+// Adoption applications
+// =============================================================
+
+enum HousingType {
+  HOUSE
+  APARTMENT
+  CONDO
+  TOWNHOUSE
+  MOBILE
+  FARM
+  OTHER
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  DECLINED
+  ON_HOLD
+  WITHDRAWN
+  COMPLETED
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  petId       String
+  applicantId String
+  status      ApplicationStatus @default(DRAFT)
+
+  housingType    HousingType?
+  ownsHome       Boolean?
+  landlordName   String?
+  landlordPhone  String?
+  hasYard        Boolean?
+  hasFence       Boolean?
+  fenceHeightFt  Int?
+
+  householdSize Int?
+  hasChildren   Boolean?
+  childrenAges  String?
+  currentPets   String? @db.Text
+  pastPets      String? @db.Text
+
+  vetName       String?
+  vetPhone      String?
+
+  workSchedule  String?
+  hoursAlone    Int?
+  fitNarrative  String? @db.Text
+
+  draftSavedAt DateTime?
+  submittedAt  DateTime?
+
+  reviewedById   String?
+  reviewedAt     DateTime?
+  decisionNotes  String?  @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet         Pet                  @relation(fields: [petId], references: [id], onDelete: Cascade)
+  applicant   User                 @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  reviewer    User?                @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  meetGreets  MeetGreet[]
+  contract    AdoptionContract?
+  checkIns    PostAdoptionCheckIn[]
+
+  @@index([petId, status])
+  @@index([applicantId, status])
+  @@index([status, submittedAt])
+}
+
+enum MeetGreetMode {
+  IN_PERSON
+  VIDEO
+}
+
+enum MeetGreetStatus {
+  SCHEDULED
+  COMPLETED
+  NO_SHOW
+  CANCELED
+  RESCHEDULED
+}
+
+model MeetGreet {
+  id            String          @id @default(cuid())
+  applicationId String
+  scheduledAt   DateTime
+  mode          MeetGreetMode   @default(IN_PERSON)
+  location      String?
+  videoUrl      String?
+  status        MeetGreetStatus @default(SCHEDULED)
+  notes         String?         @db.Text
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, scheduledAt])
+}
+
+model AdoptionContract {
+  id            String   @id @default(cuid())
+  applicationId String   @unique
+  signedAt      DateTime @default(now())
+  signedName    String
+  feeCents      Int
+  contractUrl   String?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+enum CheckInMilestone {
+  THREE_DAYS
+  THREE_WEEKS
+  THREE_MONTHS
+}
+
+model PostAdoptionCheckIn {
+  id            String           @id @default(cuid())
+  applicationId String
+  milestone     CheckInMilestone
+  submittedAt   DateTime         @default(now())
+  notes         String?          @db.Text
+  concernsFlag  Boolean          @default(false)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, milestone])
+}
+
+// =============================================================
+// Saved searches & saved pets (adopter dashboard)
+// =============================================================
+
+model SavedPet {
+  id        String   @id @default(cuid())
+  userId    String
+  petId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet  Pet  @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, petId])
+}
+
+model SavedSearch {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  queryJson     Json
+  alertsEnabled Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// =============================================================
+// Foster network
+// =============================================================
+
+enum FosterStatus {
+  PENDING
+  ACTIVE
+  ON_BREAK
+  INACTIVE
+}
+
+enum FosterAssignmentStatus {
+  ACTIVE
+  RETURNED
+  ADOPTED_BY_FOSTER
+  TRANSFERRED
+}
+
+model FosterProfile {
+  id          String       @id @default(cuid())
+  userId      String       @unique
+  status      FosterStatus @default(PENDING)
+  capacity    Int          @default(1)
+  hasYard     Boolean?
+  hasOtherPets Boolean?
+  notes       String?      @db.Text
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments FosterAssignment[]
+}
+
+model FosterAssignment {
+  id        String                 @id @default(cuid())
+  fosterId  String
+  petId     String
+  startDate DateTime               @default(now())
+  endDate   DateTime?
+  status    FosterAssignmentStatus @default(ACTIVE)
+  notes     String?                @db.Text
+
+  foster FosterProfile @relation(fields: [fosterId], references: [id], onDelete: Cascade)
+  pet    Pet           @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([fosterId, status])
+  @@index([petId, status])
+}
+
+// =============================================================
+// Volunteers & events
+// =============================================================
+
+enum VolunteerStatus {
+  APPLIED
+  ACTIVE
+  INACTIVE
+}
+
+model Volunteer {
+  id           String          @id @default(cuid())
+  userId       String          @unique
+  status       VolunteerStatus @default(APPLIED)
+  skills       String[]
+  availability String?         @db.Text
+  notes        String?         @db.Text
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shifts VolunteerShift[]
+}
+
+enum EventType {
+  ADOPTION_FAIR
+  MEET_AND_GREET
+  FUNDRAISER
+  VACCINATION_DRIVE
+  COMMUNITY
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String?   @db.Text
+  startTime   DateTime
+  endTime     DateTime
+  location    String?
+  capacity    Int?
+  type        EventType @default(COMMUNITY)
+  coverImage  String?
+  isPublished Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  rsvps  EventRsvp[]
+  shifts VolunteerShift[]
+
+  @@index([startTime])
+  @@index([isPublished, startTime])
+}
+
+model EventRsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  partySize Int      @default(1)
+  attending Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+model VolunteerShift {
+  id          String   @id @default(cuid())
+  volunteerId String
+  eventId     String?
+  role        String
+  startTime   DateTime
+  endTime     DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([volunteerId, startTime])
+}
+
+// =============================================================
+// Donations
+// =============================================================
+
+enum DonationFrequency {
+  ONE_TIME
+  MONTHLY
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+model Donation {
+  id              String            @id @default(cuid())
+  userId          String?
+  amountCents     Int
+  currency        String            @default("USD")
+  frequency       DonationFrequency @default(ONE_TIME)
+  status          PaymentStatus     @default(PENDING)
+  stripePaymentId String?           @unique
+  donorName       String?
+  donorEmail      String?
+  message         String?           @db.Text
+  createdAt       DateTime          @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+// =============================================================
+// Shop
+// =============================================================
+
+model ProductCategory {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String? @db.Text
+  image       String?
+  sortOrder   Int     @default(0)
+
+  products Product[]
+}
+
+model Product {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  name          String
+  description   String? @db.Text
+  shortDescription String?
+  categoryId    String?
+  basePriceCents Int
+  isActive      Boolean @default(true)
+  isFeatured    Boolean @default(false)
+  images        String[]
+  tags          String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category ProductCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  variants ProductVariant[]
+
+  @@index([isActive, isFeatured])
+  @@index([categoryId])
+}
+
+model ProductVariant {
+  id            String  @id @default(cuid())
+  productId     String
+  sku           String  @unique
+  name          String
+  optionValues  Json
+  priceCents    Int
+  inventoryQty  Int     @default(0)
+  weightOz      Decimal? @db.Decimal(8, 2)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String?
+  sessionId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  SHIPPED
+  DELIVERED
+  CANCELED
+  REFUNDED
+}
+
+model Order {
+  id     String      @id @default(cuid())
+  number String      @unique
+  userId String?
+  email  String
+  status OrderStatus @default(PENDING)
+
+  subtotalCents Int
+  shippingCents Int     @default(0)
+  taxCents      Int     @default(0)
+  totalCents    Int
+  currency      String  @default("USD")
+  discountCode  String?
+
+  shippingName       String?
+  shippingLine1      String?
+  shippingLine2      String?
+  shippingCity       String?
+  shippingState      String?
+  shippingPostalCode String?
+  shippingCountry    String? @default("US")
+
+  stripePaymentIntentId String? @unique
+  paidAt               DateTime?
+  shippedAt            DateTime?
+  trackingNumber       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id            String @id @default(cuid())
+  orderId       String
+  variantId     String?
+  productName   String
+  variantName   String?
+  unitPriceCents Int
+  quantity      Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+// =============================================================
+// Blog
+// =============================================================
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model BlogCategory {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String?
+
+  posts BlogPost[]
+}
+
+model BlogPost {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  title        String
+  excerpt      String?    @db.Text
+  contentMdx   String     @db.Text
+  coverImage   String?
+  authorId     String?
+  categoryId   String?
+  status       BlogStatus @default(DRAFT)
+  publishedAt  DateTime?
+  readingTimeMin Int?
+  tags         String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author   User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  category BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+model Subscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  source         String?
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+// =============================================================
+// System
+// =============================================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  body      String   @db.Text
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([handled, createdAt])
+}

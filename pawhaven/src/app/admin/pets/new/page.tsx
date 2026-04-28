@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { PetForm } from "@/components/admin/pet-form";
+
+export const metadata = { title: "New intake" };
+
+export default function NewPetPage() {
+  return (
+    <div className="container py-10 md:py-14">
+      <Link
+        href="/admin/pets"
+        className="inline-flex items-center gap-1 text-sm text-ink-muted transition hover:text-ink"
+      >
+        <ChevronLeft className="h-4 w-4" />
+        Back to pets
+      </Link>
+      <header className="mt-6">
+        <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
+          Admin
+        </span>
+        <h1 className="mt-2 font-display text-4xl tracking-tight md:text-5xl">
+          New intake
+        </h1>
+        <p className="mt-2 text-sm text-ink-muted">
+          Create the record now — you can add photos and medical history right
+          after.
+        </p>
+      </header>
+
+      <div className="mt-10">
+        <PetForm />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: ["./src/**/*.{ts,tsx,mdx}"],
+  darkMode: "class",
+  theme: {
+    container: {
+      center: true,
+      padding: {
+        DEFAULT: "1.25rem",
+        md: "2rem",
+        lg: "2.5rem",
+      },
+      screens: {
+        "2xl": "1400px",
+      },
+    },
+    extend: {
+      colors: {
+        cream: {
+          50: "#FCFAF6",
+          100: "#FAF7F2",
+          200: "#F2EBE0",
+          300: "#E8DCC9",
+        },
+        ink: {
+          DEFAULT: "#11110F",
+          soft: "#2A2924",
+          muted: "#5C5A53",
+        },
+        terracotta: {
+          DEFAULT: "#E2725B",
+          dark: "#C95A45",
+          light: "#F2A78F",
+        },
+        sage: {
+          DEFAULT: "#B7C4A6",
+          dark: "#94A584",
+          light: "#D5DEC8",
+        },
+      },
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+      },
+      borderRadius: {
+        "4xl": "2rem",
+      },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

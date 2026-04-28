@@ -1,0 +1,31 @@
+import { ImageResponse } from "next/og";
+import { db } from "@/lib/db";
+import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
+
+export const alt = "Pawhaven blog post";
+export const size = OG_SIZE;
+export const contentType = "image/png";
+
+interface Props {
+  params: { slug: string };
+}
+
+export default async function PostOgImage({ params }: Props) {
+  const post = await db.blogPost.findUnique({
+    where: { slug: params.slug },
+    include: { category: true },
+  });
+
+  return new ImageResponse(
+    (
+      <OgTemplate
+        eyebrow={`Journal · ${post?.category?.name ?? "Pawhaven"}`}
+        title={post?.title ?? "Pawhaven Journal"}
+        badge={post?.readingTimeMin ? `${post.readingTimeMin} min read` : "Read"}
+        metaLine={post?.excerpt ?? undefined}
+        imageUrl={post?.coverImage ?? null}
+      />
+    ),
+    size,
+  );
+}

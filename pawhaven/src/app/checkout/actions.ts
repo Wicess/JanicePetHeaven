@@ -1,0 +1,125 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import { loadCart, clearCartCookie } from "@/lib/cart";
+
+const schema = z.object({
+  email: z.string().email("Enter a valid email"),
+  name: z.string().min(2, "Required"),
+  addressLine1: z.string().min(2, "Required"),
+  addressLine2: z.string().optional().or(z.literal("")),
+  city: z.string().min(2, "Required"),
+  state: z.string().min(2).max(2),
+  postalCode: z.string().min(3),
+  notes: z.string().optional().or(z.literal("")),
+});
+
+export type CheckoutState =
+  | { ok: false; error?: string }
+  | { ok: true };
+
+function generateOrderNumber(): string {
+  const ts = Date.now().toString(36).toUpperCase().slice(-5);
+  const r = Math.floor(Math.random() * 0x46415).toString(36).toUpperCase().padStart(4, "0");
+  return `PWH-${ts}-${r}`;
+}
+
+export async function placeOrder(
+  _prev: CheckoutState,
+  formData: FormData,
+): Promise<CheckoutState> {
+  const parsed = schema.safeParse({
+    email: formData.get("email"),
+    name: formData.get("name"),
+    addressLine1: formData.get("addressLine1"),
+    addressLine2: formData.get("addressLine2") ?? "",
+    city: formData.get("city"),
+    state: formData.get("state"),
+    postalCode: formData.get("postalCode"),
+    notes: formData.get("notes") ?? "",
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
+  }
+  const data = parsed.data;
+
+  const cart = await loadCart();
+  if (!cart || cart.items.length === 0) {
+    return { ok: false, error: "Your cart is empty." };
+  }
+
+  const session = await getSession();
+
+  const subtotalCents = cart.subtotalCents;
+  const shippingCents = subtotalCents >= 5000 ? 0 : 700;
+  const totalCents = subtotalCents + shippingCents;
+
+  const number = generateOrderNumber();
+
+  const order = await db.$transaction(async (tx) => {
+    const created = await tx.order.create({
+      data: {
+        number,
+        userId: session?.id ?? null,
+        email: data.email.toLowerCase(),
+        status: "PAID", // demo mode — real Stripe sets this on webhook
+        subtotalCents,
+        shippingCents,
+        totalCents,
+        currency: "USD",
+        shippingName: data.name,
+        shippingLine1: data.addressLine1,
+        shippingLine2: data.addressLine2 || null,
+        shippingCity: data.city,
+        shippingState: data.state.toUpperCase(),
+        shippingPostalCode: data.postalCode,
+        paidAt: new Date(),
+      },
+    });
+
+    for (const item of cart.items) {
+      await tx.orderItem.create({
+        data: {
+          orderId: created.id,
+          variantId: item.variantId,
+          productName: item.productName,
+          variantName: item.variantName,
+          unitPriceCents: item.unitPriceCents,
+          quantity: item.quantity,
+        },
+      });
+
+      // Decrement inventory
+      await tx.productVariant.update({
+        where: { id: item.variantId },
+        data: { inventoryQty: { decrement: item.quantity } },
+      });
+    }
+
+    // Empty the cart server-side
+    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+
+    return created;
+  });
+
+  await db.auditLog.create({
+    data: {
+      actorId: session?.id ?? null,
+      action: "order.placed",
+      entity: "Order",
+      entityId: order.id,
+      metadata: { number: order.number, totalCents: order.totalCents },
+    },
+  });
+
+  await clearCartCookie();
+  revalidatePath("/", "layout");
+  redirect(`/orders/${order.number}`);
+}

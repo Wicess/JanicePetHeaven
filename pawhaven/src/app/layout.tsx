@@ -1,0 +1,76 @@
+import type { Metadata, Viewport } from "next";
+import { Geist, Fraunces } from "next/font/google";
+import "./globals.css";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { ConditionalChrome } from "@/components/layout/conditional-chrome";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getSession } from "@/lib/auth";
+import { getCartItemCount } from "@/lib/cart";
+import { baseMetadata, siteJsonLd } from "@/lib/seo";
+
+const sans = Geist({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const display = Fraunces({
+  variable: "--font-display",
+  subsets: ["latin"],
+  display: "swap",
+  axes: ["SOFT", "WONK", "opsz"],
+});
+
+export const metadata: Metadata = baseMetadata;
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#11110F" },
+  ],
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const [user, cartCount] = await Promise.all([
+    getSession(),
+    getCartItemCount(),
+  ]);
+  return (
+    <html
+      lang="en-US"
+      className={`${sans.variable} ${display.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+        <meta name="apple-mobile-web-app-title" content="Pawhaven" />
+      </head>
+      <body className="min-h-full flex flex-col bg-cream-100 text-ink">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2 focus:text-cream-50"
+        >
+          Skip to content
+        </a>
+        <JsonLd data={siteJsonLd()} id="site" />
+        <ConditionalChrome>
+          <SiteHeader user={user} cartCount={cartCount} />
+        </ConditionalChrome>
+        <div id="main" className="flex flex-1 flex-col">
+          {children}
+        </div>
+        <ConditionalChrome>
+          <SiteFooter />
+        </ConditionalChrome>
+      </body>
+    </html>
+  );
+}
