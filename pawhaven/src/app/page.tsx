@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { Hero } from "@/components/marketing/hero";
+import { CategoryGrid } from "@/components/marketing/category-grid";
 import { FeaturedPets } from "@/components/marketing/featured-pets";
-import { HowItWorks } from "@/components/marketing/how-it-works";
-import { ImpactBand } from "@/components/marketing/impact-band";
-import { BlogTeaser } from "@/components/marketing/blog-teaser";
-import { ShopTeaser } from "@/components/marketing/shop-teaser";
+import { ImpactStrip } from "@/components/marketing/impact-strip";
+import { ShopGrid } from "@/components/marketing/shop-grid";
+import { EditorialGrid } from "@/components/marketing/editorial-grid";
 import { EventsStrip } from "@/components/marketing/events-strip";
 import { DonateCta } from "@/components/marketing/donate-cta";
 
@@ -50,8 +50,9 @@ export default async function Home() {
     }),
     db.product.findMany({
       where: { isActive: true },
+      include: { category: true },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 5,
+      take: 4,
     }),
     db.event.findMany({
       where: { isPublished: true, startTime: { gte: new Date() } },
@@ -92,23 +93,28 @@ export default async function Home() {
     isSaved: savedIds.has(pet.id),
   }));
 
-  const blogTeasers = posts.map((p) => ({
+  const editorialPosts = posts.map((p) => ({
     slug: p.slug,
     title: p.title,
     excerpt: p.excerpt,
     coverImage: p.coverImage,
     readingTimeMin: p.readingTimeMin,
+    publishedAt: p.publishedAt,
     category: p.category
       ? { name: p.category.name, slug: p.category.slug }
       : null,
   }));
 
-  const shopProducts = products.map((p) => ({
+  const productCards = products.map((p) => ({
     slug: p.slug,
     name: p.name,
     shortDescription: p.shortDescription,
     basePriceCents: p.basePriceCents,
     images: p.images,
+    isFeatured: p.isFeatured,
+    category: p.category
+      ? { name: p.category.name, slug: p.category.slug }
+      : null,
   }));
 
   const eventTeasers = events.map((e) => ({
@@ -129,13 +135,13 @@ export default async function Home() {
   ];
 
   return (
-    <main className="grain flex-1">
+    <main className="flex-1">
       <Hero petCount={petCount} />
+      <CategoryGrid />
       <FeaturedPets pets={petCards} />
-      <HowItWorks />
-      <ImpactBand stats={stats} />
-      <ShopTeaser products={shopProducts} />
-      <BlogTeaser posts={blogTeasers} />
+      <ImpactStrip stats={stats} />
+      <ShopGrid products={productCards} />
+      <EditorialGrid posts={editorialPosts} />
       <EventsStrip events={eventTeasers} />
       <DonateCta />
     </main>

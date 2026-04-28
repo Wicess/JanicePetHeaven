@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ConditionalChrome } from "@/components/layout/conditional-chrome";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
@@ -61,6 +62,9 @@ export default async function RootLayout({
           Skip to content
         </a>
         <JsonLd data={siteJsonLd()} id="site" />
+        <ConditionalChrome>
+          <ScrollProgress />
+        </ConditionalChrome>
         <ConditionalChrome>
           <SiteHeader user={user} cartCount={cartCount} />
         </ConditionalChrome>
