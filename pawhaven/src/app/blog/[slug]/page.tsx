@@ -71,11 +71,11 @@ export default async function BlogPostPage({ params }: PageProps) {
     dateModified: post.updatedAt.toISOString(),
     author: {
       "@type": post.author ? "Person" : "Organization",
-      name: post.author?.name ?? "Pawhaven",
+      name: post.author?.name ?? "AdoptSphere",
     },
     publisher: {
       "@type": "Organization",
-      name: "Pawhaven",
+      name: "AdoptSphere",
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };

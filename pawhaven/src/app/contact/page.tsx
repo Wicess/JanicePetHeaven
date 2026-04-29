@@ -40,10 +40,10 @@ export default async function ContactPage({ searchParams }: PageProps) {
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 h-4 w-4" />
                   <a
-                    href="mailto:hello@pawhaven.example"
+                    href="mailto:hello@adoptsphere.example"
                     className="hover:text-ink"
                   >
-                    hello@pawhaven.example
+                    hello@adoptsphere.example
                   </a>
                 </li>
                 <li className="flex items-start gap-2">

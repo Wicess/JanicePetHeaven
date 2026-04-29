@@ -23,13 +23,13 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
 
   return (
     <section className="border-t border-ink/10 bg-cream-50">
-      <div className="container py-16 md:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="container py-10 md:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
               Stories & guides
             </span>
-            <h2 className="mt-2 font-display text-4xl leading-[1] tracking-tight md:text-5xl">
+            <h2 className="mt-2 font-display text-3xl leading-[1] tracking-tight sm:text-4xl md:text-5xl">
               Reading for the road home.
             </h2>
           </div>
@@ -41,7 +41,7 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <div className="mt-8 grid gap-8 lg:grid-cols-2">
           {/* Feature */}
           <Link
             href={`/blog/${feature.slug}`}
@@ -91,15 +91,15 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
               <li key={post.slug}>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="group grid grid-cols-[140px_1fr] gap-5 sm:grid-cols-[180px_1fr]"
+                  className="group grid grid-cols-[110px_1fr] gap-4 sm:grid-cols-[180px_1fr] sm:gap-5"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream-200">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-cream-200 sm:rounded-2xl">
                     {post.coverImage ? (
                       <Image
                         src={post.coverImage}
                         alt={post.title}
                         fill
-                        sizes="180px"
+                        sizes="(max-width: 640px) 110px, 180px"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                       />
                     ) : null}
@@ -110,7 +110,7 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
                         {post.category.name}
                       </span>
                     ) : null}
-                    <h3 className="mt-1 font-display text-lg leading-tight tracking-tight md:text-xl">
+                    <h3 className="mt-1 font-display text-base leading-tight tracking-tight sm:text-lg md:text-xl">
                       {post.title}
                     </h3>
                     <p className="mt-2 text-xs text-ink-muted">

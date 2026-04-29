@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//tmp/**)",
+      "Read(//home/wice2/.config/**)",
+      "Read(//home/wice2/**)",
+      "Bash(curl -sS -o /dev/null -w \"logo PNG → %{http_code} \\(%{size_download} bytes, %{content_type}\\)\\\\n\" http://localhost:3000/brand/adoptsphere-logo.png -m 10)",
+      "Bash(curl -sS -o /dev/null -w \"mark PNG → %{http_code} \\(%{size_download} bytes\\)\\\\n\" http://localhost:3000/brand/adoptsphere-mark.png -m 10)",
+      "Bash(curl -sS -o /dev/null -w \"homepage → %{http_code}\\\\n\" http://localhost:3000/ -m 30)",
+      "Bash(curl -sS -o /tmp/hero-page.html -w \"homepage → %{http_code} \\(%{size_download} bytes, %{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/grid-page.html -w \"homepage → %{http_code} \\(%{size_download} bytes, %{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /dev/null -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/hero-page2.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/featured.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/impact.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/featured2.html -w \"homepage → %{http_code}\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sS -o /tmp/impact2.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(curl -sSL -o shop-bg.jpg \"https://images.unsplash.com/photo-1583511655802-41444c8e2089?auto=format&fit=crop&w=2400&q=85\")",
+      "Bash(curl -sSL -o shop-bg.jpg \"https://images.unsplash.com/photo-1601758124510-52d02ddb7cbd?auto=format&fit=crop&w=2400&q=85\")",
+      "Bash(curl -sS -o /tmp/footer.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)"
+    ],
+    "additionalDirectories": [
+      "/home/wice2/Downloads/Pics"
+    ]
+  }
+}

@@ -20,7 +20,7 @@ export const Tag = React.forwardRef<HTMLButtonElement, TagProps>(function Tag(
       type="button"
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium",
+        "inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium md:min-h-0 md:px-3.5 md:py-1.5 md:text-xs",
         "transition-[background-color,border-color,color] duration-200",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100",
         active

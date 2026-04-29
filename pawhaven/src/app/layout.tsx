@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Fraunces } from "next/font/google";
+import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -10,17 +10,18 @@ import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
 
-const sans = Geist({
+const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
+  weight: ["400", "500", "600", "700"],
 });
 
-const display = Fraunces({
+const display = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = baseMetadata;
@@ -52,7 +53,7 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <meta name="apple-mobile-web-app-title" content="Pawhaven" />
+        <meta name="apple-mobile-web-app-title" content="AdoptSphere" />
       </head>
       <body className="min-h-full flex flex-col bg-cream-100 text-ink">
         <a

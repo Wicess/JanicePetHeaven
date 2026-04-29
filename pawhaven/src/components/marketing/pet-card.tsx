@@ -29,10 +29,10 @@ const sizeLabel: Record<string, string> = {
   GIANT: "Giant",
 };
 
-// Cycle pastel backdrops so the grid feels playful (Zooplus-style).
+// Cycle on-brand backdrops so the grid feels editorial without going off-palette.
 const BACKDROPS = [
   "bg-sage/25",
-  "bg-amber-100",
+  "bg-teal-soft",
   "bg-terracotta/15",
   "bg-cream-200",
 ];
@@ -59,15 +59,15 @@ export function PetCard({
     <Link
       href={`/adopt/${pet.slug}`}
       className={cn(
-        "group flex h-full flex-col rounded-[1.75rem] bg-cream-50 p-3",
+        "group flex h-full flex-col rounded-[1.5rem] bg-cream-50 p-2 sm:rounded-[1.75rem] sm:p-3",
         "border border-ink/5 transition-[transform,box-shadow,border-color]",
-        "hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.2)]",
+        "active:scale-[0.99] hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.2)]",
         className,
       )}
     >
       <div
         className={cn(
-          "relative aspect-[4/5] overflow-hidden rounded-[1.25rem]",
+          "relative aspect-[4/5] overflow-hidden rounded-[1rem] sm:rounded-[1.25rem]",
           backdrop,
         )}
       >
@@ -76,6 +76,7 @@ export function PetCard({
             src={pet.primaryPhoto.url}
             alt={pet.primaryPhoto.altText ?? pet.name}
             fill
+            quality={90}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
@@ -102,15 +103,15 @@ export function PetCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 px-2 pb-2 pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="font-display text-xl leading-tight tracking-tight md:text-2xl">
+      <div className="flex flex-1 flex-col gap-2.5 px-1 pb-1 pt-3 sm:gap-3 sm:px-2 sm:pb-2 sm:pt-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="truncate font-display text-lg leading-tight tracking-tight sm:text-xl md:text-2xl">
               {pet.name}
             </h3>
-            <p className="mt-0.5 text-xs text-ink-muted">{breed}</p>
+            <p className="mt-0.5 truncate text-xs text-ink-muted">{breed}</p>
           </div>
-          <span className="rounded-full bg-cream-200 px-2.5 py-1 text-xs font-medium text-ink">
+          <span className="flex-shrink-0 rounded-full bg-cream-200 px-2 py-1 text-[11px] font-medium text-ink sm:px-2.5 sm:text-xs">
             {formatCurrency(pet.adoptionFeeCents)}
           </span>
         </div>
@@ -130,7 +131,7 @@ export function PetCard({
           ) : null}
         </div>
 
-        <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-ink underline-offset-4 group-hover:underline">
+        <span className="mt-auto hidden items-center gap-1 text-sm font-medium text-ink underline-offset-4 group-hover:underline sm:inline-flex">
           Meet {pet.name} <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </div>

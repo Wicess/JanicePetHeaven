@@ -1,66 +1,80 @@
 import Link from "next/link";
-import { Instagram, Facebook, Mail, Phone, MapPin } from "lucide-react";
+import {
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import { footerNav } from "@/lib/nav";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-ink/10 bg-ink text-cream-100">
-      <div className="container py-16 md:py-20">
-        <div className="grid gap-14 lg:grid-cols-[1.2fr_2fr]">
-          <div>
-            <Logo className="text-cream-50 [&_span:first-child]:bg-cream-50 [&_span:first-child]:text-ink" />
-            <p className="mt-6 max-w-sm text-sm text-cream-100/70">
-              A modern adoption platform built so families and dogs can find
-              each other without the bureaucratic swamp. Based in Austin,
-              serving the U.S.
-            </p>
-            <div className="mt-8 grid gap-3 text-sm text-cream-100/80">
-              <a
-                href="mailto:hello@pawhaven.example"
-                className="inline-flex items-center gap-2 hover:text-cream-50"
-              >
-                <Mail className="h-4 w-4" /> hello@pawhaven.example
-              </a>
-              <a
-                href="tel:+15125550135"
-                className="inline-flex items-center gap-2 hover:text-cream-50"
-              >
-                <Phone className="h-4 w-4" /> (512) 555-0135
-              </a>
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4" /> 4205 South Lamar, Austin, TX
-                78704
-              </span>
-            </div>
+    <footer className="relative isolate overflow-hidden bg-ink text-cream-50/80">
+      {/* Soft brand glows for depth */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-teal/15 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-terracotta/12 blur-3xl"
+      />
 
-            <div className="mt-8 max-w-md">
-              <p className="text-xs uppercase tracking-[0.16em] text-cream-100/60">
-                Stay in the loop
-              </p>
-              <p className="mt-2 text-sm text-cream-100/80">
-                Adoption stories, new arrivals, and the occasional rescue
-                update.
-              </p>
-              <div className="mt-4">
-                <NewsletterForm />
-              </div>
-            </div>
+      <div className="container relative py-9 md:py-11">
+        {/* Top — brand + nav */}
+        <div className="grid gap-9 lg:grid-cols-[1fr_2fr] lg:gap-14">
+          {/* Brand block */}
+          <div>
+            <span className="inline-flex rounded-2xl bg-cream-50 px-3 py-2 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.6)]">
+              <Logo />
+            </span>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
+              A modern adoption platform built so families and dogs find each
+              other without the bureaucratic swamp.
+            </p>
+
+            <ul className="mt-5 grid gap-2 text-[13px] text-cream-50/75">
+              <li>
+                <a
+                  href="mailto:hello@adoptsphere.example"
+                  className="inline-flex items-center gap-2 transition hover:text-cream-50"
+                >
+                  <Mail className="h-3.5 w-3.5 text-cream-50/55" />
+                  hello@adoptsphere.example
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+15125550135"
+                  className="inline-flex items-center gap-2 transition hover:text-cream-50"
+                >
+                  <Phone className="h-3.5 w-3.5 text-cream-50/55" />
+                  (512) 555-0135
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-cream-50/55" />
+                4205 South Lamar, Austin, TX 78704
+              </li>
+            </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+          {/* Nav columns */}
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
             {footerNav.map((col) => (
               <div key={col.title}>
-                <p className="text-xs uppercase tracking-[0.16em] text-cream-100/60">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream-50/55">
                   {col.title}
                 </p>
-                <ul className="mt-4 flex flex-col gap-2.5 text-sm">
+                <ul className="mt-3 flex flex-col gap-2 text-[13px]">
                   {col.items.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="text-cream-100/80 transition hover:text-cream-50"
+                        className="text-cream-50/75 transition hover:text-cream-50"
                       >
                         {item.label}
                       </Link>
@@ -72,30 +86,62 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-cream-100/10 pt-8 sm:flex-row sm:items-center">
-          <p className="text-xs text-cream-100/60">
-            © {new Date().getFullYear()} Pawhaven. Made with care for dogs and
-            the people who love them.
+        {/* Inline newsletter — light card on dark surface */}
+        <div className="mt-9 rounded-2xl border border-cream-50/10 bg-cream-50 p-4 md:flex md:items-center md:gap-6 md:p-5">
+          <div className="md:flex-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+              Stay in the loop
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              Adoption stories, new arrivals, the occasional rescue update.
+            </p>
+          </div>
+          <div className="mt-3 md:mt-0 md:w-80">
+            <NewsletterForm />
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-cream-50/10 pt-5 text-[11px] text-cream-50/55 sm:flex-row sm:items-center">
+          <p>
+            © {new Date().getFullYear()} AdoptSphere · Made with care for dogs
+            and the people who love them.
           </p>
-          <div className="flex items-center gap-2">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-cream-100/15 text-cream-100/80 transition hover:border-cream-50/40 hover:text-cream-50"
+          <div className="flex items-center gap-3">
+            <Link href="/privacy" className="transition hover:text-cream-50">
+              Privacy
+            </Link>
+            <span aria-hidden className="text-cream-50/25">·</span>
+            <Link href="/terms" className="transition hover:text-cream-50">
+              Terms
+            </Link>
+            <span aria-hidden className="text-cream-50/25">·</span>
+            <Link
+              href="/accessibility"
+              className="transition hover:text-cream-50"
             >
-              <Instagram className="h-4 w-4" />
-            </a>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-cream-100/15 text-cream-100/80 transition hover:border-cream-50/40 hover:text-cream-50"
-            >
-              <Facebook className="h-4 w-4" />
-            </a>
+              Accessibility
+            </Link>
+            <div className="ml-2 flex items-center gap-2">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="grid h-7 w-7 place-items-center rounded-full border border-cream-50/15 bg-cream-50/[0.04] text-cream-50/70 transition hover:border-cream-50/40 hover:text-cream-50"
+              >
+                <Instagram className="h-3 w-3" />
+              </a>
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="grid h-7 w-7 place-items-center rounded-full border border-cream-50/15 bg-cream-50/[0.04] text-cream-50/70 transition hover:border-cream-50/40 hover:text-cream-50"
+              >
+                <Facebook className="h-3 w-3" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

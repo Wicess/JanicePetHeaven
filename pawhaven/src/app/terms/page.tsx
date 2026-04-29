@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/marketing/legal-page";
 export const metadata: Metadata = {
   title: "Terms of use",
   description:
-    "The rules of the road for using Pawhaven — applying to adopt, fostering, volunteering, donating, or shopping.",
+    "The rules of the road for using AdoptSphere — applying to adopt, fostering, volunteering, donating, or shopping.",
 };
 
 export default function TermsPage() {
@@ -20,7 +20,7 @@ export default function TermsPage() {
           title: "Using the site",
           body: (
             <p>
-              You may use Pawhaven for lawful purposes — to learn about
+              You may use AdoptSphere for lawful purposes — to learn about
               dogs in our care, apply to adopt, foster, volunteer, donate,
               or shop. Don&apos;t scrape, abuse, or attempt to disrupt the
               service. Don&apos;t submit applications under someone
@@ -74,7 +74,7 @@ export default function TermsPage() {
             <p>
               We do our best to provide accurate information about every
               dog, but unknowns sometimes surface. To the fullest extent
-              permitted by law, Pawhaven&apos;s liability for any claim is
+              permitted by law, AdoptSphere&apos;s liability for any claim is
               limited to the fees you&apos;ve paid us in the 12 months
               preceding the claim.
             </p>

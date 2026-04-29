@@ -15,7 +15,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           aria-invalid={invalid || undefined}
           className={cn(
-            "h-11 w-full appearance-none rounded-2xl border bg-cream-50 pl-4 pr-10 text-sm text-ink",
+            "h-12 w-full appearance-none rounded-2xl border bg-cream-50 pl-4 pr-10 text-base text-ink md:text-sm",
             "transition-[border-color,box-shadow] duration-200",
             "focus:outline-none focus:ring-4",
             invalid

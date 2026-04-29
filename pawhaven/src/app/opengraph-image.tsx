@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
 
-export const alt = "Pawhaven — A kinder way to find your dog";
+export const alt = "AdoptSphere — A kinder way to find your dog";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 export function DonateCta() {
   return (
     <section className="border-t border-ink/10">
-      <div className="container py-16 md:py-24">
-        <div className="relative overflow-hidden rounded-[2rem] bg-terracotta text-cream-50">
+      <div className="container py-10 md:py-16">
+        <div className="relative overflow-hidden rounded-[1.5rem] bg-terracotta text-cream-50 md:rounded-[2rem]">
           <div className="absolute inset-0 opacity-25 mix-blend-multiply">
             <Image
               src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=2000&q=80"
@@ -18,16 +18,16 @@ export function DonateCta() {
             />
           </div>
 
-          <div className="relative grid gap-10 p-10 md:grid-cols-[1.1fr_1fr] md:items-center md:p-16">
+          <div className="relative grid gap-8 p-7 sm:gap-10 sm:p-10 md:grid-cols-[1.1fr_1fr] md:items-center md:p-16">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-cream-50/15 px-3 py-1 text-xs uppercase tracking-[0.18em] backdrop-blur">
                 <Heart className="h-3.5 w-3.5" /> Donate
               </span>
-              <h2 className="mt-6 font-display text-4xl leading-[1] tracking-tight md:text-6xl">
+              <h2 className="mt-5 font-display text-3xl leading-[1] tracking-tight sm:text-4xl md:text-6xl">
                 Care doesn&rsquo;t come cheap. <br />
                 Generosity does.
               </h2>
-              <p className="mt-5 max-w-xl text-cream-50/85">
+              <p className="mt-4 max-w-xl text-sm text-cream-50/85 sm:text-base">
                 Every dollar covers vaccines, spay/neuter surgery, or a few
                 extra days of foster care for the dog who isn&rsquo;t ready
                 yet.

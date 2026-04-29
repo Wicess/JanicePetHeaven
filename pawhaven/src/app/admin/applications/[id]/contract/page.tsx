@@ -106,7 +106,7 @@ export default async function ContractPage({ params }: PageProps) {
 
         <section className="mt-10 space-y-5 leading-relaxed text-ink">
           <p>
-            This adoption agreement is entered into between Pawhaven and the
+            This adoption agreement is entered into between AdoptSphere and the
             adopter named above. By signing below, the adopter acknowledges
             and agrees to the following terms.
           </p>
@@ -123,16 +123,16 @@ export default async function ContractPage({ params }: PageProps) {
             </li>
             <li>
               If at any point the adopter is unable to keep the animal, they
-              agree to return the animal to Pawhaven rather than rehome,
+              agree to return the animal to AdoptSphere rather than rehome,
               relinquish, or surrender to any other party.
             </li>
             <li>
-              The adopter understands that Pawhaven has provided all known
+              The adopter understands that AdoptSphere has provided all known
               medical and behavioral information about the animal, and that
               past unknowns may surface.
             </li>
             <li>
-              The adopter agrees to a follow-up check-in by Pawhaven at three
+              The adopter agrees to a follow-up check-in by AdoptSphere at three
               days, three weeks, and three months after adoption.
             </li>
           </ol>
@@ -149,7 +149,7 @@ export default async function ContractPage({ params }: PageProps) {
 
         <section className="mt-12 grid gap-8 sm:grid-cols-2">
           <SignatureBlock label="Adopter" name={contract.signedName} date={today} />
-          <SignatureBlock label="Pawhaven representative" name="Pawhaven Team" date={today} />
+          <SignatureBlock label="AdoptSphere representative" name="AdoptSphere Team" date={today} />
         </section>
 
         <p className="mt-12 text-xs text-ink-muted">

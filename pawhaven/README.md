@@ -1,4 +1,4 @@
-# Pawhaven
+# AdoptSphere
 
 A modern dog adoption platform — search, apply, meet, adopt, foster, donate, shop. Built with Next.js, Prisma, and Neon Postgres.
 
@@ -13,7 +13,7 @@ npm run db:seed                  # load demo content
 npm run dev                      # http://localhost:3000
 ```
 
-Sign in to the demo as **`admin@pawhaven.local`** to access the admin dashboard at `/admin`.
+Sign in to the demo as **`admin@adoptsphere.local`** to access the admin dashboard at `/admin`.
 
 ## Scripts
 
@@ -35,8 +35,8 @@ Copy `.env.example` to both `.env` (for the Prisma CLI) and `.env.local` (for Ne
 | Var | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` | yes | Neon Postgres pooled URL |
-| `NEXT_PUBLIC_SITE_URL` | yes | Public origin (e.g. `https://pawhaven.org`) — used by sitemap, OG, JSON-LD |
-| `NEXT_PUBLIC_SITE_NAME` | no | Display name; defaults to `Pawhaven` |
+| `NEXT_PUBLIC_SITE_URL` | yes | Public origin (e.g. `https://adoptsphere.org`) — used by sitemap, OG, JSON-LD |
+| `NEXT_PUBLIC_SITE_NAME` | no | Display name; defaults to `AdoptSphere` |
 
 ## Deploy to Vercel
 

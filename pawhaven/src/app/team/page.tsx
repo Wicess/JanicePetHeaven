@@ -12,7 +12,7 @@ const TEAM = [
   {
     name: "Marisol Vega",
     role: "Founder & adoption director",
-    bio: "Started Pawhaven in her living room in 2021. Believes a phone call beats a 14-page application.",
+    bio: "Started AdoptSphere in her living room in 2021. Believes a phone call beats a 14-page application.",
   },
   {
     name: "Dr. Theo Carter",
@@ -49,6 +49,7 @@ export default function TeamPage() {
         title="Six humans, a lot of"
         accent="dogs."
         description="We're small on purpose. Every member of the team has hands-on contact with the dogs in our care."
+        align="center"
       />
 
       <section className="container py-16 md:py-24">

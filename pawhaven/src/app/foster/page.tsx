@@ -66,7 +66,7 @@ export default async function FosterPage() {
 
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-ink/10 bg-cream-200">
               <Image
-                src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1400&q=85"
+                src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1600&q=90"
                 alt="A foster dog at home"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"

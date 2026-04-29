@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Adopt a dog near you · United States",
   description:
-    "Browse every adoptable dog in the Pawhaven network across the United States. Filter by breed, size, age, energy, compatibility, and ZIP code.",
+    "Browse every adoptable dog in the AdoptSphere network across the United States. Filter by breed, size, age, energy, compatibility, and ZIP code.",
   alternates: { canonical: "/adopt" },
   openGraph: {
     title: "Adopt a dog near you · United States",
@@ -108,15 +108,15 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
   return (
     <main className="grain flex-1">
       <header className="border-b border-ink/10">
-        <div className="container py-12 md:py-16">
+        <div className="container py-10 md:py-16">
           <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
             Adopt
           </span>
-          <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
+          <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-tight">
             Every dog with us is{" "}
             <em className="italic text-terracotta">looking for someone.</em>
           </h1>
-          <p className="mt-5 max-w-2xl text-ink-muted">
+          <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
             {total === 0
               ? "No matches with these filters yet — try broadening them, or save the search and we'll let you know."
               : `${total} ${total === 1 ? "dog" : "dogs"} ready to meet you across our network.`}
@@ -124,7 +124,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
         </div>
       </header>
 
-      <section className="container py-10 md:py-14">
+      <section className="container py-8 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
           {/* Desktop sidebar */}
           <aside className="sticky top-24 hidden h-fit lg:block">
@@ -154,7 +154,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
               <EmptyState />
             ) : (
               <>
-                <ul className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 xl:grid-cols-3">
                   {petCards.map((pet) => (
                     <li key={pet.slug}>
                       <PetCard pet={pet} />

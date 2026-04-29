@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Pawhaven matches dogs with the right people, with less paperwork and more honesty. Here's how — and why.",
+    "AdoptSphere matches dogs with the right people, with less paperwork and more honesty. Here's how — and why.",
 };
 
 const VALUES = [
@@ -36,7 +36,7 @@ export default function AboutPage() {
         eyebrow="Our story"
         title="A kinder way to find"
         accent="your dog."
-        description="Pawhaven started in a friend's living room in Austin in 2021, with two foster dogs and a spreadsheet. It still runs on the same idea: pick up the phone, do the work, and treat people like adults."
+        description="AdoptSphere started in a friend's living room in Austin in 2021, with two foster dogs and a spreadsheet. It still runs on the same idea: pick up the phone, do the work, and treat people like adults."
       />
 
       <section className="container py-16 md:py-24">
@@ -64,7 +64,7 @@ export default function AboutPage() {
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
             <Image
-              src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1400&q=85"
+              src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1600&q=90"
               alt="Foster home with two dogs"
               fill
               sizes="(max-width: 1024px) 100vw, 45vw"

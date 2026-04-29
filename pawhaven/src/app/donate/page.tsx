@@ -80,7 +80,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
             <div className="relative overflow-hidden rounded-[2.5rem] border border-ink/10 bg-cream-50">
               <div className="relative aspect-[4/3]">
                 <Image
-                  src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1400&q=85"
+                  src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1600&q=90"
                   alt="A senior dog resting"
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -88,7 +88,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
                 />
               </div>
               <p className="p-6 text-sm text-ink-muted">
-                Pawhaven is a 501(c)(3) nonprofit. Donations are
+                AdoptSphere is a 501(c)(3) nonprofit. Donations are
                 tax-deductible to the extent allowed by law.
               </p>
             </div>

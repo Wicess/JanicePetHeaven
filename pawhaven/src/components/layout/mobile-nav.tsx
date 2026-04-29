@@ -1,12 +1,27 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, Heart } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { primaryNav } from "@/lib/nav";
-import { cn } from "@/lib/utils";
+
+const PRIMARY = [
+  { label: "Adopt", href: "/adopt" },
+  { label: "Shop", href: "/shop" },
+  { label: "Stories", href: "/blog" },
+  { label: "About", href: "/about" },
+] as const;
+
+const SECONDARY = [
+  { label: "Find a dog", href: "/adopt" },
+  { label: "Apply to adopt", href: "/apply" },
+  { label: "Become a foster", href: "/foster" },
+  { label: "Volunteer", href: "/volunteer" },
+  { label: "Events", href: "/events" },
+  { label: "Adoption process", href: "/adoption-process" },
+  { label: "Contact", href: "/contact" },
+  { label: "FAQ", href: "/faq" },
+] as const;
 
 export function MobileNav({
   open,
@@ -15,75 +30,49 @@ export function MobileNav({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [expanded, setExpanded] = React.useState<string | null>(
-    primaryNav[0]?.label ?? null,
-  );
-
   return (
     <Sheet open={open} onOpenChange={onOpenChange} side="right" title="Menu">
-      <nav aria-label="Mobile primary">
-        <ul className="flex flex-col gap-2">
-          {primaryNav.map((group) => {
-            const isOpen = expanded === group.label;
-            return (
-              <li
-                key={group.label}
-                className="overflow-hidden rounded-2xl border border-ink/10 bg-cream-50"
+      <nav aria-label="Mobile primary" className="flex flex-col gap-8">
+        <ul className="flex flex-col gap-1">
+          {PRIMARY.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="flex items-center justify-between rounded-2xl px-4 py-3.5 font-display text-2xl tracking-tight transition hover:bg-ink/5"
               >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExpanded((curr) =>
-                      curr === group.label ? null : group.label,
-                    )
-                  }
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between px-5 py-4 text-left"
-                >
-                  <span className="font-display text-lg tracking-tight">
-                    {group.label}
-                  </span>
-                  <ChevronDown
-                    className={cn(
-                      "h-4 w-4 text-ink-muted transition-transform",
-                      isOpen ? "rotate-180" : "",
-                    )}
-                  />
-                </button>
-                <div
-                  className={cn(
-                    "grid transition-[grid-template-rows] duration-300 ease-out",
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                  )}
-                >
-                  <div className="overflow-hidden">
-                    <ul className="flex flex-col gap-1 border-t border-ink/10 p-2">
-                      {group.items.map((item) => (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-ink/5"
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+                <span>{link.label}</span>
+                <ArrowRight className="h-4 w-4 text-ink-muted" />
+              </Link>
+            </li>
+          ))}
         </ul>
 
-        <div className="mt-6 grid gap-2">
+        <div>
+          <p className="px-4 text-xs uppercase tracking-[0.16em] text-ink-muted">
+            Quick links
+          </p>
+          <ul className="mt-3 flex flex-col gap-0.5">
+            {SECONDARY.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="block rounded-xl px-4 py-2.5 text-sm text-ink-muted transition hover:bg-ink/5 hover:text-ink"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-auto grid gap-2 pt-6">
           <Link href="/donate">
-            <Button variant="terracotta" className="w-full">
+            <Button variant="terracotta" size="lg" className="w-full">
               <Heart className="h-4 w-4" /> Donate
             </Button>
           </Link>
           <Link href="/sign-in">
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" size="lg" className="w-full">
               Sign in
             </Button>
           </Link>

@@ -24,7 +24,7 @@ function escapeXml(unsafe: string): string {
 
 export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Pawhaven";
+  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "AdoptSphere";
 
   const posts = await db.blogPost.findMany({
     where: { status: "PUBLISHED" },

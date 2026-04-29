@@ -38,6 +38,12 @@ const config: Config = {
           dark: "#94A584",
           light: "#D5DEC8",
         },
+        teal: {
+          DEFAULT: "#1F6A78",
+          dark: "#124B57",
+          light: "#3F8C9B",
+          soft: "#D8E8EC",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

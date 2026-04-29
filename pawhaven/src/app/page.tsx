@@ -7,7 +7,6 @@ import { FeaturedPets } from "@/components/marketing/featured-pets";
 import { ImpactStrip } from "@/components/marketing/impact-strip";
 import { ShopGrid } from "@/components/marketing/shop-grid";
 import { EditorialGrid } from "@/components/marketing/editorial-grid";
-import { EventsStrip } from "@/components/marketing/events-strip";
 import { DonateCta } from "@/components/marketing/donate-cta";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +17,7 @@ export const metadata: Metadata = {
     "Search adoptable dogs across the U.S., apply in minutes, and meet your match in person or by video. Foster, volunteer, donate, or shop supplies that fund rescue.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Pawhaven — Adopt a dog in the United States",
+    title: "AdoptSphere — Adopt a dog in the United States",
     description:
       "Search every adoptable dog in our network. Apply in minutes, meet in person or by video, and bring them home.",
     url: "/",
@@ -29,7 +28,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const user = await getSession();
-  const [pets, petCount, posts, products, events] = await Promise.all([
+  const [pets, petCount, posts, products] = await Promise.all([
     db.pet.findMany({
       where: { status: "AVAILABLE" },
       include: {
@@ -39,7 +38,7 @@ export default async function Home() {
         },
       },
       orderBy: { createdAt: "desc" },
-      take: 4,
+      take: 7,
     }),
     db.pet.count({ where: { status: "AVAILABLE" } }),
     db.blogPost.findMany({
@@ -53,11 +52,6 @@ export default async function Home() {
       include: { category: true },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
       take: 4,
-    }),
-    db.event.findMany({
-      where: { isPublished: true, startTime: { gte: new Date() } },
-      orderBy: { startTime: "asc" },
-      take: 3,
     }),
   ]);
 
@@ -75,7 +69,7 @@ export default async function Home() {
       )
     : new Set<string>();
 
-  const petCards = pets.map((pet) => ({
+  const allPetCards = pets.map((pet) => ({
     id: pet.id,
     slug: pet.slug,
     name: pet.name,
@@ -92,6 +86,9 @@ export default async function Home() {
       : null,
     isSaved: savedIds.has(pet.id),
   }));
+
+  const heroDeck = allPetCards.slice(0, 3);
+  const petCards = allPetCards.slice(3, 7);
 
   const editorialPosts = posts.map((p) => ({
     slug: p.slug,
@@ -117,16 +114,6 @@ export default async function Home() {
       : null,
   }));
 
-  const eventTeasers = events.map((e) => ({
-    slug: e.slug,
-    title: e.title,
-    description: e.description,
-    startTime: e.startTime,
-    location: e.location,
-    type: e.type,
-    coverImage: e.coverImage,
-  }));
-
   const stats = [
     { value: "1,284", label: "Adoptions", hint: "since 2021" },
     { value: "92%", label: "Stay rate", hint: "after one year" },
@@ -136,13 +123,12 @@ export default async function Home() {
 
   return (
     <main className="flex-1">
-      <Hero petCount={petCount} />
+      <Hero petCount={petCount} deckPets={heroDeck} />
       <CategoryGrid />
       <FeaturedPets pets={petCards} />
       <ImpactStrip stats={stats} />
       <ShopGrid products={productCards} />
       <EditorialGrid posts={editorialPosts} />
-      <EventsStrip events={eventTeasers} />
       <DonateCta />
     </main>
   );

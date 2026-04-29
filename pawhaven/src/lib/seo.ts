@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 export const SITE = {
-  name: "Pawhaven",
-  shortName: "Pawhaven",
+  name: "AdoptSphere",
+  shortName: "AdoptSphere",
   tagline: "A kinder way to find your dog",
   description:
-    "Pawhaven is a U.S. dog adoption network — search every adoptable dog, apply in minutes, and meet your match. Foster, volunteer, donate, or shop supplies that fund rescue.",
+    "AdoptSphere is a U.S. dog adoption network — search every adoptable dog, apply in minutes, and meet your match. Foster, volunteer, donate, or shop supplies that fund rescue.",
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
     "http://localhost:3000",
@@ -14,12 +14,12 @@ export const SITE = {
   themeColor: "#FAF7F2",
 
   twitter: {
-    handle: "@pawhaven",
-    creator: "@pawhaven",
+    handle: "@adoptsphere",
+    creator: "@adoptsphere",
   },
 
   organization: {
-    legalName: "Pawhaven, Inc.",
+    legalName: "AdoptSphere, Inc.",
     addressLine1: "4205 South Lamar",
     city: "Austin",
     state: "TX",
@@ -27,7 +27,7 @@ export const SITE = {
     country: "US",
     countryName: "United States",
     phone: "+1-512-555-0135",
-    email: "hello@pawhaven.example",
+    email: "hello@adoptsphere.example",
     geoLat: 30.2406,
     geoLng: -97.793,
     foundingYear: "2021",
@@ -148,7 +148,7 @@ export function siteJsonLd() {
     "@type": ["NGO", "AnimalShelter", "Organization"],
     name: SITE.name,
     legalName: SITE.organization.legalName,
-    alternateName: ["Pawhaven Rescue", "Pawhaven Adoption"],
+    alternateName: ["AdoptSphere Rescue", "AdoptSphere Adoption"],
     url: SITE.url,
     logo: `${SITE.url}/icon`,
     image: `${SITE.url}/opengraph-image`,
@@ -174,8 +174,8 @@ export function siteJsonLd() {
       "Veterinary care",
     ],
     sameAs: [
-      "https://instagram.com/pawhaven",
-      "https://facebook.com/pawhaven",
+      "https://instagram.com/adoptsphere",
+      "https://facebook.com/adoptsphere",
     ],
   };
 

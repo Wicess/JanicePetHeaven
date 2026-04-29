@@ -1,31 +1,71 @@
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+
+const FULL = "/brand/adoptsphere-logo.png";
+const MARK = "/brand/adoptsphere-mark.png";
+
+const FULL_W = 674;
+const FULL_H = 462;
+const MARK_W = 265;
+const MARK_H = 448;
 
 export function Logo({
   className,
   short,
 }: {
   className?: string;
+  /** When true, renders only the icon mark (no wordmark). */
   short?: boolean;
 }) {
+  if (short) {
+    return (
+      <Link
+        href="/"
+        aria-label="AdoptSphere home"
+        className={cn("inline-flex items-center", className)}
+      >
+        <Image
+          src={MARK}
+          alt="AdoptSphere"
+          width={MARK_W}
+          height={MARK_H}
+          priority
+          className="h-9 w-auto"
+        />
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/"
-      aria-label="Pawhaven home"
-      className={cn(
-        "inline-flex items-center gap-2 font-display text-2xl tracking-tight text-ink",
-        className,
-      )}
+      aria-label="AdoptSphere home"
+      className={cn("inline-flex items-center", className)}
     >
-      <span className="relative grid h-8 w-8 place-items-center rounded-full bg-ink text-cream-50">
-        <span className="block h-2 w-2 rounded-full bg-cream-50" />
-        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-terracotta ring-2 ring-cream-100" />
-      </span>
-      {short ? null : (
-        <span>
-          paw<em className="not-italic text-terracotta">haven</em>
-        </span>
-      )}
+      <Image
+        src={FULL}
+        alt="AdoptSphere"
+        width={FULL_W}
+        height={FULL_H}
+        priority
+        className="h-9 w-auto md:h-10"
+      />
     </Link>
+  );
+}
+
+/**
+ * Standalone mark, useful for badges, social, and OG cards.
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <Image
+      src={MARK}
+      alt="AdoptSphere"
+      width={MARK_W}
+      height={MARK_H}
+      className={cn("h-9 w-auto", className)}
+    />
   );
 }

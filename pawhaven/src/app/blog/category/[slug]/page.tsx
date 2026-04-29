@@ -19,7 +19,7 @@ export async function generateMetadata({
   if (!cat) return { title: "Category not found" };
   return {
     title: cat.name,
-    description: cat.description ?? `${cat.name} posts on Pawhaven.`,
+    description: cat.description ?? `${cat.name} posts on AdoptSphere.`,
   };
 }
 

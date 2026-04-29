@@ -25,7 +25,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description:
-      product.shortDescription ?? `${product.name} — Pawhaven shop`,
+      product.shortDescription ?? `${product.name} — AdoptSphere shop`,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: {
       title: product.name,

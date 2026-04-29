@@ -17,8 +17,9 @@ interface CategoryCard {
   blurb: string;
   cta: string;
   icon: LucideIcon;
-  /** Tailwind utility classes for backdrop + accent. */
-  bg: string;
+  /** Soft tint applied to the icon tile only — keeps card surfaces unified. */
+  iconBg: string;
+  /** Foreground colour for the icon glyph + arrow + CTA word. */
   accent: string;
 }
 
@@ -29,7 +30,7 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Browse every dog in our U.S. network.",
     cta: "Find a match",
     icon: PawPrint,
-    bg: "bg-terracotta/15",
+    iconBg: "bg-terracotta/15",
     accent: "text-terracotta-dark",
   },
   {
@@ -38,8 +39,8 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Open your home for a few weeks.",
     cta: "Become a foster",
     icon: HandHeart,
-    bg: "bg-sage/30",
-    accent: "text-sage-dark",
+    iconBg: "bg-teal/15",
+    accent: "text-teal-dark",
   },
   {
     href: "/volunteer",
@@ -47,8 +48,8 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Walking, transport, photography, events.",
     cta: "Sign up",
     icon: Users,
-    bg: "bg-amber-100",
-    accent: "text-amber-800",
+    iconBg: "bg-sage/40",
+    accent: "text-sage-dark",
   },
   {
     href: "/shop",
@@ -56,7 +57,7 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Curated gear that funds rescue.",
     cta: "Visit the shop",
     icon: ShoppingBag,
-    bg: "bg-cream-200",
+    iconBg: "bg-cream-200",
     accent: "text-ink",
   },
   {
@@ -65,7 +66,7 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Cover vaccines, surgery, foster care.",
     cta: "Give today",
     icon: Heart,
-    bg: "bg-terracotta-light/30",
+    iconBg: "bg-terracotta-light/40",
     accent: "text-terracotta-dark",
   },
   {
@@ -74,71 +75,92 @@ const CATEGORIES: CategoryCard[] = [
     blurb: "Adoption fairs, fundraisers, meet-ups.",
     cta: "See upcoming",
     icon: Calendar,
-    bg: "bg-sage-light/40",
-    accent: "text-sage-dark",
+    iconBg: "bg-teal-soft",
+    accent: "text-teal-dark",
   },
 ];
 
 export function CategoryGrid() {
   return (
-    <section className="border-t border-ink/10 bg-cream-50">
-      <div className="container py-14 md:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+    <section className="grain relative isolate overflow-hidden border-y border-ink/10 bg-stone-200/55">
+      {/* Editorial column-ruler — fine vertical guides, paper-feel */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.05] [background-image:repeating-linear-gradient(90deg,#11110F_0,#11110F_1px,transparent_1px,transparent_88px)]"
+      />
+
+      <div className="container relative py-8 md:py-10">
+        {/* Header */}
+        <div className="grid gap-3 md:grid-cols-[auto_1fr] md:items-end md:gap-10">
           <div>
-            <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
+            <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
+              <span className="h-px w-6 bg-teal-dark/60" />
               Where to start
             </span>
-            <h2 className="mt-2 font-display text-4xl leading-[1] tracking-tight md:text-5xl">
+            <h2 className="mt-2 font-display text-2xl leading-[1.05] tracking-tight sm:text-3xl md:text-4xl">
               How can we help?
             </h2>
           </div>
-          <p className="max-w-md text-sm text-ink-muted">
+          <p className="max-w-md text-[13px] leading-relaxed text-ink-muted md:justify-self-end md:text-right">
             Whether you&apos;re ready to adopt today or curious about
             fostering, pick a path. We&apos;ll take it from there.
           </p>
         </div>
 
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((c) => (
+        {/* Grid */}
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CATEGORIES.map((c, i) => (
             <li key={c.href}>
               <Link
                 href={c.href}
                 className={cn(
-                  "group flex h-full flex-col gap-5 rounded-[1.75rem] p-6 transition",
-                  "hover:-translate-y-0.5 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.18)]",
-                  c.bg,
+                  "group relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-ink/10 bg-cream-50 p-4 transition",
+                  "hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_22px_50px_-30px_rgba(17,17,15,0.22)] active:scale-[0.99]",
                 )}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      "grid h-12 w-12 place-items-center rounded-2xl bg-cream-50 shadow-sm",
-                      c.accent,
-                    )}
-                  >
-                    <c.icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <ArrowRight
-                    className={cn(
-                      "h-5 w-5 text-ink-muted transition-transform group-hover:translate-x-1",
-                      c.accent,
-                    )}
-                  />
-                </div>
-                <div>
-                  <h3 className="font-display text-2xl tracking-tight md:text-3xl">
-                    {c.label}
-                  </h3>
-                  <p className="mt-2 text-sm text-ink/75">{c.blurb}</p>
-                </div>
+                {/* Step index — top-right, mono */}
+                <span className="absolute right-3.5 top-3.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ink-muted/70">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+
+                {/* Icon tile — carries brand color, card surface stays unified */}
                 <span
                   className={cn(
-                    "mt-auto inline-flex items-center gap-1 text-sm font-medium",
+                    "grid h-9 w-9 place-items-center rounded-lg",
+                    c.iconBg,
+                    c.accent,
+                  )}
+                >
+                  <c.icon className="h-[18px] w-[18px]" aria-hidden />
+                </span>
+
+                <div>
+                  <h3 className="font-display text-lg leading-tight tracking-tight">
+                    {c.label}
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-snug text-ink-muted">
+                    {c.blurb}
+                  </p>
+                </div>
+
+                <span
+                  className={cn(
+                    "mt-auto inline-flex items-center gap-1 text-[13px] font-medium",
                     c.accent,
                   )}
                 >
                   {c.cta}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
+
+                {/* Bottom accent rule — sweeps in on hover */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-x-4 bottom-0 h-px origin-left scale-x-0 bg-current opacity-30 transition-transform duration-500 ease-out group-hover:scale-x-100",
+                    c.accent,
+                  )}
+                />
               </Link>
             </li>
           ))}

@@ -35,14 +35,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <Link
       href={`/shop/${product.slug}`}
       className={cn(
-        "group flex h-full flex-col rounded-[1.75rem] bg-cream-50 p-3",
+        "group flex h-full flex-col rounded-[1.5rem] bg-cream-50 p-2 sm:rounded-[1.75rem] sm:p-3",
         "border border-ink/5 transition-[transform,box-shadow,border-color]",
-        "hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.18)]",
+        "active:scale-[0.99] hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.18)]",
       )}
     >
       <div
         className={cn(
-          "relative aspect-square overflow-hidden rounded-[1.25rem]",
+          "relative aspect-square overflow-hidden rounded-[1rem] sm:rounded-[1.25rem]",
           backdrop,
         )}
       >
@@ -51,6 +51,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             src={product.images[0]}
             alt={product.name}
             fill
+            quality={90}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
             className="object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           />
@@ -65,25 +66,25 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-4">
+      <div className="flex flex-1 flex-col gap-1.5 px-1 pb-1 pt-3 sm:gap-2 sm:px-2 sm:pb-2 sm:pt-4">
         {product.category ? (
           <span className="text-[11px] uppercase tracking-[0.16em] text-ink-muted">
             {product.category.name}
           </span>
         ) : null}
-        <h3 className="font-display text-lg leading-tight tracking-tight md:text-xl">
+        <h3 className="font-display text-base leading-tight tracking-tight sm:text-lg md:text-xl">
           {product.name}
         </h3>
         {product.shortDescription ? (
-          <p className="line-clamp-2 text-sm text-ink-muted">
+          <p className="line-clamp-2 hidden text-sm text-ink-muted sm:block">
             {product.shortDescription}
           </p>
         ) : null}
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="font-medium text-ink">
+        <div className="mt-auto flex items-center justify-between pt-2 sm:pt-3">
+          <span className="text-sm font-medium text-ink sm:text-base">
             {formatCurrency(product.basePriceCents)}
           </span>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted underline-offset-4 group-hover:text-ink group-hover:underline">
+          <span className="hidden items-center gap-1 text-xs font-medium text-ink-muted underline-offset-4 group-hover:text-ink group-hover:underline sm:inline-flex">
             Shop <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </div>

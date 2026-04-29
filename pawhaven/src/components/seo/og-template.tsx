@@ -82,47 +82,93 @@ export function OgTemplate({
         >
           <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              background: "#11110F",
+              width: 78,
+              height: 56,
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               position: "relative",
             }}
           >
-            <div
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 6,
-                background: "#FAF7F2",
-              }}
-            />
+            {/* Wolf head outline ring */}
             <div
               style={{
                 position: "absolute",
-                top: 4,
-                right: 4,
-                width: 14,
-                height: 14,
-                borderRadius: 7,
+                top: 8,
+                left: 22,
+                width: 36,
+                height: 28,
+                borderRadius: "50% 50% 45% 45%",
+                background: "transparent",
+                border: "3px solid #0E4B57",
+                display: "flex",
+              }}
+            />
+            {/* Left ear */}
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 22,
+                width: 11,
+                height: 16,
+                background: "#0E4B57",
+                borderRadius: "50% 30% 40% 40%",
+                transform: "rotate(-14deg)",
+                display: "flex",
+              }}
+            />
+            {/* Right ear */}
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                right: 22,
+                width: 11,
+                height: 16,
+                background: "#0E4B57",
+                borderRadius: "30% 50% 40% 40%",
+                transform: "rotate(14deg)",
+                display: "flex",
+              }}
+            />
+            {/* Terracotta swoosh */}
+            <div
+              style={{
+                position: "absolute",
+                bottom: 14,
+                left: 4,
+                width: 70,
+                height: 7,
                 background: "#E2725B",
-                border: "3px solid #FAF7F2",
+                borderRadius: 999,
+                transform: "rotate(-6deg)",
+                display: "flex",
+              }}
+            />
+            {/* Teal swoosh */}
+            <div
+              style={{
+                position: "absolute",
+                bottom: 2,
+                left: 0,
+                width: 76,
+                height: 10,
+                background: "#0E4B57",
+                borderRadius: 999,
+                transform: "rotate(-8deg)",
+                display: "flex",
               }}
             />
           </div>
           <div
             style={{
               fontSize: 36,
-              fontWeight: 600,
-              color: "#11110F",
+              fontWeight: 700,
               letterSpacing: -0.5,
               display: "flex",
             }}
           >
-            paw<span style={{ color: "#E2725B", fontStyle: "italic" }}>haven</span>
+            <span style={{ color: "#0E4B57" }}>Adopt</span>
+            <span style={{ color: "#E2725B" }}>Sphere</span>
           </div>
         </div>
 

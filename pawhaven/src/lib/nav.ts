@@ -61,15 +61,15 @@ export const primaryNav: NavGroup[] = [
       title: "Adoption starter kit",
       description:
         "Everything a new dog needs in their first week — bundled.",
-      href: "/shop/starter-kits",
+      href: "/shop/category/starter-kits",
     },
     items: [
-      { label: "Collars & leashes", href: "/shop/collars-leashes" },
-      { label: "Beds & blankets", href: "/shop/beds-blankets" },
-      { label: "Toys & chews", href: "/shop/toys-chews" },
-      { label: "Bowls & feeders", href: "/shop/bowls-feeders" },
-      { label: "Grooming", href: "/shop/grooming" },
-      { label: "Starter kits", href: "/shop/starter-kits" },
+      { label: "Collars & leashes", href: "/shop/category/collars-leashes" },
+      { label: "Beds & blankets", href: "/shop/category/beds-blankets" },
+      { label: "Toys & chews", href: "/shop/category/toys-chews" },
+      { label: "Bowls & feeders", href: "/shop/category/bowls-feeders" },
+      { label: "Grooming", href: "/shop/category/grooming" },
+      { label: "Starter kits", href: "/shop/category/starter-kits" },
     ],
   },
   {
@@ -121,10 +121,10 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Shop",
     items: [
       { label: "All products", href: "/shop" },
-      { label: "Collars & leashes", href: "/shop/collars-leashes" },
-      { label: "Beds & blankets", href: "/shop/beds-blankets" },
-      { label: "Toys & chews", href: "/shop/toys-chews" },
-      { label: "Starter kits", href: "/shop/starter-kits" },
+      { label: "Collars & leashes", href: "/shop/category/collars-leashes" },
+      { label: "Beds & blankets", href: "/shop/category/beds-blankets" },
+      { label: "Toys & chews", href: "/shop/category/toys-chews" },
+      { label: "Starter kits", href: "/shop/category/starter-kits" },
     ],
   },
   {

@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { AdminShell } from "@/components/admin/admin-shell";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · Pawhaven Admin" },
+  title: { default: "Admin", template: "%s · AdoptSphere Admin" },
   robots: { index: false, follow: false },
 };
 

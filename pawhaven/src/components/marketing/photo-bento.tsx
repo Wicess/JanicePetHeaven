@@ -8,14 +8,14 @@ import { cn } from "@/lib/utils";
 
 const PHOTOS = [
   {
-    src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1400&q=85",
+    src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1600&q=90",
     alt: "Border Collie sitting calmly outdoors",
     parallax: 60,
     spans: "row-span-2 col-span-2 lg:row-span-3 lg:col-span-2",
     aspect: "aspect-[4/5] lg:aspect-auto lg:h-full",
   },
   {
-    src: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1400&q=85",
+    src: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1600&q=90",
     alt: "Two foster dogs at home",
     parallax: 80,
     spans: "col-span-2 lg:col-span-2",

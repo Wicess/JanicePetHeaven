@@ -1,4 +1,4 @@
-// Pawhaven — full data model
+// AdoptSphere — full data model
 // Auth tables (Account / Session / VerificationToken) will be added in Step 9
 // when NextAuth is installed.
 

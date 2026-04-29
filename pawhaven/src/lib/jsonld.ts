@@ -60,7 +60,7 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
           : undefined,
       seller: {
         "@type": "Organization",
-        name: "Pawhaven",
+        name: "AdoptSphere",
       },
     },
   };
