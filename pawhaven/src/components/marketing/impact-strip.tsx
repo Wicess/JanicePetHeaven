@@ -1,6 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import {
+  HandHeart,
+  PawPrint,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { CountUp } from "@/components/motion/count-up";
 import { RevealStagger, revealItem } from "@/components/motion/reveal";
 
@@ -11,41 +18,67 @@ interface Stat {
 }
 
 /**
- * Bold trust band — deep teal/blue surface, white solid sans throughout,
- * with stagger reveal + numeric count-up on scroll into view.
+ * Icons mapped by index. Keeps the public `Stat` shape simple while giving
+ * each cell a small visual anchor that breaks up the all-numeric grid.
+ */
+const ICONS: LucideIcon[] = [PawPrint, ShieldCheck, HandHeart, Sparkles];
+
+/**
+ * Bold trust band — deep teal/blue surface with editorial stat cards:
+ * each one has an icon tile, an index, a big animated number, a brand
+ * accent rule, and a hint line. Stagger-revealed on scroll.
  */
 export function ImpactStrip({ stats }: { stats: Stat[] }) {
   return (
     <section className="relative isolate overflow-hidden border-y border-ink/10 bg-teal-dark text-cream-50">
-      {/* Soft brand glow — inner light accents to give the band depth */}
+      {/* Soft brand glows for depth */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-cream-50/[0.06] blur-3xl"
+        className="pointer-events-none absolute -left-32 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-cream-50/[0.05] blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-terracotta/[0.16] blur-3xl"
+        className="pointer-events-none absolute -right-32 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-terracotta/[0.14] blur-3xl"
+      />
+      {/* Faint dotted grid for texture */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(circle,#FAF7F2_1px,transparent_1px)] [background-size:22px_22px]"
       />
 
-      <div className="container relative py-7 md:py-9">
+      <div className="container relative py-8 md:py-10">
         <RevealStagger
           delay={0.08}
-          className="grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4 lg:divide-x lg:divide-cream-50/20"
+          className="grid grid-cols-2 gap-x-6 gap-y-7 sm:gap-x-8 lg:grid-cols-4 lg:divide-x lg:divide-cream-50/15"
         >
           {stats.map((s, i) => {
+            const Icon = ICONS[i] ?? Sparkles;
             const parsed = parseStat(s.value);
             return (
               <motion.div
                 key={s.label}
                 variants={revealItem}
                 className={
-                  "flex flex-col gap-1 sm:gap-1.5" +
+                  "relative flex flex-col gap-2 sm:gap-2.5" +
                   (i > 0 ? " lg:pl-8 xl:pl-10" : "")
                 }
               >
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-cream-50/80 sm:text-[11px]">
+                {/* Icon + index row */}
+                <div className="flex items-start justify-between">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg border border-cream-50/15 bg-cream-50/[0.05] text-cream-50/90 backdrop-blur-sm">
+                    <Icon className="h-[15px] w-[15px]" aria-hidden />
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-cream-50/35">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                {/* Label */}
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-cream-50/80 sm:text-[11px]">
                   {s.label}
                 </span>
+
+                {/* Big animated number */}
                 <span className="font-sans text-3xl font-extrabold leading-[1] tracking-tight text-cream-50 sm:text-4xl md:text-5xl">
                   {parsed ? (
                     <CountUp
@@ -59,8 +92,16 @@ export function ImpactStrip({ stats }: { stats: Stat[] }) {
                     s.value
                   )}
                 </span>
+
+                {/* Accent rule — short brand-tone line under the number */}
+                <span
+                  aria-hidden
+                  className="h-px w-10 bg-gradient-to-r from-terracotta-light/60 to-transparent"
+                />
+
+                {/* Hint */}
                 {s.hint ? (
-                  <span className="text-[11px] font-medium text-cream-50/75 sm:text-xs">
+                  <span className="text-[11px] font-medium text-cream-50/65 sm:text-xs">
                     {s.hint}
                   </span>
                 ) : null}
