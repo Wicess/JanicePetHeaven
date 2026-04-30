@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -41,12 +42,12 @@ export default async function ShopPage({ searchParams }: PageProps) {
 
   return (
     <main className="grain flex-1">
-      <header className="border-b border-ink/10">
-        <div className="container py-12 md:py-16">
-          <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-            Shop
+      <header>
+        <div className="container py-10 md:py-14">
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
+            The shop
           </span>
-          <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
+          <h1 className="mt-3 max-w-3xl font-display text-4xl leading-[0.98] tracking-tight md:text-6xl">
             {activeCategory
               ? activeCategory.name
               : (
@@ -56,7 +57,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                   </>
                 )}
           </h1>
-          <p className="mt-5 max-w-2xl text-ink-muted">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
             Curated supplies from brands we use ourselves. Every purchase helps
             fund medical care for dogs still waiting.
           </p>
@@ -114,6 +115,23 @@ export default async function ShopPage({ searchParams }: PageProps) {
           </ul>
         )}
       </section>
+
+      {/* Closing banner — wide landscape image, rounded */}
+      <section className="container pb-12 md:pb-16">
+        <div className="relative aspect-[16/6] w-full overflow-hidden rounded-[1.75rem] bg-cream-200 shadow-[0_30px_70px_-40px_rgba(17,17,15,0.3)] md:aspect-[16/5]">
+          <Image
+            src="/images/shop-bg.jpg"
+            alt="Curated pet supplies — collars, leashes, beds, bowls, toys"
+            fill
+            quality={90}
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover"
+          />
+        </div>
+      </section>
+
+      {/* Our Partners — text-style wordmark strip */}
+      <PartnersStrip />
     </main>
   );
 }
@@ -125,4 +143,35 @@ function cls(active: boolean) {
       ? "border-ink bg-ink text-cream-50"
       : "border-ink/10 bg-cream-50 text-ink hover:border-ink/40",
   ].join(" ");
+}
+
+const PARTNERS: { name: string; styleClass: string }[] = [
+  { name: "Wild One", styleClass: "font-display italic" },
+  { name: "Maxbone", styleClass: "font-sans font-semibold tracking-wide" },
+  { name: "Earth Rated", styleClass: "font-display tracking-tight" },
+  { name: "Open Farm", styleClass: "font-sans font-bold uppercase tracking-[0.18em] text-[15px]" },
+  { name: "Kurgo", styleClass: "font-sans font-extrabold tracking-tight" },
+  { name: "Stella & Chewy's", styleClass: "font-display italic tracking-tight" },
+];
+
+function PartnersStrip() {
+  return (
+    <section className="border-y border-ink/10 bg-cream-100">
+      <div className="container py-10 md:py-12">
+        <h2 className="text-center font-display text-2xl tracking-tight md:text-3xl">
+          Our Partners
+        </h2>
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 sm:gap-x-12 md:mt-8 md:gap-x-16">
+          {PARTNERS.map((p) => (
+            <li
+              key={p.name}
+              className={`text-xl text-ink-muted/85 transition hover:text-ink md:text-2xl ${p.styleClass}`}
+            >
+              {p.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }

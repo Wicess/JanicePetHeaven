@@ -166,6 +166,8 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
       </section>
 
+      <ProductFaq />
+
       {related.length > 0 ? (
         <section className="border-t border-ink/10 bg-cream-50/60">
           <div className="container py-16 md:py-20">
@@ -195,5 +197,66 @@ export default async function ProductPage({ params }: PageProps) {
         </section>
       ) : null}
     </main>
+  );
+}
+
+const PRODUCT_FAQ: { q: string; a: string }[] = [
+  {
+    q: "How to place an order",
+    a: "Add items to your cart, then proceed to checkout. Sign in or check out as a guest — payment is processed securely at the final step.",
+  },
+  {
+    q: "Payment methods",
+    a: "We accept Visa, Mastercard, American Express, Discover, and Apple Pay. All payments are PCI-compliant and encrypted in transit.",
+  },
+  {
+    q: "Track & manage my order",
+    a: "Once your order ships, you'll receive an email with a tracking link. You can also see every past order any time from your account page.",
+  },
+  {
+    q: "Delivery information",
+    a: "Standard U.S. shipping arrives in 3–5 business days and is free on orders over $50. Local pickup is available at our Austin location.",
+  },
+  {
+    q: "Returns, exchanges & order problems",
+    a: "Unused items can be returned within 30 days for a full refund. If anything arrives damaged or incorrect, email hello@adoptsphere.example within 7 days and we'll make it right.",
+  },
+  {
+    q: "Contact & customer support",
+    a: "Reach a human at hello@adoptsphere.example or (512) 555-0135 — we reply within one business day, Monday through Friday.",
+  },
+];
+
+function ProductFaq() {
+  return (
+    <section className="border-t border-ink/10">
+      <div className="container py-12 md:py-16">
+        <h2 className="text-center font-display text-3xl leading-tight tracking-tight md:text-4xl">
+          <em className="italic text-terracotta">Frequently</em> Asked Questions
+        </h2>
+        <ul className="mx-auto mt-8 max-w-3xl divide-y divide-ink/10 border-y border-ink/10 md:mt-10">
+          {PRODUCT_FAQ.map((item) => (
+            <li key={item.q}>
+              <details className="group [&[open]>summary>span:last-child]:rotate-45">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5">
+                  <span className="text-base font-medium text-ink md:text-lg">
+                    {item.q}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="grid h-7 w-7 shrink-0 place-items-center text-xl text-ink transition-transform"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="pb-5 pr-10 text-sm leading-relaxed text-ink-muted">
+                  {item.a}
+                </p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
