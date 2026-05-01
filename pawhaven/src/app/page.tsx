@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const user = await getSession();
-  const [pets, petCount, posts, products] = await Promise.all([
+  const [pets, petCount, posts, products, productCount] = await Promise.all([
     db.pet.findMany({
       where: { status: "AVAILABLE" },
       include: {
@@ -51,8 +51,9 @@ export default async function Home() {
       where: { isActive: true },
       include: { category: true },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 4,
+      take: 12,
     }),
+    db.product.count({ where: { isActive: true } }),
   ]);
 
   const savedIds = user
@@ -127,7 +128,7 @@ export default async function Home() {
       <CategoryGrid />
       <FeaturedPets pets={petCards} />
       <ImpactStrip stats={stats} />
-      <ShopGrid products={productCards} />
+      <ShopGrid products={productCards} totalCount={productCount} />
       <EditorialGrid posts={editorialPosts} />
       <DonateCta />
     </main>

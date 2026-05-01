@@ -3,18 +3,62 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Heart, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { ProductCardData } from "@/components/marketing/product-card";
 
-export function ShopGrid({ products }: { products: ProductCardData[] }) {
-  const trackRef = React.useRef<HTMLUListElement>(null);
+interface ShopGridProps {
+  products: ProductCardData[];
+  /** Total active products (across the whole shop). Falls back to products.length. */
+  totalCount?: number;
+}
 
-  const scrollBy = (dx: number) => {
-    trackRef.current?.scrollBy({ left: dx, behavior: "smooth" });
+export function ShopGrid({ products, totalCount }: ShopGridProps) {
+  const trackRef = React.useRef<HTMLUListElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
+  const [canScrollRight, setCanScrollRight] = React.useState(true);
+
+  // Re-evaluate which arrows should be active whenever the track scrolls or
+  // the viewport resizes. Endpoints get a small fudge factor so smooth-snap
+  // landing on the very edge still disables the button cleanly.
+  const updateScrollState = React.useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(
+      el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    );
+  }, []);
+
+  React.useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    updateScrollState();
+    el.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      el.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, products.length]);
+
+  // Advance by exactly one card width (including the flex gap).
+  const scrollByCard = (direction: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const firstItem = el.querySelector("li");
+    const itemWidth =
+      firstItem?.getBoundingClientRect().width ?? 280;
+    const gap = parseFloat(getComputedStyle(el).gap || "16") || 16;
+    el.scrollBy({
+      left: (itemWidth + gap) * direction,
+      behavior: "smooth",
+    });
   };
 
   if (products.length === 0) return null;
+
+  const count = totalCount ?? products.length;
 
   return (
     <section className="grain relative isolate overflow-hidden border-t border-ink/10 bg-cream-50">
@@ -28,8 +72,8 @@ export function ShopGrid({ products }: { products: ProductCardData[] }) {
         className="pointer-events-none absolute -right-24 -bottom-24 h-[360px] w-[360px] rounded-full bg-teal-soft/40 blur-3xl"
       />
 
-      <div className="container relative py-12 md:py-16">
-        <div className="grid gap-9 lg:grid-cols-[300px_1fr] lg:gap-12">
+      <div className="container relative py-10 md:py-16">
+        <div className="grid gap-7 lg:grid-cols-[300px_1fr] lg:gap-12">
           {/* LEFT — intro panel */}
           <div className="lg:max-w-[300px]">
             <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
@@ -38,63 +82,125 @@ export function ShopGrid({ products }: { products: ProductCardData[] }) {
               </span>
               The shop
             </span>
-            <h2 className="mt-4 font-display text-[2.25rem] leading-[1.02] tracking-tight md:text-5xl">
+            <h2 className="mt-3 font-display text-3xl leading-[1.02] tracking-tight sm:text-4xl md:text-5xl">
               Everyday gear,
               <br />
               picked by us.
             </h2>
-            <p className="mt-4 max-w-[280px] text-sm leading-relaxed text-ink-muted">
+            <p className="mt-3 max-w-[420px] text-sm leading-relaxed text-ink-muted lg:max-w-[280px]">
               Curated supplies from brands we trust. Every purchase helps fund
               medical care for dogs still waiting.
             </p>
             <Link
               href="/shop"
-              className="group mt-6 inline-flex items-center gap-2 rounded-full bg-terracotta px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-cream-50 shadow-[0_18px_40px_-18px_rgba(226,114,91,0.55)] transition hover:bg-terracotta-dark"
+              className="group mt-5 inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-cream-50 shadow-[0_18px_40px_-18px_rgba(226,114,91,0.55)] transition hover:bg-terracotta-dark sm:px-6"
             >
               Shop the collection
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </Link>
 
-            {/* Carousel arrow controls */}
-            <div className="mt-7 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => scrollBy(-340)}
-                aria-label="Previous products"
-                className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-cream-50 text-ink-muted transition hover:border-ink/40 hover:text-ink"
+            {/* Desktop: count + arrows live in the sidebar */}
+            <div className="hidden lg:block">
+              <Link
+                href="/shop"
+                className="group mt-5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink-muted transition hover:text-ink"
               >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollBy(340)}
-                aria-label="Next products"
-                className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-cream-50 text-ink-muted transition hover:border-ink/40 hover:text-ink"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <span className="font-display text-lg font-semibold tracking-tight text-ink">
+                  {count}
+                </span>
+                {count === 1 ? "product in the shop" : "products in the shop"}
+                <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
+              </Link>
+
+              <div className="mt-6 flex items-center gap-3">
+                <ArrowButton
+                  direction="left"
+                  disabled={!canScrollLeft}
+                  onClick={() => scrollByCard(-1)}
+                />
+                <ArrowButton
+                  direction="right"
+                  disabled={!canScrollRight}
+                  onClick={() => scrollByCard(1)}
+                />
+              </div>
             </div>
           </div>
 
-          {/* RIGHT — horizontal product carousel */}
-          <div className="relative -mr-5 lg:-mr-8">
-            <ul
-              ref={trackRef}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto pr-5 pb-2 [scrollbar-width:none] lg:gap-5 lg:pr-8 [&::-webkit-scrollbar]:hidden"
-            >
-              {products.map((p) => (
-                <li
-                  key={p.slug}
-                  className="w-[240px] shrink-0 snap-start sm:w-[260px] lg:w-[290px]"
-                >
-                  <ShopCarouselCard product={p} />
-                </li>
-              ))}
-            </ul>
+          {/* RIGHT — horizontal product carousel + mobile-only controls */}
+          <div className="relative">
+            <div className="-mr-5 lg:-mr-8">
+              <ul
+                ref={trackRef}
+                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pr-5 pb-2 [scrollbar-width:none] lg:gap-5 lg:pr-8 [&::-webkit-scrollbar]:hidden"
+              >
+                {products.map((p) => (
+                  <li
+                    key={p.slug}
+                    className="w-[78%] max-w-[280px] shrink-0 snap-start sm:w-[260px] lg:w-[290px]"
+                  >
+                    <ShopCarouselCard product={p} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Mobile: count (left) + arrows (right) — sit below the carousel */}
+            <div className="mt-5 flex items-center justify-between gap-4 lg:hidden">
+              <Link
+                href="/shop"
+                className="group inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-ink-muted transition hover:text-ink"
+              >
+                <span className="font-display text-base font-semibold tracking-tight text-ink">
+                  {count}
+                </span>
+                {count === 1 ? "product" : "products"}
+                <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
+              </Link>
+              <div className="flex items-center gap-2">
+                <ArrowButton
+                  direction="left"
+                  disabled={!canScrollLeft}
+                  onClick={() => scrollByCard(-1)}
+                />
+                <ArrowButton
+                  direction="right"
+                  disabled={!canScrollRight}
+                  onClick={() => scrollByCard(1)}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function ArrowButton({
+  direction,
+  disabled,
+  onClick,
+}: {
+  direction: "left" | "right";
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = direction === "left" ? ArrowLeft : ArrowRight;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={direction === "left" ? "Previous products" : "Next products"}
+      className={cn(
+        "grid h-10 w-10 place-items-center rounded-full border border-ink/15 bg-cream-50 text-ink-muted transition",
+        "hover:border-ink/40 hover:text-ink",
+        "disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-ink/15 disabled:hover:text-ink-muted",
+      )}
+    >
+      <Icon className="h-4 w-4" />
+    </button>
   );
 }
 
@@ -103,13 +209,6 @@ function ShopCarouselCard({ product }: { product: ProductCardData }) {
     <article className="flex h-full flex-col">
       {/* Image area — sage backdrop */}
       <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-sage-light/55">
-        <button
-          type="button"
-          aria-label={`Save ${product.name}`}
-          className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-cream-50/90 text-ink-muted shadow-[0_6px_16px_-6px_rgba(17,17,15,0.25)] backdrop-blur-sm transition hover:bg-cream-50 hover:text-terracotta"
-        >
-          <Heart className="h-4 w-4" />
-        </button>
         <Link
           href={`/shop/${product.slug}`}
           className="block h-full w-full"

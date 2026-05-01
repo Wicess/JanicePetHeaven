@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { SavePetButton } from "@/components/marketing/save-pet-button";
 import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
 
 export interface PetCardData {
@@ -93,14 +92,6 @@ export function PetCard({
             </Badge>
           ) : null}
         </div>
-
-        <SavePetButton
-          petId={pet.id}
-          petSlug={pet.slug}
-          petName={pet.name}
-          initialSaved={pet.isSaved ?? false}
-          className="absolute right-3 top-3"
-        />
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 px-1 pb-1 pt-3 sm:gap-3 sm:px-2 sm:pb-2 sm:pt-4">

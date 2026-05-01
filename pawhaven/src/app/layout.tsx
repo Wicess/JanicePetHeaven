@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  Bricolage_Grotesque,
+  Cormorant_Garamond,
+  Inter,
+} from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -22,6 +27,21 @@ const display = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700", "800"],
+});
+
+const serif = Cormorant_Garamond({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const body = Inter({
+  variable: "--font-body",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = baseMetadata;
@@ -47,7 +67,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-US"
-      className={`${sans.variable} ${display.variable} h-full`}
+      className={`${sans.variable} ${display.variable} ${serif.variable} ${body.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
