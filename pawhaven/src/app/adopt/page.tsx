@@ -107,46 +107,50 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
 
   return (
     <main className="grain flex-1">
-      <header className="border-b border-ink/10">
-        <div className="container py-10 md:py-16">
-          <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-            Adopt
-          </span>
-          <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-tight">
-            Every dog with us is{" "}
-            <em className="italic text-terracotta">looking for someone.</em>
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+      {/* Compact header — eyebrow + headline + count all inline */}
+      <header className="border-b border-ink/10 bg-cream-50">
+        <div className="container flex flex-col gap-3 py-5 md:flex-row md:items-end md:justify-between md:gap-6 md:py-7">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
+              <span className="mr-2 inline-block h-px w-6 align-middle bg-terracotta-dark/60" />
+              Adopt
+            </span>
+            <h1 className="mt-2 max-w-2xl font-display text-2xl leading-[1.05] tracking-tight md:text-3xl lg:text-4xl">
+              Every dog is{" "}
+              <em className="italic text-terracotta">looking for someone.</em>
+            </h1>
+          </div>
+          <p className="text-sm text-ink-muted md:text-right">
             {total === 0
-              ? "No matches with these filters yet — try broadening them, or save the search and we'll let you know."
-              : `${total} ${total === 1 ? "dog" : "dogs"} ready to meet you across our network.`}
+              ? "No matches yet — try broadening the filters."
+              : `${total} ${total === 1 ? "dog" : "dogs"} across our network.`}
           </p>
         </div>
       </header>
 
-      <section className="container py-8 md:py-14">
-        <div className="grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
+      <section className="container py-5 md:py-7">
+        <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
           {/* Desktop sidebar */}
           <aside className="sticky top-24 hidden h-fit lg:block">
             <PetFiltersPanel filters={filters} totalCount={total} />
           </aside>
 
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <MobileFilters
                   filters={filters}
                   totalCount={total}
                   activeCount={active}
                 />
-                <p className="text-sm text-ink-muted">
+                <p className="text-xs text-ink-muted md:text-sm">
                   {total} {total === 1 ? "result" : "results"}
                 </p>
               </div>
               <SortSelect value={filters.sort} />
             </div>
 
-            <div className="mt-6">
+            <div className="mt-3">
               <ActiveFilters filters={filters} />
             </div>
 
@@ -154,7 +158,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
               <EmptyState />
             ) : (
               <>
-                <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 xl:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                   {petCards.map((pet) => (
                     <li key={pet.slug}>
                       <PetCard pet={pet} />
@@ -162,7 +166,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
                   ))}
                 </ul>
 
-                <div className="mt-12">
+                <div className="mt-8">
                   <Pagination
                     page={filters.page}
                     totalPages={totalPages}
@@ -180,20 +184,24 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
 
 function EmptyState() {
   return (
-    <div className="mt-10 rounded-3xl border border-dashed border-ink/15 bg-cream-50 p-10 text-center md:p-16">
-      <p className="font-display text-3xl tracking-tight md:text-4xl">
+    <div className="mt-6 rounded-2xl border border-dashed border-ink/15 bg-cream-50 p-7 text-center md:p-10">
+      <p className="font-display text-2xl tracking-tight md:text-3xl">
         No dogs match those filters yet.
       </p>
-      <p className="mt-3 text-ink-muted">
+      <p className="mt-2 text-sm text-ink-muted">
         Try clearing a couple, or save the search and we&apos;ll email you when
         a new dog fits.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Link href="/adopt">
-          <Button variant="outline">Clear all filters</Button>
+          <Button variant="outline" size="sm">
+            Clear all filters
+          </Button>
         </Link>
         <Link href="/foster">
-          <Button variant="ghost">Become a foster</Button>
+          <Button variant="ghost" size="sm">
+            Become a foster
+          </Button>
         </Link>
       </div>
     </div>
