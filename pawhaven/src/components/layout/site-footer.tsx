@@ -1,14 +1,9 @@
 import Link from "next/link";
-import {
-  Facebook,
-  Instagram,
-  Mail,
-  MapPin,
-  Phone,
-} from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { footerNav } from "@/lib/nav";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { SocialLinks } from "@/components/layout/socials";
 
 export function SiteFooter() {
   return (
@@ -60,6 +55,14 @@ export function SiteFooter() {
                 4205 South Lamar, Austin, TX 78704
               </li>
             </ul>
+
+            {/* Follow us — prominent social row */}
+            <div className="mt-6">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream-50/55">
+                Follow us
+              </p>
+              <SocialLinks variant="dark" className="mt-3" />
+            </div>
           </div>
 
           {/* Nav columns */}
@@ -122,26 +125,6 @@ export function SiteFooter() {
             >
               Accessibility
             </Link>
-            <div className="ml-2 flex items-center gap-2">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="grid h-7 w-7 place-items-center rounded-full border border-cream-50/15 bg-cream-50/[0.04] text-cream-50/70 transition hover:border-cream-50/40 hover:text-cream-50"
-              >
-                <Instagram className="h-3 w-3" />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="grid h-7 w-7 place-items-center rounded-full border border-cream-50/15 bg-cream-50/[0.04] text-cream-50/70 transition hover:border-cream-50/40 hover:text-cream-50"
-              >
-                <Facebook className="h-3 w-3" />
-              </a>
-            </div>
           </div>
         </div>
       </div>

@@ -51,8 +51,8 @@ export function Hero({ petCount, deckPets }: HeroProps) {
     <section
       className={cn(
         "relative isolate flex flex-col overflow-hidden bg-cream-100",
-        // Fills the viewport minus the 5rem (80px) sticky header on lg+
-        "lg:min-h-[calc(100svh-5rem)]",
+        // Fills the viewport minus the 5rem (80px) sticky header on md+
+        "md:min-h-[calc(100svh-5rem)]",
       )}
     >
       {/* Ambient backdrop — dotted grid + soft brand orbs for depth */}
@@ -64,13 +64,13 @@ export function Hero({ petCount, deckPets }: HeroProps) {
       {/* Main composition — flex-1 so it expands and vertically centers content */}
       <div className="relative flex flex-1 items-center">
         <div className="container py-10 md:py-12 lg:py-10 xl:py-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14 xl:gap-20">
+          <div className="grid items-center gap-10 md:grid-cols-[1.15fr_1fr] md:gap-10 lg:gap-14 xl:gap-20">
             {/* LEFT — type, copy, CTAs, trust, stats */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, ease: easeOutExpo }}
-              className="order-2 lg:order-1"
+              className="order-2 md:order-1"
             >
               <h1 className="font-display text-[clamp(3rem,9vw,8rem)] leading-[0.86] tracking-tight">
                 <span className="block">Adopt</span>
@@ -148,8 +148,9 @@ export function Hero({ petCount, deckPets }: HeroProps) {
             {/* RIGHT — match deck */}
             <div
               className={cn(
-                "relative order-1 mx-auto w-full lg:order-2",
+                "relative order-1 mx-auto w-full md:order-2",
                 "h-[400px] max-w-[400px] sm:h-[460px] sm:max-w-[440px]",
+                "md:h-[440px] md:max-w-[360px]",
                 "lg:h-[560px] lg:max-w-[500px] xl:h-[620px] xl:max-w-[540px]",
               )}
             >
@@ -270,11 +271,13 @@ function DeckCard({
   position,
   featured,
 }: {
-  pet: DeckPet;
+  pet: DeckPet | undefined;
   index: number;
   position: "front" | "left" | "right";
   featured?: boolean;
 }) {
+  if (!pet) return null;
+
   const placement = {
     front:
       "bottom-0 left-1/2 z-30 w-[78%] -translate-x-1/2 sm:w-[68%] lg:w-[62%]",

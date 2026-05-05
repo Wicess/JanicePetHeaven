@@ -149,8 +149,8 @@ export default function FaqPage() {
               Still wondering?
             </h2>
             <p className="mx-auto mt-3 max-w-md text-ink-muted">
-              Email us — a real person reads every message and replies within
-              a couple of business days.
+              Email us — we read every message and write back within two
+              business days.
             </p>
             <Link href="/contact" className="mt-6 inline-block">
               <Button size="lg">Contact us</Button>

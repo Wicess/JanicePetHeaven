@@ -318,8 +318,7 @@ export default function AboutPage() {
               >
                 4205 South Lamar, Austin TX
               </a>
-              . A real person reads every message and replies within two
-              business days.
+              . We read every message and write back within two business days.
             </p>
           </div>
           <Link

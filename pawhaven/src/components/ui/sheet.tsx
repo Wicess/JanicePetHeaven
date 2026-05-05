@@ -16,6 +16,8 @@ export interface SheetProps {
   className?: string;
   title?: React.ReactNode;
   description?: React.ReactNode;
+  /** Optional sticky footer that stays visible below the scrollable body. */
+  footer?: React.ReactNode;
 }
 
 const sideStyles: Record<Side, string> = {
@@ -40,6 +42,7 @@ export function Sheet({
   className,
   title,
   description,
+  footer,
 }: SheetProps) {
   React.useEffect(() => {
     if (!open) return;
@@ -102,7 +105,14 @@ export function Sheet({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6">{children}</div>
+            <div className="flex-1 overflow-y-auto overscroll-contain p-6">
+              {children}
+            </div>
+            {footer ? (
+              <div className="border-t border-ink/10 bg-cream-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                {footer}
+              </div>
+            ) : null}
           </motion.aside>
         </div>
       ) : null}
