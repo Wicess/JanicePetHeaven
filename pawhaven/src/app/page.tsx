@@ -8,6 +8,7 @@ import { ImpactStrip } from "@/components/marketing/impact-strip";
 import { ShopGrid } from "@/components/marketing/shop-grid";
 import { EditorialGrid } from "@/components/marketing/editorial-grid";
 import { DonateCta } from "@/components/marketing/donate-cta";
+import { Reveal } from "@/components/motion/reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -125,12 +126,24 @@ export default async function Home() {
   return (
     <main className="flex-1">
       <Hero petCount={petCount} deckPets={heroDeck} />
-      <CategoryGrid />
-      <FeaturedPets pets={petCards} />
-      <ImpactStrip stats={stats} />
-      <ShopGrid products={productCards} totalCount={productCount} />
-      <EditorialGrid posts={editorialPosts} />
-      <DonateCta />
+      <Reveal y={32} amount={0.15}>
+        <CategoryGrid />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <FeaturedPets pets={petCards} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <ImpactStrip stats={stats} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <ShopGrid products={productCards} totalCount={productCount} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <EditorialGrid posts={editorialPosts} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <DonateCta />
+      </Reveal>
     </main>
   );
 }

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Calendar,
   HandHeart,
@@ -10,6 +13,7 @@ import {
 } from "lucide-react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RevealStagger, revealItem } from "@/components/motion/reveal";
 
 interface CategoryCard {
   href: string;
@@ -107,10 +111,14 @@ export function CategoryGrid() {
           </p>
         </div>
 
-        {/* Grid */}
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Grid — staggered reveal on scroll-in */}
+        <RevealStagger
+          delay={0.07}
+          amount={0.2}
+          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {CATEGORIES.map((c, i) => (
-            <li key={c.href}>
+            <motion.li key={c.href} variants={revealItem}>
               <Link
                 href={c.href}
                 className={cn(
@@ -162,9 +170,9 @@ export function CategoryGrid() {
                   )}
                 />
               </Link>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </RevealStagger>
       </div>
     </section>
   );

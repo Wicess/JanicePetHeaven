@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { RevealStagger, revealItem } from "@/components/motion/reveal";
 
 export interface EditorialItem {
   slug: string;
@@ -41,8 +45,13 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <RevealStagger
+          delay={0.12}
+          amount={0.15}
+          className="mt-8 grid gap-8 lg:grid-cols-2"
+        >
           {/* Feature */}
+          <motion.div variants={revealItem}>
           <Link
             href={`/blog/${feature.slug}`}
             className="group flex flex-col"
@@ -84,9 +93,10 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
               </p>
             </div>
           </Link>
+          </motion.div>
 
           {/* Side stories */}
-          <ul className="grid gap-6">
+          <motion.ul variants={revealItem} className="grid gap-6">
             {rest.slice(0, 3).map((post) => (
               <li key={post.slug}>
                 <Link
@@ -120,8 +130,8 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
                 </Link>
               </li>
             ))}
-          </ul>
-        </div>
+          </motion.ul>
+        </RevealStagger>
       </div>
     </section>
   );

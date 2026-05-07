@@ -1,4 +1,8 @@
+"use client";
+
+import { motion } from "framer-motion";
 import { PetCard, type PetCardData } from "@/components/marketing/pet-card";
+import { RevealStagger, revealItem } from "@/components/motion/reveal";
 
 export function FeaturedPets({ pets }: { pets: PetCardData[] }) {
   return (
@@ -21,10 +25,18 @@ export function FeaturedPets({ pets }: { pets: PetCardData[] }) {
           </h2>
         </div>
 
-        {/* Grid */}
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {/* Grid — staggered reveal as it scrolls into view */}
+        <RevealStagger
+          delay={0.08}
+          amount={0.2}
+          className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+        >
           {pets.map((pet, i) => (
-            <li key={pet.slug} className="relative">
+            <motion.li
+              key={pet.slug}
+              variants={revealItem}
+              className="relative"
+            >
               <span
                 aria-hidden
                 className="pointer-events-none absolute -top-2 left-3 z-10 rounded-full border border-ink/10 bg-cream-50 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ink-muted shadow-sm"
@@ -32,9 +44,9 @@ export function FeaturedPets({ pets }: { pets: PetCardData[] }) {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <PetCard pet={pet} />
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </RevealStagger>
       </div>
     </section>
   );
