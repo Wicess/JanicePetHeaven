@@ -3,14 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Menu, Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/layout/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { cn } from "@/lib/utils";
-import type { SessionUser } from "@/lib/auth";
 
 const NAV_LINKS = [
   { label: "Adopt", href: "/adopt" },
@@ -21,10 +19,8 @@ const NAV_LINKS = [
 ] as const;
 
 export function SiteHeader({
-  user,
   cartCount = 0,
 }: {
-  user: SessionUser | null;
   cartCount?: number;
 }) {
   const [scrolled, setScrolled] = React.useState(false);
@@ -110,28 +106,6 @@ export function SiteHeader({
             >
               <Search className="h-5 w-5" />
             </button>
-
-            {user ? (
-              <Link
-                href="/account"
-                aria-label={`Account · ${user.name ?? user.email}`}
-                className="hidden md:inline-flex"
-              >
-                <Avatar
-                  size="sm"
-                  name={user.name ?? user.email}
-                  src={user.image ?? undefined}
-                />
-              </Link>
-            ) : (
-              <Link
-                href="/sign-in"
-                aria-label="Sign in"
-                className="hidden h-10 w-10 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink md:inline-flex"
-              >
-                <UserRound className="h-5 w-5" />
-              </Link>
-            )}
 
             <Link
               href="/cart"

@@ -94,11 +94,32 @@ export default async function DonatePage({ searchParams }: PageProps) {
     <main className="flex-1">
       {/* ───────── 1. HERO — terracotta, urgent + warm ───────── */}
       <section className="relative isolate overflow-hidden bg-terracotta text-cream-50">
-        {/* Texture + accents */}
+        {/* Layer 1 — photograph at higher visibility */}
+        <Image
+          src="/images/donate-hero.jpg"
+          alt=""
+          fill
+          priority
+          quality={85}
+          sizes="100vw"
+          className="absolute inset-0 -z-10 object-cover opacity-75"
+        />
+        {/* Layer 2 — soft scrim that protects text contrast without burying the photo */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-terracotta-dark/70 via-terracotta-dark/45 to-terracotta-dark/30"
+        />
+        {/* Layer 2b — extra darken behind the headline column for legibility */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-ink/15 via-transparent to-ink/30"
+        />
+        {/* Layer 3 — soft dotted texture */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(circle,#FFFFFF_1px,transparent_1px)] [background-size:22px_22px]"
         />
+        {/* Layer 4 — corner orbs for depth */}
         <div
           aria-hidden
           className="pointer-events-none absolute -right-32 -top-32 h-[460px] w-[460px] rounded-full bg-terracotta-dark/40 blur-3xl"
@@ -107,8 +128,13 @@ export default async function DonatePage({ searchParams }: PageProps) {
           aria-hidden
           className="pointer-events-none absolute -left-24 -bottom-24 h-[380px] w-[380px] rounded-full bg-terracotta-light/30 blur-3xl"
         />
+        {/* Layer 5 — bottom vignette to anchor stat block + bottom edge */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-terracotta-dark/40 to-transparent"
+        />
 
-        <div className="container relative py-14 md:py-20 lg:py-24">
+        <div className="container relative py-10 md:py-14 lg:py-16">
           <div className="grid items-end gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-cream-50/25 bg-cream-50/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.22em] backdrop-blur">
@@ -157,7 +183,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
       </section>
 
       {/* ───────── 2. REAL DOG STORIES — cream ───────── */}
-      <section id="stories" className="bg-cream-50 py-14 md:py-20">
+      <section id="stories" className="bg-cream-50 py-10 md:py-14">
         <div className="container">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -221,7 +247,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
       {/* ───────── 3. THE FORM — cream-100 with halo ───────── */}
       <section
         id="give"
-        className="relative isolate scroll-mt-24 overflow-hidden bg-cream-100 py-14 md:py-20"
+        className="relative isolate scroll-mt-24 overflow-hidden bg-cream-100 py-10 md:py-14"
       >
         <div
           aria-hidden
@@ -258,7 +284,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
       </section>
 
       {/* ───────── 5. SOCIAL PROOF — teal-soft ───────── */}
-      <section className="bg-teal-soft/40 py-14 md:py-20">
+      <section className="bg-teal-soft/40 py-10 md:py-14">
         <div className="container">
           <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14 lg:items-center">
             {/* Testimonial */}
@@ -378,7 +404,7 @@ export default async function DonatePage({ searchParams }: PageProps) {
       </section>
 
       {/* ───────── 7. OTHER WAYS — warm closing ───────── */}
-      <section className="bg-cream-200/50 py-14 md:py-20">
+      <section className="bg-cream-200/50 py-10 md:py-14">
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">

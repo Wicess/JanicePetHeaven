@@ -41,7 +41,7 @@ export default async function ApplyLandingPage() {
   return (
     <main className="flex-1">
       <header className="border-b border-ink/10 bg-cream-100">
-        <div className="container py-14 md:py-20">
+        <div className="container py-10 md:py-14">
           <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-ink-muted">
             <ClipboardList className="h-3.5 w-3.5" />
             Apply
@@ -73,7 +73,7 @@ export default async function ApplyLandingPage() {
         </div>
       </header>
 
-      <section className="container py-14 md:py-20">
+      <section className="container py-10 md:py-14">
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
             Newest arrivals

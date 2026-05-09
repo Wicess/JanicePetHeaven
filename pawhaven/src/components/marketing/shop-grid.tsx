@@ -72,7 +72,7 @@ export function ShopGrid({ products, totalCount }: ShopGridProps) {
         className="pointer-events-none absolute -right-24 -bottom-24 h-[360px] w-[360px] rounded-full bg-teal-soft/40 blur-3xl"
       />
 
-      <div className="container relative py-10 md:py-16">
+      <div className="container relative py-8 md:py-12">
         <div className="grid gap-7 lg:grid-cols-[300px_1fr] lg:gap-12">
           {/* LEFT — intro panel */}
           <div className="lg:max-w-[300px]">

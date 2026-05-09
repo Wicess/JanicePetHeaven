@@ -202,7 +202,7 @@ export default async function PetProfilePage({ params }: PageProps) {
       </section>
 
       <section className="border-t border-ink/10 bg-cream-50/60">
-        <div className="container py-16 md:py-20">
+        <div className="container py-10 md:py-14">
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
             The basics
           </h2>
@@ -213,7 +213,7 @@ export default async function PetProfilePage({ params }: PageProps) {
       </section>
 
       <section className="border-t border-ink/10">
-        <div className="container py-16 md:py-20">
+        <div className="container py-10 md:py-14">
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
             Lives well with…
           </h2>
@@ -225,7 +225,7 @@ export default async function PetProfilePage({ params }: PageProps) {
 
       {pet.vaccinations.length > 0 || pet.medical.length > 0 ? (
         <section className="border-t border-ink/10 bg-cream-50/60">
-          <div className="container py-16 md:py-20">
+          <div className="container py-10 md:py-14">
             <h2 className="font-display text-3xl tracking-tight md:text-4xl">
               Health & care
             </h2>
@@ -261,7 +261,7 @@ export default async function PetProfilePage({ params }: PageProps) {
 
       {relatedCards.length > 0 ? (
         <section className="border-t border-ink/10">
-          <div className="container py-16 md:py-20">
+          <div className="container py-10 md:py-14">
             <div className="flex items-end justify-between">
               <h2 className="font-display text-3xl tracking-tight md:text-4xl">
                 Other dogs you might love

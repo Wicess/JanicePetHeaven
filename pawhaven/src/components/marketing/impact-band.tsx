@@ -42,7 +42,7 @@ export function ImpactBand({
 
   return (
     <section className="bg-ink text-cream-50">
-      <div className="container py-20 md:py-28">
+      <div className="container py-12 md:py-16">
         <div className="grid gap-12 md:grid-cols-[1fr_2fr] md:items-end">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-cream-100/60">

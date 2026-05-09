@@ -11,7 +11,6 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { ConditionalChrome } from "@/components/layout/conditional-chrome";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
 
@@ -60,10 +59,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [user, cartCount] = await Promise.all([
-    getSession(),
-    getCartItemCount(),
-  ]);
+  const cartCount = await getCartItemCount();
   return (
     <html
       lang="en-US"
@@ -87,7 +83,7 @@ export default async function RootLayout({
           <ScrollProgress />
         </ConditionalChrome>
         <ConditionalChrome>
-          <SiteHeader user={user} cartCount={cartCount} />
+          <SiteHeader cartCount={cartCount} />
         </ConditionalChrome>
         <div id="main" className="flex flex-1 flex-col">
           {children}

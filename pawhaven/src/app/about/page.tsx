@@ -50,7 +50,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────────────  ABOUT  ───────────────────────── */}
-      <section className="bg-cream-50 py-12 md:py-16">
+      <section className="bg-cream-50 py-9 md:py-12">
         <div className="container">
           <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
             <div>
@@ -90,7 +90,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────────────  MISSION  ───────────────────────── */}
-      <section className="bg-teal-soft/40 py-12 md:py-16">
+      <section className="bg-teal-soft/40 py-9 md:py-12">
         <div className="container">
           <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
             <div className="relative order-last aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-cream-200 md:order-first md:aspect-[5/4]">
@@ -128,7 +128,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────  CARE YOU CAN FEEL  (3-column)  ───────────────── */}
-      <section className="bg-cream-200/50 py-12 md:py-16">
+      <section className="bg-cream-200/50 py-9 md:py-12">
         <div className="container">
           <h2 className="text-center font-serif text-3xl leading-tight tracking-tight md:text-5xl">
             <em className="italic font-medium">Care</em> You Can Feel
@@ -176,7 +176,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────────  ADOPTION IS A PROMISE  (CTA)  ───────────────────── */}
-      <section className="bg-cream-50 py-12 md:py-16">
+      <section className="bg-cream-50 py-9 md:py-12">
         <div className="container">
         <div className="relative isolate overflow-hidden rounded-[1.25rem] bg-teal-dark text-cream-50 md:rounded-[1.75rem]">
           <div className="absolute inset-0 -z-10 opacity-35 mix-blend-overlay">
@@ -216,7 +216,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────────  THE ADOPTSPHERE STANDARD  ───────────────────── */}
-      <section className="bg-sage-light/35 py-12 md:py-16">
+      <section className="bg-sage-light/35 py-9 md:py-12">
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted">
@@ -285,7 +285,7 @@ export default function AboutPage() {
       </section>
 
       {/* ─────────────────────  GET IN TOUCH (footer band)  ───────────────────── */}
-      <section className="bg-terracotta/[0.07] py-10 md:py-14">
+      <section className="bg-terracotta/[0.07] py-8 md:py-10">
         <div className="container flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted">

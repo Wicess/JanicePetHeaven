@@ -51,34 +51,24 @@ export async function submitApplication(
     return { ok: false, error: "That dog could not be found." };
   }
 
-  // Always upsert by email so the application has a stable owner.
-  // If they're already signed in with the same email it's a no-op on identity.
+  // Upsert by email so the application has a stable owner.
   const applicant = await db.user.upsert({
     where: { email: data.email.toLowerCase() },
     update: {
       name: data.fullName,
       phone: data.phone,
-      addressLine1: data.addressLine1,
-      addressLine2: data.addressLine2 || null,
       city: data.city,
       state: data.state.toUpperCase(),
-      postalCode: data.postalCode,
     },
     create: {
       email: data.email.toLowerCase(),
       name: data.fullName,
       phone: data.phone,
       role: "ADOPTER",
-      addressLine1: data.addressLine1,
-      addressLine2: data.addressLine2 || null,
       city: data.city,
       state: data.state.toUpperCase(),
-      postalCode: data.postalCode,
     },
   });
-
-  const fenceHeight =
-    typeof data.fenceHeightFt === "number" ? data.fenceHeightFt : null;
 
   const application = await db.application.create({
     data: {
@@ -86,23 +76,8 @@ export async function submitApplication(
       applicantId: applicant.id,
       status: "SUBMITTED",
       submittedAt: new Date(),
-      housingType: data.housingType,
-      ownsHome: data.ownsHome,
-      landlordName: data.landlordName || null,
-      landlordPhone: data.landlordPhone || null,
-      hasYard: data.hasYard,
-      hasFence: data.hasFence,
-      fenceHeightFt: fenceHeight,
-      householdSize: data.householdSize,
-      hasChildren: data.hasChildren,
-      childrenAges: data.childrenAges || null,
-      currentPets: data.currentPets || null,
-      pastPets: data.pastPets || null,
-      vetName: data.vetName || null,
-      vetPhone: data.vetPhone || null,
-      workSchedule: data.workSchedule,
-      hoursAlone: data.hoursAlone,
-      fitNarrative: data.fitNarrative,
+      // Interest paragraph reuses the existing fitNarrative column.
+      fitNarrative: data.interest,
     },
   });
 

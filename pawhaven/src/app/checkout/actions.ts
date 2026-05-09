@@ -121,5 +121,5 @@ export async function placeOrder(
 
   await clearCartCookie();
   revalidatePath("/", "layout");
-  redirect(`/orders/${order.number}`);
+  redirect(`/checkout/thanks?n=${encodeURIComponent(order.number)}`);
 }

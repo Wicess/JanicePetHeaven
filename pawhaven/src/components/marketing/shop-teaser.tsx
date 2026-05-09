@@ -17,7 +17,7 @@ export function ShopTeaser({ products }: { products: ShopTeaserItem[] }) {
   const [hero, ...rest] = products;
   return (
     <section className="border-t border-ink/10">
-      <div className="container py-20 md:py-28">
+      <div className="container py-12 md:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-stretch">
           <Link
             href={`/shop/${hero.slug}`}

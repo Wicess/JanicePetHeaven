@@ -19,7 +19,7 @@ export function DonateCta() {
 
   return (
     <section className="border-t border-ink/10">
-      <div className="container py-10 md:py-16">
+      <div className="container py-8 md:py-12">
         <div
           ref={ref}
           className="relative overflow-hidden rounded-[1.5rem] bg-terracotta text-cream-50 md:rounded-[2rem]"

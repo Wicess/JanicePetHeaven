@@ -52,7 +52,7 @@ export default function TeamPage() {
         align="center"
       />
 
-      <section className="container py-16 md:py-24">
+      <section className="container py-10 md:py-14">
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TEAM.map((m) => (
             <li

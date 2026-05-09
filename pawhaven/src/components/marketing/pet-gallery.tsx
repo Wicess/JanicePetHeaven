@@ -23,7 +23,7 @@ export function PetGallery({
 
   if (photos.length === 0) {
     return (
-      <div className="aspect-[4/5] grid place-items-center rounded-[2rem] bg-cream-200 text-ink-muted">
+      <div className="aspect-square grid place-items-center rounded-[2rem] bg-cream-200 text-ink-muted">
         No photo yet
       </div>
     );
@@ -34,8 +34,8 @@ export function PetGallery({
   const prev = () => setActive((i) => (i - 1 + photos.length) % photos.length);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 lg:max-w-none">
+      <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
         <Image
           src={current.url}
           alt={current.altText ?? petName}

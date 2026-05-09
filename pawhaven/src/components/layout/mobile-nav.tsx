@@ -37,18 +37,11 @@ export function MobileNav({
       side="right"
       title="Menu"
       footer={
-        <div className="grid gap-2">
-          <Link href="/donate">
-            <Button variant="terracotta" size="lg" className="w-full">
-              <Heart className="h-4 w-4" /> Donate
-            </Button>
-          </Link>
-          <Link href="/sign-in">
-            <Button variant="outline" size="lg" className="w-full">
-              Sign in
-            </Button>
-          </Link>
-        </div>
+        <Link href="/donate">
+          <Button variant="terracotta" size="lg" className="w-full">
+            <Heart className="h-4 w-4" /> Donate
+          </Button>
+        </Link>
       }
     >
       <nav aria-label="Mobile primary" className="flex flex-col gap-6">

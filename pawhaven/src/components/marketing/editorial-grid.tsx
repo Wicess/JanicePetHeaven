@@ -27,7 +27,7 @@ export function EditorialGrid({ posts }: { posts: EditorialItem[] }) {
 
   return (
     <section className="border-t border-ink/10 bg-cream-50">
-      <div className="container py-10 md:py-16">
+      <div className="container py-8 md:py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">

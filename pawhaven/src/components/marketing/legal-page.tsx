@@ -29,7 +29,7 @@ export function LegalPage({
         description={description}
       />
 
-      <section className="container py-14 md:py-20">
+      <section className="container py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
           <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
             Last updated · {updated}

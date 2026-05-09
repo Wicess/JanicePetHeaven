@@ -42,7 +42,7 @@ export default async function FosterPage() {
         description="Fostering is the single most useful thing one person can do for a dog. We make it easier than you'd expect."
       />
 
-      <section className="container py-14 md:py-20">
+      <section className="container py-10 md:py-14">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <div className="flex flex-col gap-8">
             <ul className="grid gap-4">

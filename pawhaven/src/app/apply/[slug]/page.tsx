@@ -56,10 +56,6 @@ export default async function ApplyPage({ params }: PageProps) {
                 Let&apos;s see if you&apos;re the right fit for{" "}
                 <em className="italic text-terracotta">{pet.name}</em>.
               </h1>
-              <p className="mt-4 max-w-xl text-ink-muted">
-                Five quick steps. Your answers save automatically as you go,
-                so you can come back if life interrupts.
-              </p>
             </header>
 
             <div className="mt-10">

@@ -30,7 +30,7 @@ const steps = [
 export function HowItWorks() {
   return (
     <section className="border-t border-ink/10">
-      <div className="container py-20 md:py-28">
+      <div className="container py-12 md:py-16">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr] md:gap-16">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
