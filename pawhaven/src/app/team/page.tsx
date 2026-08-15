@@ -12,7 +12,7 @@ const TEAM = [
   {
     name: "Marisol Vega",
     role: "Founder & adoption director",
-    bio: "Started AdoptSphere in her living room in 2021. Believes a phone call beats a 14-page application.",
+    bio: "Started PawHaven in her living room in 2021. Believes a phone call beats a 14-page application.",
   },
   {
     name: "Dr. Theo Carter",

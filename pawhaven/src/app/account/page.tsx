@@ -17,7 +17,7 @@ import { isAdmin } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
-import { formatPetAge, formatCurrency } from "@/lib/utils";
+import { formatPetAge } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -278,8 +278,7 @@ export default async function AccountPage() {
                             {pet.name}
                           </p>
                           <p className="text-xs text-ink-muted">
-                            {formatPetAge(pet.ageMonths)} ·{" "}
-                            {formatCurrency(pet.adoptionFeeCents)}
+                            {formatPetAge(pet.ageMonths)}
                           </p>
                         </div>
                         <Heart className="h-4 w-4 fill-terracotta text-terracotta" />

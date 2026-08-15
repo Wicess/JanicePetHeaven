@@ -4,6 +4,7 @@ import { z } from "zod";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { isAdminRole } from "@/lib/permissions";
 import { guardFormSubmission } from "@/lib/security";
 
 const schema = z.object({
@@ -39,15 +40,44 @@ export async function signInAction(
   }
   const { email, name, redirectTo } = parsed.data;
 
-  const user = await db.user.upsert({
-    where: { email: email.toLowerCase() },
-    update: name ? { name } : {},
-    create: {
-      email: email.toLowerCase(),
-      name: name || null,
-      role: "ADOPTER",
-    },
+  const normalizedEmail = email.toLowerCase();
+
+  /*
+   * The customer sign-in is passwordless by design — a buyer types an email to
+   * check on their puppy and we accept it. That is fine for an ADOPTER and
+   * unacceptable for anyone who can reach /admin: before this check, typing a
+   * known staff address into the public form minted a full admin session and
+   * walked straight past the credentialed login.
+   *
+   * Operators authenticate at /admin-login with a password. This path must
+   * refuse them outright rather than downgrade them, because silently signing
+   * someone in as a lesser role is its own confusing failure.
+   */
+  const existing = await db.user.findUnique({
+    where: { email: normalizedEmail },
+    select: { id: true, role: true },
   });
+
+  if (existing && isAdminRole(existing.role)) {
+    return {
+      ok: false,
+      error:
+        "This is a staff account. Please sign in at /admin-login instead.",
+    };
+  }
+
+  const user = existing
+    ? await db.user.update({
+        where: { id: existing.id },
+        data: name ? { name } : {},
+      })
+    : await db.user.create({
+        data: {
+          email: normalizedEmail,
+          name: name || null,
+          role: "ADOPTER",
+        },
+      });
 
   await createSession(user.id);
 

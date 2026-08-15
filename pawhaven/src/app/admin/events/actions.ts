@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, can } from "@/lib/admin";
 import { eventSchema, type EventValues } from "@/lib/event-schema";
 
 export type EventActionResult =
@@ -125,6 +125,12 @@ export async function updateEvent(
 
 export async function deleteEvent(eventId: string) {
   const admin = await requireAdmin();
+  if (!can(admin.role, "content:delete")) {
+    return {
+      ok: false,
+      error: "Only an admin can delete this. Ask an admin.",
+    };
+  }
   const event = await db.event.findUnique({
     where: { id: eventId },
     select: { slug: true },

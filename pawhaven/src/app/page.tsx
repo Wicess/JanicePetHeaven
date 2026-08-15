@@ -8,18 +8,19 @@ import { ImpactStrip } from "@/components/marketing/impact-strip";
 import { ShopGrid } from "@/components/marketing/shop-grid";
 import { EditorialGrid } from "@/components/marketing/editorial-grid";
 import { DonateCta } from "@/components/marketing/donate-cta";
+import { KENNEL } from "@/lib/kennel";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Adopt a dog in the United States",
   description:
-    "Search adoptable dogs across the U.S., apply in minutes, and meet your match in person or by video. Foster, volunteer, donate, or shop supplies that fund rescue.",
+    "A licensed breeder of French Bulldogs, Golden Retrievers, Labrador Retrievers and German Shepherds. Every parent health tested, every claim on this site verifiable, and the honest downsides of each breed published before you ever pay a deposit.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "AdoptSphere — Adopt a dog in the United States",
+    title: `${KENNEL.name} — health-tested puppies from a licensed ${KENNEL.postal.addressRegion} breeder`,
     description:
-      "Search every adoptable dog in our network. Apply in minutes, meet in person or by video, and bring them home.",
+      "Four health-tested breed programs. Meet any puppy on video before you commit, and read the parts other sites leave out.",
     url: "/",
     type: "website",
     locale: "en_US",
@@ -31,12 +32,10 @@ export default async function Home() {
   const [pets, petCount, posts, products] = await Promise.all([
     db.pet.findMany({
       where: { status: "AVAILABLE" },
-      include: {
-        media: {
-          where: { isPrimary: true },
-          take: 1,
-        },
-      },
+      // All media, not just the primary photo — the card needs the hover video
+      // and the photo count too, and fetching one row silently disabled both.
+      // Kept identical to the /adopt query so the two grids cannot diverge.
+      include: { media: { orderBy: { sortOrder: "asc" } } },
       orderBy: { createdAt: "desc" },
       take: 7,
     }),
@@ -69,23 +68,37 @@ export default async function Home() {
       )
     : new Set<string>();
 
-  const allPetCards = pets.map((pet) => ({
-    id: pet.id,
-    slug: pet.slug,
-    name: pet.name,
-    breedPrimary: pet.breedPrimary,
-    breedSecondary: pet.breedSecondary,
-    ageMonths: pet.ageMonths,
-    size: pet.size,
-    adoptionFeeCents: pet.adoptionFeeCents,
-    isHouseTrained: pet.isHouseTrained,
-    shelterCity: pet.shelterCity,
-    shelterState: pet.shelterState,
-    primaryPhoto: pet.media[0]
-      ? { url: pet.media[0].url, altText: pet.media[0].altText }
-      : null,
-    isSaved: savedIds.has(pet.id),
-  }));
+  /*
+   * Mirrors the mapping in /adopt exactly. `PetCard` renders the status badge,
+   * the hover video and the photo count behind optional-field guards, so a
+   * missing field does not error — the feature just quietly disappears. That is
+   * why these two grids drifted apart without anything breaking.
+   */
+  const allPetCards = pets.map((pet) => {
+    const photos = pet.media.filter((m) => m.type === "PHOTO");
+    const primary = photos.find((m) => m.isPrimary) ?? photos[0];
+    const video = pet.media.find((m) => m.type === "VIDEO");
+
+    return {
+      id: pet.id,
+      slug: pet.slug,
+      name: pet.name,
+      breedPrimary: pet.breedPrimary,
+      breedSecondary: pet.breedSecondary,
+      ageMonths: pet.ageMonths,
+      size: pet.size,
+      isHouseTrained: pet.isHouseTrained,
+      shelterCity: pet.shelterCity,
+      shelterState: pet.shelterState,
+      status: pet.status,
+      primaryPhoto: primary
+        ? { url: primary.url, altText: primary.altText }
+        : null,
+      videoUrl: video?.url ?? null,
+      photoCount: photos.length,
+      isSaved: savedIds.has(pet.id),
+    };
+  });
 
   const heroDeck = allPetCards.slice(0, 3);
   const petCards = allPetCards.slice(3, 7);
@@ -108,6 +121,7 @@ export default async function Home() {
     shortDescription: p.shortDescription,
     basePriceCents: p.basePriceCents,
     images: p.images,
+    videoUrl: p.videoUrl,
     isFeatured: p.isFeatured,
     category: p.category
       ? { name: p.category.name, slug: p.category.slug }

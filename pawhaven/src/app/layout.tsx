@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
+import { KENNEL } from "@/lib/kennel";
 
 const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -53,7 +54,7 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <meta name="apple-mobile-web-app-title" content="AdoptSphere" />
+        <meta name="apple-mobile-web-app-title" content={KENNEL.name} />
       </head>
       <body className="min-h-full flex flex-col bg-cream-100 text-ink">
         <a

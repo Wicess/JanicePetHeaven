@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Heart, ShoppingBag } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { ProductCardData } from "@/components/marketing/product-card";
+import { HoverVideo } from "@/components/marketing/hover-video";
 
 export function ShopGrid({ products }: { products: ProductCardData[] }) {
   const trackRef = React.useRef<HTMLUListElement>(null);
@@ -125,6 +126,7 @@ function ShopCarouselCard({ product }: { product: ProductCardData }) {
               className="object-contain p-7 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
           ) : null}
+          {product.videoUrl ? <HoverVideo src={product.videoUrl} /> : null}
         </Link>
       </div>
 

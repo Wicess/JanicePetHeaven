@@ -1,4 +1,9 @@
 import { PrismaClient, type Prisma } from "@prisma/client";
+import {
+  BREED_PROGRAMS,
+  photosForPuppy,
+  videoForPuppy,
+} from "./data/puppies";
 
 const db = new PrismaClient();
 
@@ -573,7 +578,10 @@ async function main() {
   if (collars) {
     const product = await db.product.upsert({
       where: { slug: "everyday-leather-collar" },
-      update: {},
+      update: {
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+      },
       create: {
         slug: "everyday-leather-collar",
         name: "Everyday Leather Collar",
@@ -588,6 +596,8 @@ async function main() {
         images: [
           "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=1400&q=90",
         ],
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
         tags: ["leather", "everyday"],
       },
     });
@@ -624,7 +634,10 @@ async function main() {
   if (beds) {
     const bed = await db.product.upsert({
       where: { slug: "linen-cloud-dog-bed" },
-      update: {},
+      update: {
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      },
       create: {
         slug: "linen-cloud-dog-bed",
         name: "Linen Cloud Dog Bed",
@@ -638,6 +651,8 @@ async function main() {
         images: [
           "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=1400&q=90",
         ],
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         tags: ["bed", "linen"],
       },
     });
@@ -668,7 +683,10 @@ async function main() {
   if (toys) {
     const toy = await db.product.upsert({
       where: { slug: "natural-rubber-tug-rope" },
-      update: {},
+      update: {
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      },
       create: {
         slug: "natural-rubber-tug-rope",
         name: "Natural Rubber Tug Rope",
@@ -681,6 +699,8 @@ async function main() {
         images: [
           "https://images.unsplash.com/photo-1601758174039-c3b21abe3a48?auto=format&fit=crop&w=1400&q=90",
         ],
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
         tags: ["toy"],
       },
     });
@@ -710,7 +730,10 @@ async function main() {
   if (bowls) {
     const bowl = await db.product.upsert({
       where: { slug: "weighted-stoneware-bowl" },
-      update: {},
+      update: {
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      },
       create: {
         slug: "weighted-stoneware-bowl",
         name: "Weighted Stoneware Bowl",
@@ -723,6 +746,8 @@ async function main() {
         images: [
           "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1400&q=90",
         ],
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
         tags: ["bowl", "stoneware"],
       },
     });
@@ -752,7 +777,10 @@ async function main() {
   if (starterKits) {
     const kit = await db.product.upsert({
       where: { slug: "first-day-home-kit" },
-      update: {},
+      update: {
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+      },
       create: {
         slug: "first-day-home-kit",
         name: "First Day Home Kit",
@@ -767,6 +795,8 @@ async function main() {
         images: [
           "https://images.unsplash.com/photo-1591946614720-90a587da4a36?auto=format&fit=crop&w=1400&q=90",
         ],
+        videoUrl:
+          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
         tags: ["starter-kit"],
       },
     });
@@ -1133,7 +1163,104 @@ async function main() {
     },
   });
 
+  // -- Breed programs: 10 puppies each --------------------------------------
+  await seedPuppies();
+
   console.log("Seed complete.");
+}
+
+/**
+ * Seeds the four breed programs — ten puppies each, every one with six photos
+ * and a hover-preview video. Slugs are `<breed>-<name>` so they never collide
+ * with the rescue dogs seeded above.
+ */
+async function seedPuppies() {
+  let created = 0;
+
+  for (const program of BREED_PROGRAMS) {
+    for (const [index, pup] of program.puppies.entries()) {
+      const slug = `${program.slug}-${pup.name.toLowerCase()}`;
+
+      const pet = await db.pet.upsert({
+        where: { slug },
+        update: {
+          name: pup.name,
+          breedPrimary: program.breed,
+          sex: pup.sex,
+          ageMonths: pup.ageMonths,
+          size: program.size,
+          weightLbs: pup.weightLbs,
+          color: pup.color,
+          bio: pup.bio,
+          temperamentNotes: pup.temperament,
+          energyLevel: program.energyLevel,
+          goodWithKids: program.goodWithKids,
+          goodWithDogs: program.goodWithDogs,
+          goodWithCats: program.goodWithCats,
+          status: pup.status,
+          adoptionFeeCents: pup.priceCents,
+        },
+        create: {
+          slug,
+          name: pup.name,
+          species: "DOG",
+          breedPrimary: program.breed,
+          sex: pup.sex,
+          ageMonths: pup.ageMonths,
+          size: program.size,
+          weightLbs: pup.weightLbs,
+          color: pup.color,
+          bio: pup.bio,
+          temperamentNotes: pup.temperament,
+          energyLevel: program.energyLevel,
+          goodWithKids: program.goodWithKids,
+          goodWithDogs: program.goodWithDogs,
+          goodWithCats: program.goodWithCats,
+          isHouseTrained: false,
+          status: pup.status,
+          intakeSource: "BORN_IN_CARE",
+          adoptionFeeCents: pup.priceCents,
+          isSpayedNeutered: false,
+          microchipId: `9851410${String(10000 + index + program.slug.length * 97).slice(0, 5)}`,
+          shelterCity: "Waxhaw",
+          shelterState: "NC",
+          shelterZip: "28173",
+        },
+      });
+
+      await db.petMedia.deleteMany({ where: { petId: pet.id } });
+
+      const photos = photosForPuppy(program, index);
+      for (const [i, url] of photos.entries()) {
+        await db.petMedia.create({
+          data: {
+            petId: pet.id,
+            url,
+            type: "PHOTO",
+            altText: `${pup.name}, a ${pup.color.toLowerCase()} ${program.breed} puppy`,
+            isPrimary: i === 0,
+            sortOrder: i,
+          },
+        });
+      }
+
+      // The hover preview on the card, and the play button in the gallery.
+      await db.petMedia.create({
+        data: {
+          petId: pet.id,
+          url: videoForPuppy(program, index),
+          type: "VIDEO",
+          altText: `Video of ${pup.name} playing`,
+          isPrimary: false,
+          sortOrder: photos.length,
+        },
+      });
+
+      created++;
+    }
+  }
+
+  console.log(`Seeded ${created} puppies across ${BREED_PROGRAMS.length} breeds.`);
 }
 
 main()

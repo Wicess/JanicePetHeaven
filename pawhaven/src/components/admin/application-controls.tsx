@@ -363,7 +363,7 @@ function MeetGreetCard({
             <Input
               id="location"
               name="location"
-              placeholder="AdoptSphere HQ, foster home, etc."
+              placeholder="Kennel, foster home, etc."
             />
           </div>
           <div className="grid gap-2">

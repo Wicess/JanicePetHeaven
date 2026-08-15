@@ -73,7 +73,7 @@ export function TestimonialReveal() {
 
         <Reveal as="p" className="mt-10 max-w-md text-cream-100/70" delay={0.4}>
           <span>
-            — Marisol & Cocoa <span className="opacity-50">· Austin, TX</span>
+            — Marisol & Cocoa <span className="opacity-50">· Raleigh, NC</span>
           </span>
         </Reveal>
       </div>

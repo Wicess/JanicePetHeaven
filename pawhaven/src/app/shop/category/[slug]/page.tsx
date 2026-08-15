@@ -19,11 +19,11 @@ export async function generateMetadata({
   if (!cat) return { title: "Category not found" };
   return {
     title: cat.name,
-    description: cat.description ?? `${cat.name} — AdoptSphere shop`,
+    description: cat.description ?? `${cat.name} — PawHaven shop`,
     alternates: { canonical: `/shop/category/${slug}` },
     openGraph: {
       title: cat.name,
-      description: cat.description ?? `${cat.name} — AdoptSphere shop`,
+      description: cat.description ?? `${cat.name} — PawHaven shop`,
       url: `/shop/category/${slug}`,
     },
   };
@@ -121,6 +121,7 @@ export default async function ShopCategoryPage({ params }: PageProps) {
                     shortDescription: p.shortDescription,
                     basePriceCents: p.basePriceCents,
                     images: p.images,
+                    videoUrl: p.videoUrl,
                     isFeatured: p.isFeatured,
                     category: p.category
                       ? { name: p.category.name, slug: p.category.slug }

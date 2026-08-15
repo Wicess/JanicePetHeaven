@@ -33,29 +33,38 @@ model User {
   role          Role      @default(ADOPTER)
   emailVerified DateTime?
 
+  /// bcrypt hash. Null for every buyer account — the public sign-in is
+  /// passwordless by design, and only staff and admins ever set one. A null
+  /// here must therefore be treated as "cannot log in with a password", never
+  /// as "any password works".
+  passwordHash String?
+  lastLoginAt  DateTime?
+
   addressLine1 String?
   addressLine2 String?
   city         String?
   state        String?
   postalCode   String?
-  country      String?   @default("US")
+  country      String? @default("US")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  applications        Application[]
-  reviewedApplications Application[] @relation("ApplicationReviewer")
-  savedPets           SavedPet[]
-  savedSearches       SavedSearch[]
-  fosterProfile       FosterProfile?
-  volunteer           Volunteer?
-  donations           Donation[]
-  orders              Order[]
-  carts               Cart[]
-  blogPosts           BlogPost[]
-  eventRsvps          EventRsvp[]
-  auditLogs           AuditLog[]
-  sessions            Session[]
+  applications         Application[]
+  reviewedApplications Application[]  @relation("ApplicationReviewer")
+  savedPets            SavedPet[]
+  savedSearches        SavedSearch[]
+  fosterProfile        FosterProfile?
+  volunteer            Volunteer?
+  donations            Donation[]
+  orders               Order[]
+  carts                Cart[]
+  blogPosts            BlogPost[]
+  eventRsvps           EventRsvp[]
+  auditLogs            AuditLog[]
+  sessions             Session[]
+  reservations         Reservation[]
+  confirmedReservations Reservation[] @relation("ReservationConfirmer")
 
   @@index([role])
 }
@@ -144,8 +153,8 @@ model Pet {
   weightLbs      Decimal?     @db.Decimal(6, 2)
   color          String?
 
-  bio              String?  @db.Text
-  temperamentNotes String?  @db.Text
+  bio              String? @db.Text
+  temperamentNotes String? @db.Text
 
   energyLevel       EnergyLevel   @default(MEDIUM)
   goodWithKids      Compatibility @default(UNKNOWN)
@@ -155,29 +164,31 @@ model Pet {
   hasSpecialNeeds   Boolean       @default(false)
   specialNeedsNotes String?       @db.Text
 
-  status         PetStatus     @default(INTAKE)
-  intakeDate     DateTime      @default(now())
-  intakeSource   IntakeSource  @default(STRAY)
-  holdUntil      DateTime?
-  adoptionFeeCents Int        @default(0)
+  status           PetStatus    @default(INTAKE)
+  intakeDate       DateTime     @default(now())
+  intakeSource     IntakeSource @default(STRAY)
+  holdUntil        DateTime?
+  adoptionFeeCents Int          @default(0)
 
-  microchipId         String?
-  isSpayedNeutered    Boolean   @default(false)
-  sterilizationDate   DateTime?
+  microchipId       String?
+  isSpayedNeutered  Boolean   @default(false)
+  sterilizationDate DateTime?
 
-  shelterCity   String?
-  shelterState  String?
-  shelterZip    String?
+  shelterCity  String?
+  shelterState String?
+  shelterZip   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  media          PetMedia[]
-  medical        MedicalRecord[]
-  vaccinations   VaccinationRecord[]
-  applications   Application[]
+  media             PetMedia[]
+  medical           MedicalRecord[]
+  vaccinations      VaccinationRecord[]
+  applications      Application[]
   fosterAssignments FosterAssignment[]
-  savedBy        SavedPet[]
+  savedBy           SavedPet[]
+  enquiries         PuppyEnquiry[]
+  reservations      Reservation[]
 
   @@index([status])
   @@index([species, status])
@@ -232,14 +243,14 @@ model MedicalRecord {
 }
 
 model VaccinationRecord {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   petId          String
   vaccine        String
   administeredAt DateTime
   dueAt          DateTime?
   lotNumber      String?
   notes          String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime  @default(now())
 
   pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
 
@@ -277,43 +288,43 @@ model Application {
   applicantId String
   status      ApplicationStatus @default(DRAFT)
 
-  housingType    HousingType?
-  ownsHome       Boolean?
-  landlordName   String?
-  landlordPhone  String?
-  hasYard        Boolean?
-  hasFence       Boolean?
-  fenceHeightFt  Int?
+  housingType   HousingType?
+  ownsHome      Boolean?
+  landlordName  String?
+  landlordPhone String?
+  hasYard       Boolean?
+  hasFence      Boolean?
+  fenceHeightFt Int?
 
   householdSize Int?
   hasChildren   Boolean?
   childrenAges  String?
-  currentPets   String? @db.Text
-  pastPets      String? @db.Text
+  currentPets   String?  @db.Text
+  pastPets      String?  @db.Text
 
-  vetName       String?
-  vetPhone      String?
+  vetName  String?
+  vetPhone String?
 
-  workSchedule  String?
-  hoursAlone    Int?
-  fitNarrative  String? @db.Text
+  workSchedule String?
+  hoursAlone   Int?
+  fitNarrative String? @db.Text
 
   draftSavedAt DateTime?
   submittedAt  DateTime?
 
-  reviewedById   String?
-  reviewedAt     DateTime?
-  decisionNotes  String?  @db.Text
+  reviewedById  String?
+  reviewedAt    DateTime?
+  decisionNotes String?   @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  pet         Pet                  @relation(fields: [petId], references: [id], onDelete: Cascade)
-  applicant   User                 @relation(fields: [applicantId], references: [id], onDelete: Cascade)
-  reviewer    User?                @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
-  meetGreets  MeetGreet[]
-  contract    AdoptionContract?
-  checkIns    PostAdoptionCheckIn[]
+  pet        Pet                   @relation(fields: [petId], references: [id], onDelete: Cascade)
+  applicant  User                  @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  reviewer   User?                 @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  meetGreets MeetGreet[]
+  contract   AdoptionContract?
+  checkIns   PostAdoptionCheckIn[]
 
   @@index([petId, status])
   @@index([applicantId, status])
@@ -428,15 +439,15 @@ enum FosterAssignmentStatus {
 }
 
 model FosterProfile {
-  id          String       @id @default(cuid())
-  userId      String       @unique
-  status      FosterStatus @default(PENDING)
-  capacity    Int          @default(1)
-  hasYard     Boolean?
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  status       FosterStatus @default(PENDING)
+  capacity     Int          @default(1)
+  hasYard      Boolean?
   hasOtherPets Boolean?
-  notes       String?      @db.Text
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  notes        String?      @db.Text
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignments FosterAssignment[]
@@ -592,22 +603,23 @@ model ProductCategory {
 }
 
 model Product {
-  id            String  @id @default(cuid())
-  slug          String  @unique
-  name          String
-  description   String? @db.Text
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  description      String?  @db.Text
   shortDescription String?
-  categoryId    String?
-  basePriceCents Int
-  isActive      Boolean @default(true)
-  isFeatured    Boolean @default(false)
-  images        String[]
-  tags          String[]
+  categoryId       String?
+  basePriceCents   Int
+  isActive         Boolean  @default(true)
+  isFeatured       Boolean  @default(false)
+  images           String[]
+  videoUrl         String?
+  tags             String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  category ProductCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  category ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   variants ProductVariant[]
 
   @@index([isActive, isFeatured])
@@ -615,14 +627,14 @@ model Product {
 }
 
 model ProductVariant {
-  id            String  @id @default(cuid())
-  productId     String
-  sku           String  @unique
-  name          String
-  optionValues  Json
-  priceCents    Int
-  inventoryQty  Int     @default(0)
-  weightOz      Decimal? @db.Decimal(8, 2)
+  id           String   @id @default(cuid())
+  productId    String
+  sku          String   @unique
+  name         String
+  optionValues Json
+  priceCents   Int
+  inventoryQty Int      @default(0)
+  weightOz     Decimal? @db.Decimal(8, 2)
 
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   cartItems  CartItem[]
@@ -689,10 +701,10 @@ model Order {
   shippingPostalCode String?
   shippingCountry    String? @default("US")
 
-  stripePaymentIntentId String? @unique
-  paidAt               DateTime?
-  shippedAt            DateTime?
-  trackingNumber       String?
+  stripePaymentIntentId String?   @unique
+  paidAt                DateTime?
+  shippedAt             DateTime?
+  trackingNumber        String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -705,13 +717,13 @@ model Order {
 }
 
 model OrderItem {
-  id            String @id @default(cuid())
-  orderId       String
-  variantId     String?
-  productName   String
-  variantName   String?
+  id             String  @id @default(cuid())
+  orderId        String
+  variantId      String?
+  productName    String
+  variantName    String?
   unitPriceCents Int
-  quantity      Int
+  quantity       Int
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
@@ -739,18 +751,18 @@ model BlogCategory {
 }
 
 model BlogPost {
-  id           String     @id @default(cuid())
-  slug         String     @unique
-  title        String
-  excerpt      String?    @db.Text
-  contentMdx   String     @db.Text
-  coverImage   String?
-  authorId     String?
-  categoryId   String?
-  status       BlogStatus @default(DRAFT)
-  publishedAt  DateTime?
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  title          String
+  excerpt        String?    @db.Text
+  contentMdx     String     @db.Text
+  coverImage     String?
+  authorId       String?
+  categoryId     String?
+  status         BlogStatus @default(DRAFT)
+  publishedAt    DateTime?
   readingTimeMin Int?
-  tags         String[]
+  tags           String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -801,4 +813,169 @@ model ContactMessage {
   createdAt DateTime @default(now())
 
   @@index([handled, createdAt])
+}
+
+// =============================================================
+// Puppy pack enquiries (the short form on /adopt/[slug]/request)
+// =============================================================
+
+enum EnquiryTimeline {
+  ASAP
+  MONTHS_1_3
+  MONTHS_3_6
+  JUST_LOOKING
+}
+
+// A lead from the short enquiry form.
+//
+// Stored BEFORE we try to email anything. The action used to email the buyer
+// and our inbox and keep nothing, so an unset RESEND_API_KEY or any provider
+// outage silently binned the lead while still telling the visitor "we have
+// your enquiry". Persisting first makes the mail a delivery detail rather
+// than the system of record.
+model PuppyEnquiry {
+  id    String @id @default(cuid())
+  petId String
+
+  fullName   String
+  email      String
+  phone      String
+  postalCode String
+
+  homeType   HousingType
+  hoursAlone Int
+
+  hasOtherPets     Boolean @default(false)
+  otherPetsDetail  String?
+  hasChildren      Boolean @default(false)
+  childrenAges     String?
+  ownedBreedBefore Boolean @default(false)
+
+  timeline EnquiryTimeline
+  message  String?         @db.Text
+
+  acknowledgedRealities Boolean @default(false)
+
+  /// Whether the pack actually reached the buyer's inbox.
+  packEmailed Boolean @default(false)
+  /// Admin triage flag - has someone followed this up?
+  handled     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  reservations Reservation[]
+
+  @@index([handled, createdAt])
+  @@index([petId, createdAt])
+  @@index([email])
+}
+
+// =============================================================
+// Reservations & deposits
+// =============================================================
+
+/// How the deposit reaches us. Every rail here is settled by a human reading a
+/// bank statement — there is no processor webhook anywhere in this system, so
+/// no state below can advance on its own.
+enum DepositRail {
+  BANK_TRANSFER
+  ZELLE
+  CHECK
+  CASH_ON_COLLECTION
+}
+
+/// The reservation state machine.
+///
+/// AWAITING_DETAILS -> DETAILS_SENT -> PROOF_SUBMITTED -> DEPOSIT_PAID -> BALANCE_PAID
+///
+/// REJECTED is reachable from PROOF_SUBMITTED and loops back to DETAILS_SENT so
+/// the buyer can re-submit against the same instructions. CANCELLED and REFUNDED
+/// are terminal.
+///
+/// DEPOSIT_PAID is the moment value is confirmed for this business. It is the
+/// only state that puts a puppy on hold, and the only one the dashboard should
+/// ever count as money in.
+enum ReservationState {
+  AWAITING_DETAILS
+  DETAILS_SENT
+  PROOF_SUBMITTED
+  DEPOSIT_PAID
+  BALANCE_PAID
+  REJECTED
+  CANCELLED
+  REFUNDED
+}
+
+model Reservation {
+  id String @id @default(cuid())
+
+  /// Short, human-quotable code. This is what the buyer puts in the transfer
+  /// reference and what an operator reads down the phone, so it is generated
+  /// from an unambiguous alphabet — no O/0, no I/1.
+  reference String @unique
+
+  petId     String
+  enquiryId String?
+  buyerId   String?
+
+  /// Snapshotted from the enquiry rather than joined, so a buyer editing their
+  /// account later cannot rewrite who a historical reservation was made by.
+  buyerName  String
+  buyerEmail String
+  buyerPhone String?
+
+  state ReservationState @default(AWAITING_DETAILS)
+
+  /// All money is integer cents, snapshotted at creation. A later price change
+  /// on the puppy must never silently restate what this buyer was quoted.
+  puppyPriceCents Int
+  depositCents    Int
+  deliveryCents   Int @default(0)
+
+  /// Payment instructions. `instructions` is generated server-side from the
+  /// rail template — the operator supplies only `destination`, which is what
+  /// keeps every buyer's copy identical and correct.
+  rail          DepositRail?
+  accountName   String?
+  destination   String?
+  instructions  String?      @db.Text
+  detailsSentAt DateTime?
+
+  /// What the buyer told us they sent. There is no object storage in this
+  /// system, so proof is a transfer reference, not an uploaded image.
+  paymentReference String?
+  proofSubmittedAt DateTime?
+
+  depositPaidAt DateTime?
+
+  /// depositPaidAt + DEPOSIT_REFUND_DAYS, stored rather than computed so the
+  /// window a buyer was actually promised survives a change to that constant.
+  refundDeadlineAt DateTime?
+
+  balancePaidAt   DateTime?
+  rejectedAt      DateTime?
+  rejectionReason String?   @db.Text
+  cancelledAt     DateTime?
+  refundedAt      DateTime?
+
+  notes String? @db.Text
+
+  /// Who confirmed the money landed. Deposit confirmation is ADMIN-only.
+  confirmedById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet         Pet           @relation(fields: [petId], references: [id], onDelete: Cascade)
+  enquiry     PuppyEnquiry? @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  buyer       User?         @relation(fields: [buyerId], references: [id], onDelete: SetNull)
+  confirmedBy User?         @relation("ReservationConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+
+  @@index([state, createdAt])
+  @@index([petId, state])
+  @@index([refundDeadlineAt])
+  @@index([buyerEmail])
 }

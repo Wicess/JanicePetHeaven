@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { HoverVideo } from "@/components/marketing/hover-video";
 import { cn, formatCurrency } from "@/lib/utils";
 
 export interface ProductCardData {
@@ -10,6 +11,7 @@ export interface ProductCardData {
   shortDescription: string | null;
   basePriceCents: number;
   images: string[];
+  videoUrl: string | null;
   isFeatured: boolean;
   category: { name: string; slug: string } | null;
 }
@@ -34,6 +36,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Link
       href={`/shop/${product.slug}`}
+      // Hovering anywhere on the card drives the video preview — see HoverVideo.
+      data-hover-root
       className={cn(
         "group flex h-full flex-col rounded-[1.5rem] bg-cream-50 p-2 sm:rounded-[1.75rem] sm:p-3",
         "border border-ink/5 transition-[transform,box-shadow,border-color]",
@@ -56,10 +60,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             className="object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           />
         ) : null}
+        {product.videoUrl ? <HoverVideo src={product.videoUrl} /> : null}
         {product.isFeatured ? (
           <Badge
             variant="default"
-            className="absolute left-3 top-3 bg-cream-50 text-ink"
+            className="absolute left-3 top-3 z-[2] bg-cream-50 text-ink"
           >
             Featured
           </Badge>

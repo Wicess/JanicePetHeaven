@@ -25,7 +25,18 @@ const sideStyles: Record<Side, string> = {
   bottom: "left-0 bottom-0 w-full max-h-[90vh] border-t",
 };
 
-const sideMotion: Record<Side, { from: object; to: object }> = {
+/**
+ * Offscreen/onscreen positions per side.
+ *
+ * Typed as a narrow literal shape rather than `object` (too loose — it failed
+ * the production build) or `TargetAndTransition` (too wide — the union it
+ * produces across initial/animate/exit is large enough that TypeScript gives
+ * up with "union type that is too complex to represent"). Only x and y are
+ * ever animated here, so saying exactly that keeps the checker cheap.
+ */
+type SlideTarget = { x?: number | string; y?: number | string };
+
+const sideMotion: Record<Side, { from: SlideTarget; to: SlideTarget }> = {
   left: { from: { x: "-100%" }, to: { x: 0 } },
   right: { from: { x: "100%" }, to: { x: 0 } },
   top: { from: { y: "-100%" }, to: { y: 0 } },

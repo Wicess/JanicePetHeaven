@@ -9,7 +9,6 @@ import {
 } from "framer-motion";
 import { ClipboardList, Coffee, House, Search } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
-import { WordReveal } from "@/components/motion/word-reveal";
 
 const STEPS = [
   {

@@ -11,21 +11,40 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
+
 export const primaryNav: NavGroup[] = [
   {
-    label: "Adopt",
+    label: "Our breeds",
+    href: "/breeds",
+    featured: {
+      title: "Four breed programs",
+      description:
+        "Health testing, honest downsides, and what each breed actually costs to keep.",
+      href: "/breeds",
+    },
+    // Breed hubs are the highest-intent landing pages on the site, so they get
+    // a real navigation path rather than being reachable only from a filter.
+    items: BREED_PROGRAMS.map((b) => ({
+      label: b.breed,
+      href: `/breeds/${b.slug}`,
+      description: b.tagline,
+    })),
+  },
+  {
+    label: "Puppies",
     href: "/adopt",
     featured: {
-      title: "Browse all dogs",
+      title: "Browse available puppies",
       description:
-        "Filter by breed, size, energy, and compatibility — and find a match this week.",
+        "Filter by breed, size, energy, and compatibility — every one with full records.",
       href: "/adopt",
     },
     items: [
       {
-        label: "Available pets",
+        label: "Available puppies",
         href: "/adopt",
-        description: "Every dog ready for a new home.",
+        description: "Every puppy ready for a new home.",
       },
       {
         label: "Adoption process",
@@ -79,7 +98,7 @@ export const primaryNav: NavGroup[] = [
       {
         label: "Blog",
         href: "/blog",
-        description: "Stories, guides, and rescue updates.",
+        description: "Breed guides, health testing, and puppy care.",
       },
       {
         label: "Adoption tips",

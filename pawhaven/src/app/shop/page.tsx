@@ -104,6 +104,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                     shortDescription: p.shortDescription,
                     basePriceCents: p.basePriceCents,
                     images: p.images,
+                    videoUrl: p.videoUrl,
                     isFeatured: p.isFeatured,
                     category: p.category
                       ? { name: p.category.name, slug: p.category.slug }

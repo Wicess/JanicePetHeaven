@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "AdoptSphere matches dogs with the right people, with less paperwork and more honesty. Here's how — and why.",
+    "How we breed, what we test for, and why every claim on this site links to the body that issued it.",
 };
 
 const VALUES = [
@@ -36,7 +36,7 @@ export default function AboutPage() {
         eyebrow="Our story"
         title="A kinder way to find"
         accent="your dog."
-        description="AdoptSphere started in a friend's living room in Austin in 2021, with two foster dogs and a spreadsheet. It still runs on the same idea: pick up the phone, do the work, and treat people like adults."
+        description="We run four small breed programs from our home. Every parent is health tested before a mating, every puppy leaves with a written guarantee, and we would rather lose a sale than place a dog in a home that was never told the truth."
       />
 
       <section className="container py-16 md:py-24">

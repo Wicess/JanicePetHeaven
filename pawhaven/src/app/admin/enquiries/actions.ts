@@ -1,0 +1,129 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin";
+import {
+  CLOSED_STATES,
+  DEFAULT_DEPOSIT_CENTS,
+  generateReference,
+} from "@/lib/reservations";
+
+/**
+ * Marks an enquiry as followed up, or puts it back in the queue.
+ *
+ * Deliberately a toggle rather than a one-way "archive": the common mistake is
+ * ticking the wrong row, and a lead that silently disappears is exactly the
+ * failure this table exists to prevent.
+ */
+export async function setEnquiryHandled(id: string, handled: boolean) {
+  const admin = await requireAdmin();
+
+  await db.puppyEnquiry.update({ where: { id }, data: { handled } });
+  await db.auditLog.create({
+    data: {
+      actorId: admin.id,
+      action: handled ? "enquiry.handled" : "enquiry.reopened",
+      entity: "PuppyEnquiry",
+      entityId: id,
+    },
+  });
+
+  revalidatePath("/admin/enquiries");
+  return { ok: true };
+}
+
+export type StartReservationResult =
+  | { ok: true; reservationId: string; existing: boolean }
+  | { ok: false; error: string };
+
+/**
+ * Opens a reservation against the puppy this lead enquired about.
+ *
+ * Idempotent by design: if this enquiry already has a live reservation we
+ * return that one instead of creating a second. Two open reservations on one
+ * puppy is how two families end up believing they have the same dog, so the
+ * duplicate has to be impossible from the button rather than merely unlikely.
+ */
+export async function startReservationFromEnquiry(
+  enquiryId: string,
+): Promise<StartReservationResult> {
+  const admin = await requireAdmin();
+
+  const enquiry = await db.puppyEnquiry.findUnique({
+    where: { id: enquiryId },
+    include: {
+      pet: { select: { id: true, name: true, slug: true, adoptionFeeCents: true } },
+    },
+  });
+  if (!enquiry) return { ok: false, error: "That enquiry no longer exists." };
+
+  const live = await db.reservation.findFirst({
+    where: {
+      enquiryId: enquiry.id,
+      state: { notIn: CLOSED_STATES },
+    },
+    select: { id: true },
+  });
+  if (live) return { ok: true, reservationId: live.id, existing: true };
+
+  // Another buyer may already be holding this puppy.
+  const competing = await db.reservation.findFirst({
+    where: {
+      petId: enquiry.pet.id,
+      state: { notIn: CLOSED_STATES },
+    },
+    select: { reference: true, buyerName: true },
+  });
+  if (competing) {
+    return {
+      ok: false,
+      error: `${enquiry.pet.name} already has a live reservation (${competing.reference}, ${competing.buyerName}). Close that one first if it has fallen through.`,
+    };
+  }
+
+  try {
+    const reservation = await db.reservation.create({
+      data: {
+        reference: generateReference(),
+        petId: enquiry.pet.id,
+        enquiryId: enquiry.id,
+        // Snapshotted, not joined — a later price edit must not restate what
+        // this buyer was quoted.
+        buyerName: enquiry.fullName,
+        buyerEmail: enquiry.email,
+        buyerPhone: enquiry.phone,
+        puppyPriceCents: enquiry.pet.adoptionFeeCents,
+        depositCents: DEFAULT_DEPOSIT_CENTS,
+        deliveryCents: 0,
+      },
+      select: { id: true, reference: true },
+    });
+
+    await db.auditLog.create({
+      data: {
+        actorId: admin.id,
+        action: "reservation.opened",
+        entity: "Reservation",
+        entityId: reservation.id,
+        metadata: { enquiryId: enquiry.id, petId: enquiry.pet.id },
+      },
+    });
+
+    // Opening a reservation is following the lead up.
+    await db.puppyEnquiry.update({
+      where: { id: enquiry.id },
+      data: { handled: true },
+    });
+
+    revalidatePath("/admin/enquiries");
+    revalidatePath("/admin/reservations");
+    return { ok: true, reservationId: reservation.id, existing: false };
+  } catch (err) {
+    console.error("[enquiries] start reservation failed", err);
+    return {
+      ok: false,
+      error: "Could not open the reservation. Please try again.",
+    };
+  }
+}

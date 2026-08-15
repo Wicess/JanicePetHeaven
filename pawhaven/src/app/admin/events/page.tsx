@@ -54,7 +54,7 @@ export default async function AdminEventsPage() {
         </Link>
       </header>
 
-      <Group title="Upcoming" events={upcoming} highlight />
+      <Group title="Upcoming" events={upcoming} />
       <Group title="Past" events={past} />
     </div>
   );
@@ -63,7 +63,6 @@ export default async function AdminEventsPage() {
 function Group({
   title,
   events,
-  highlight,
 }: {
   title: string;
   events: {
@@ -77,7 +76,6 @@ function Group({
     coverImage: string | null;
     _count: { rsvps: number };
   }[];
-  highlight?: boolean;
 }) {
   return (
     <section className="mt-12">

@@ -1,6 +1,12 @@
-import type { Variants, Transition } from "framer-motion";
+import type { Variants, Easing } from "framer-motion";
 
-export const easeOutExpo: Transition["ease"] = [0.16, 1, 0.3, 1];
+/**
+ * Indexing `Transition["ease"]` broke under framer-motion 11: Transition is a
+ * union of per-driver shapes (tween / spring / inertia), and `ease` exists on
+ * only one arm. `Easing` is the type actually wanted, and the cubic-bezier
+ * tuple has to be a tuple rather than number[] for it to match.
+ */
+export const easeOutExpo: Easing = [0.16, 1, 0.3, 1];
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 16 },

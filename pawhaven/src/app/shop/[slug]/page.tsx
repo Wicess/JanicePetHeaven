@@ -6,6 +6,7 @@ import { ChevronLeft, Truck, RefreshCcw, HandHeart } from "lucide-react";
 import { db } from "@/lib/db";
 import { ProductPurchase } from "@/components/marketing/product-purchase";
 import { ProductCard } from "@/components/marketing/product-card";
+import { KENNEL } from "@/lib/kennel";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description:
-      product.shortDescription ?? `${product.name} — AdoptSphere shop`,
+      product.shortDescription ?? `${product.name} — PawHaven shop`,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: {
       title: product.name,
@@ -151,7 +152,7 @@ export default async function ProductPage({ params }: PageProps) {
             <ul className="grid gap-3 border-t border-ink/10 pt-6 text-sm">
               <li className="flex items-center gap-3 text-ink-muted">
                 <Truck className="h-4 w-4" />
-                Free U.S. shipping over $50 · local pickup in Austin
+                Free U.S. shipping over $50 · local pickup by arrangement
               </li>
               <li className="flex items-center gap-3 text-ink-muted">
                 <RefreshCcw className="h-4 w-4" />
@@ -184,6 +185,7 @@ export default async function ProductPage({ params }: PageProps) {
                       shortDescription: p.shortDescription,
                       basePriceCents: p.basePriceCents,
                       images: p.images,
+                      videoUrl: p.videoUrl,
                       isFeatured: p.isFeatured,
                       category: p.category
                         ? { name: p.category.name, slug: p.category.slug }
@@ -215,15 +217,15 @@ const PRODUCT_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Delivery information",
-    a: "Standard U.S. shipping arrives in 3–5 business days and is free on orders over $50. Local pickup is available at our Austin location.",
+    a: "Standard U.S. shipping arrives in 3–5 business days and is free on orders over $50. Local pickup is available by arrangement at the kennel.",
   },
   {
     q: "Returns, exchanges & order problems",
-    a: "Unused items can be returned within 30 days for a full refund. If anything arrives damaged or incorrect, email hello@adoptsphere.example within 7 days and we'll make it right.",
+    a: `Unused items can be returned within 30 days for a full refund. If anything arrives damaged or incorrect, email ${KENNEL.inboxEmail} within 7 days and we'll make it right.`,
   },
   {
     q: "Contact & customer support",
-    a: "Reach a human at hello@adoptsphere.example or (512) 555-0135 — we reply within one business day, Monday through Friday.",
+    a: `Reach a human at ${KENNEL.inboxEmail} or ${KENNEL.phone} — we reply within one business day, Monday through Friday.`,
   },
 ];
 

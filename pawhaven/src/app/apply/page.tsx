@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ClipboardList, Search } from "lucide-react";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { PetCard } from "@/components/marketing/pet-card";
 
@@ -14,29 +15,55 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ApplyLandingPage() {
+  const user = await getSession();
+
   const pets = await db.pet.findMany({
     where: { status: "AVAILABLE" },
-    include: { media: { where: { isPrimary: true }, take: 1 } },
+    // All media, matching /adopt — the card needs the hover video and the
+    // photo count, and a primary-only query silently switches both off.
+    include: { media: { orderBy: { sortOrder: "asc" } } },
     orderBy: { createdAt: "desc" },
     take: 4,
   });
 
-  const cards = pets.map((pet) => ({
-    id: pet.id,
-    slug: pet.slug,
-    name: pet.name,
-    breedPrimary: pet.breedPrimary,
-    breedSecondary: pet.breedSecondary,
-    ageMonths: pet.ageMonths,
-    size: pet.size,
-    adoptionFeeCents: pet.adoptionFeeCents,
-    isHouseTrained: pet.isHouseTrained,
-    shelterCity: pet.shelterCity,
-    shelterState: pet.shelterState,
-    primaryPhoto: pet.media[0]
-      ? { url: pet.media[0].url, altText: pet.media[0].altText }
-      : null,
-  }));
+  // Without this the save button rendered "unsaved" for dogs the visitor had
+  // already saved, and clicking it looked like it had done nothing.
+  const savedIds = user
+    ? new Set(
+        (
+          await db.savedPet.findMany({
+            where: { userId: user.id, petId: { in: pets.map((p) => p.id) } },
+            select: { petId: true },
+          })
+        ).map((s) => s.petId),
+      )
+    : new Set<string>();
+
+  const cards = pets.map((pet) => {
+    const photos = pet.media.filter((m) => m.type === "PHOTO");
+    const primary = photos.find((m) => m.isPrimary) ?? photos[0];
+    const video = pet.media.find((m) => m.type === "VIDEO");
+
+    return {
+      id: pet.id,
+      slug: pet.slug,
+      name: pet.name,
+      breedPrimary: pet.breedPrimary,
+      breedSecondary: pet.breedSecondary,
+      ageMonths: pet.ageMonths,
+      size: pet.size,
+      isHouseTrained: pet.isHouseTrained,
+      shelterCity: pet.shelterCity,
+      shelterState: pet.shelterState,
+      status: pet.status,
+      primaryPhoto: primary
+        ? { url: primary.url, altText: primary.altText }
+        : null,
+      videoUrl: video?.url ?? null,
+      photoCount: photos.length,
+      isSaved: savedIds.has(pet.id),
+    };
+  });
 
   return (
     <main className="flex-1">

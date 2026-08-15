@@ -1,51 +1,71 @@
 import type { Metadata } from "next";
+import { KENNEL } from "@/lib/kennel";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
+/**
+ * Site identity, derived from KENNEL.
+ *
+ * This used to be a second, contradictory business: "AdoptSphere, Inc." of
+ * Austin, TX, described as a rescue network. It fed every <title>, Open Graph
+ * tag and Organization JSON-LD on the site, while every page a human read said
+ * PawHaven of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
+ * entity from exactly those signals, so we were telling them the wrong name,
+ * the wrong business model and the wrong state. With proximity worth roughly
+ * 55% of local ranking weight, being geo-located 1,100 miles from the premises
+ * is not a cosmetic bug.
+ *
+ * There is now one source of truth: edit KENNEL, and titles, OG tags, schema
+ * and the PDF pack all move together.
+ */
 export const SITE = {
-  name: "AdoptSphere",
-  shortName: "AdoptSphere",
-  tagline: "A kinder way to find your dog",
+  name: KENNEL.name,
+  shortName: KENNEL.name,
+  tagline: "Four breeds, raised at home and health tested",
   description:
-    "AdoptSphere is a U.S. dog adoption network — search every adoptable dog, apply in minutes, and meet your match. Foster, volunteer, donate, or shop supplies that fund rescue.",
+    `${KENNEL.name} is a licensed ${KENNEL.postal.addressRegion} breeder of French Bulldogs, ` +
+    "Golden Retrievers, Labrador Retrievers and German Shepherds. Every parent is health " +
+    "tested, every puppy comes with a written health guarantee, and every claim on the site " +
+    "links to the body that issued it.",
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-    "http://localhost:3000",
+    KENNEL.siteUrl.replace(/\/$/, ""),
   locale: "en_US",
   language: "en-US",
   themeColor: "#FAF7F2",
 
   twitter: {
-    handle: "@adoptsphere",
-    creator: "@adoptsphere",
+    handle: "@pawhaven",
+    creator: "@pawhaven",
   },
 
   organization: {
-    legalName: "AdoptSphere, Inc.",
-    addressLine1: "4205 South Lamar",
-    city: "Austin",
-    state: "TX",
-    postalCode: "78704",
-    country: "US",
+    legalName: KENNEL.legalName,
+    addressLine1: KENNEL.postal.streetAddress,
+    city: KENNEL.postal.addressLocality,
+    state: KENNEL.postal.addressRegion,
+    postalCode: KENNEL.postal.postalCode,
+    country: KENNEL.postal.addressCountry,
     countryName: "United States",
-    phone: "+1-512-555-0135",
-    email: "hello@adoptsphere.example",
-    geoLat: 30.2406,
-    geoLng: -97.793,
+    phone: KENNEL.phone,
+    email: KENNEL.inboxEmail,
+    geoLat: KENNEL.geo.latitude,
+    geoLng: KENNEL.geo.longitude,
     foundingYear: "2021",
   },
 
-  // US-focused keywords; meta keywords are deprecated for ranking but still
-  // surface in some referrers, internal search, and accessible documentation.
+  // Meta keywords do not rank, but they document intent for the team and are
+  // the shortlist the breed hubs and page titles are actually written against.
   keywords: [
-    "dog adoption",
-    "puppy adoption",
-    "rescue dogs",
-    "adopt a dog near me",
-    "dog rescue United States",
-    "Texas dog rescue",
-    "Austin dog adoption",
-    "foster a dog",
-    "pet adoption application",
-    "dogs available for adoption",
+    "french bulldog puppies for sale",
+    "golden retriever puppies for sale",
+    "labrador retriever puppies",
+    "german shepherd puppies",
+    "health tested puppies",
+    "licensed dog breeder",
+    `dog breeder ${KENNEL.postal.addressRegion}`,
+    `puppies for sale ${KENNEL.postal.addressLocality} ${KENNEL.postal.addressRegion}`,
+    "AKC registered puppies",
+    "USDA licensed breeder",
   ] as string[],
 } as const;
 
@@ -60,7 +80,7 @@ export const baseMetadata: Metadata = {
   applicationName: SITE.name,
   generator: "Next.js",
   keywords: SITE.keywords,
-  category: "Pet adoption",
+  category: "Dog breeder",
   authors: [{ name: SITE.organization.legalName, url: SITE.url }],
   publisher: SITE.organization.legalName,
   creator: SITE.organization.legalName,
@@ -115,7 +135,7 @@ export const baseMetadata: Metadata = {
 
   // Geo + region tags help Bing, DuckDuckGo, and some crawlers target US users.
   other: {
-    "geo.region": "US-TX",
+    "geo.region": `US-${SITE.organization.state}`,
     "geo.placename": `${SITE.organization.city}, ${SITE.organization.state}`,
     "geo.position": `${SITE.organization.geoLat};${SITE.organization.geoLng}`,
     ICBM: `${SITE.organization.geoLat}, ${SITE.organization.geoLng}`,
@@ -143,12 +163,23 @@ export function siteJsonLd() {
     addressCountry: SITE.organization.country,
   };
 
+  /**
+   * LocalBusiness, not NGO/AnimalShelter.
+   *
+   * The previous typing described a nonprofit animal shelter, which is a
+   * different legal entity and a different search intent from a licensed
+   * breeder. schema.org has no "dog breeder" type, so LocalBusiness carries
+   * the address and geo that local ranking depends on, and additionalType
+   * points at the Wikidata concept so an engine resolving the entity has
+   * something unambiguous to attach to.
+   */
   const organization = {
     "@context": "https://schema.org",
-    "@type": ["NGO", "AnimalShelter", "Organization"],
+    "@type": ["LocalBusiness", "Organization"],
+    "@id": `${SITE.url}/#organization`,
+    additionalType: "https://www.wikidata.org/wiki/Q1195942",
     name: SITE.name,
     legalName: SITE.organization.legalName,
-    alternateName: ["AdoptSphere Rescue", "AdoptSphere Adoption"],
     url: SITE.url,
     logo: `${SITE.url}/icon`,
     image: `${SITE.url}/opengraph-image`,
@@ -162,26 +193,41 @@ export function siteJsonLd() {
     },
     telephone: SITE.organization.phone,
     email: SITE.organization.email,
-    areaServed: {
-      "@type": "Country",
-      name: "United States",
-    },
+    // Visits are by appointment, so no openingHoursSpecification is published
+    // rather than publishing hours we do not actually keep.
+    areaServed: KENNEL.serviceArea.map((name) => ({
+      "@type": "State",
+      name,
+    })),
     knowsAbout: [
-      "Dog adoption",
-      "Puppy care",
-      "Animal rescue",
-      "Foster networks",
-      "Veterinary care",
+      ...BREED_PROGRAMS.map((b) => b.breed),
+      "Canine health testing",
+      "OFA screening",
+      "Embark DNA panels",
+      "Puppy socialisation",
+    ],
+    hasCredential: [
+      {
+        "@type": "EducationalOccupationalCredential",
+        credentialCategory: "USDA Class A licence",
+        identifier: KENNEL.usdaLicence,
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        credentialCategory: "State kennel permit",
+        identifier: KENNEL.statePermit,
+      },
     ],
     sameAs: [
-      "https://instagram.com/adoptsphere",
-      "https://facebook.com/adoptsphere",
+      `https://instagram.com/${KENNEL.name.toLowerCase()}`,
+      `https://facebook.com/${KENNEL.name.toLowerCase()}`,
     ],
   };
 
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE.url}/#website`,
     name: SITE.name,
     url: SITE.url,
     inLanguage: SITE.language,

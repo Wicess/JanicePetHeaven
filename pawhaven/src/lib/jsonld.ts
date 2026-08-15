@@ -1,3 +1,4 @@
+import { KENNEL } from "@/lib/kennel";
 interface PetForJsonLd {
   slug: string;
   name: string;
@@ -50,8 +51,9 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
     offers: {
       "@type": "Offer",
       url: `${siteUrl}/adopt/${pet.slug}`,
-      priceCurrency: "USD",
-      price: (pet.adoptionFeeCents / 100).toFixed(2),
+      // Price is disclosed in the emailed information pack, not on the page,
+      // so publishing it in structured data would leak it straight into search
+      // results and contradict the enquiry flow.
       availability:
         availability[pet.status] ?? "https://schema.org/InStock",
       areaServed:
@@ -60,7 +62,7 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
           : undefined,
       seller: {
         "@type": "Organization",
-        name: "AdoptSphere",
+        name: KENNEL.name,
       },
     },
   };

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { ApplyForm } from "@/components/marketing/apply-form";
-import { formatCurrency, formatPetAge } from "@/lib/utils";
+import { formatPetAge } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -93,9 +93,6 @@ export default async function ApplyPage({ params }: PageProps) {
                   <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-ink-muted">
                     <span className="rounded-full bg-cream-200 px-2.5 py-1">
                       {formatPetAge(pet.ageMonths)}
-                    </span>
-                    <span className="rounded-full bg-cream-200 px-2.5 py-1">
-                      Fee {formatCurrency(pet.adoptionFeeCents)}
                     </span>
                   </div>
                 </div>

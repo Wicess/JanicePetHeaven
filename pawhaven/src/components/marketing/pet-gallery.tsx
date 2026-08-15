@@ -23,7 +23,7 @@ export function PetGallery({
 
   if (photos.length === 0) {
     return (
-      <div className="aspect-[4/5] grid place-items-center rounded-[2rem] bg-cream-200 text-ink-muted">
+      <div className="grid aspect-square w-full max-w-[520px] place-items-center rounded-[2rem] bg-cream-200 text-ink-muted">
         No photo yet
       </div>
     );
@@ -34,14 +34,17 @@ export function PetGallery({
   const prev = () => setActive((i) => (i - 1 + photos.length) % photos.length);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
+    // Capped rather than fluid: past ~520px the photo starts to outweigh the
+    // pricing and health copy beside it, which is the part that actually has
+    // to be read.
+    <div className="flex w-full max-w-[520px] flex-col gap-3">
+      <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
         <Image
           src={current.url}
           alt={current.altText ?? petName}
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes="(max-width: 1024px) 100vw, 520px"
           className="object-cover"
         />
         <button
@@ -75,7 +78,10 @@ export function PetGallery({
       </div>
 
       {photos.length > 1 ? (
-        <ul className="grid grid-cols-5 gap-2">
+        // Six columns because the seed deals exactly six photos per puppy; at
+        // five the last one wrapped onto a row of its own and added height for
+        // a single thumbnail.
+        <ul className="grid grid-cols-6 gap-2">
           {photos.map((p, i) => (
             <li key={p.url}>
               <button

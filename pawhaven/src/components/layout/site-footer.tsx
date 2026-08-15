@@ -9,6 +9,7 @@ import {
 import { footerNav } from "@/lib/nav";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { KENNEL } from "@/lib/kennel";
 
 export function SiteFooter() {
   return (
@@ -32,32 +33,33 @@ export function SiteFooter() {
               <Logo />
             </span>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
-              A modern adoption platform built so families and dogs find each
-              other without the bureaucratic swamp.
+              A licensed {KENNEL.postal.addressRegion} breeder of French
+              Bulldogs, Golden Retrievers, Labrador Retrievers and German
+              Shepherds. Every parent health tested, every claim verifiable.
             </p>
 
             <ul className="mt-5 grid gap-2 text-[13px] text-cream-50/75">
               <li>
                 <a
-                  href="mailto:hello@adoptsphere.example"
+                  href={`mailto:${KENNEL.inboxEmail}`}
                   className="inline-flex items-center gap-2 transition hover:text-cream-50"
                 >
                   <Mail className="h-3.5 w-3.5 text-cream-50/55" />
-                  hello@adoptsphere.example
+                  {KENNEL.inboxEmail}
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+15125550135"
+                  href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
                   className="inline-flex items-center gap-2 transition hover:text-cream-50"
                 >
                   <Phone className="h-3.5 w-3.5 text-cream-50/55" />
-                  (512) 555-0135
+                  {KENNEL.phone}
                 </a>
               </li>
               <li className="inline-flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-cream-50/55" />
-                4205 South Lamar, Austin, TX 78704
+                {KENNEL.address}
               </li>
             </ul>
           </div>
@@ -93,7 +95,7 @@ export function SiteFooter() {
               Stay in the loop
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Adoption stories, new arrivals, the occasional rescue update.
+              New litters, health-testing results, and honest breed guides.
             </p>
           </div>
           <div className="mt-3 md:mt-0 md:w-80">
@@ -104,7 +106,7 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-cream-50/10 pt-5 text-[11px] text-cream-50/55 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} AdoptSphere · Made with care for dogs
+            © {new Date().getFullYear()} {KENNEL.legalName}
             and the people who love them.
           </p>
           <div className="flex items-center gap-3">

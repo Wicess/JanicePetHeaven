@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { HoverVideo } from "@/components/marketing/hover-video";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
-import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
+import { cn, formatPetAge } from "@/lib/utils";
 
 export interface PetCardData {
   id: string;
@@ -13,13 +14,22 @@ export interface PetCardData {
   breedSecondary: string | null;
   ageMonths: number | null;
   size: string;
-  adoptionFeeCents: number;
   isHouseTrained: boolean;
   shelterCity: string | null;
   shelterState: string | null;
   primaryPhoto?: { url: string; altText: string | null } | null;
+  /** Plays on hover over the card image. Falls back to the still if absent. */
+  videoUrl?: string | null;
+  photoCount?: number;
+  status?: string;
   isSaved?: boolean;
 }
+
+const statusBadge: Record<string, { label: string; className: string }> = {
+  AVAILABLE: { label: "Available", className: "bg-sage text-ink" },
+  PENDING: { label: "Reserved", className: "bg-cream-200 text-ink" },
+  ADOPTED: { label: "Homed", className: "bg-ink text-cream-50" },
+};
 
 const sizeLabel: Record<string, string> = {
   TOY: "Toy",
@@ -58,6 +68,8 @@ export function PetCard({
   return (
     <Link
       href={`/adopt/${pet.slug}`}
+      // Hovering anywhere on the card drives the video preview — see HoverVideo.
+      data-hover-root
       className={cn(
         "group flex h-full flex-col rounded-[1.5rem] bg-cream-50 p-2 sm:rounded-[1.75rem] sm:p-3",
         "border border-ink/5 transition-[transform,box-shadow,border-color]",
@@ -86,11 +98,37 @@ export function PetCard({
           </div>
         )}
 
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        {pet.videoUrl ? <HoverVideo src={pet.videoUrl} /> : null}
+
+        <div className="absolute left-3 top-3 z-20 flex flex-wrap gap-1.5">
+          {pet.status && statusBadge[pet.status] ? (
+            <Badge
+              variant="default"
+              className={statusBadge[pet.status].className}
+            >
+              {statusBadge[pet.status].label}
+            </Badge>
+          ) : null}
           {pet.isHouseTrained ? (
             <Badge variant="default" className="bg-cream-50 text-ink">
               House-trained
             </Badge>
+          ) : null}
+        </div>
+
+        {/* Tells the user there is more to see before they commit to a click. */}
+        <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-cream-50 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+          {pet.videoUrl ? (
+            <>
+              <Play className="h-3 w-3 fill-current" />
+              <span>Video</span>
+            </>
+          ) : null}
+          {pet.videoUrl && pet.photoCount ? <span aria-hidden>·</span> : null}
+          {pet.photoCount ? (
+            <span>
+              {pet.photoCount} {pet.photoCount === 1 ? "photo" : "photos"}
+            </span>
           ) : null}
         </div>
 
@@ -99,7 +137,7 @@ export function PetCard({
           petSlug={pet.slug}
           petName={pet.name}
           initialSaved={pet.isSaved ?? false}
-          className="absolute right-3 top-3"
+          className="absolute right-3 top-3 z-20"
         />
       </div>
 
@@ -111,9 +149,6 @@ export function PetCard({
             </h3>
             <p className="mt-0.5 truncate text-xs text-ink-muted">{breed}</p>
           </div>
-          <span className="flex-shrink-0 rounded-full bg-cream-200 px-2 py-1 text-[11px] font-medium text-ink sm:px-2.5 sm:text-xs">
-            {formatCurrency(pet.adoptionFeeCents)}
-          </span>
         </div>
 
         <div className="flex flex-wrap gap-1.5 text-[11px] text-ink-muted">

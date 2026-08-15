@@ -4,8 +4,7 @@ import {
   Footprints,
   HandHeart,
   Truck,
-  Users,
-} from "lucide-react";
+  } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { VolunteerForm } from "@/app/volunteer/volunteer-form";
 import { getSession } from "@/lib/auth";

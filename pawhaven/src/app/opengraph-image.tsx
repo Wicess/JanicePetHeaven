@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
+import { KENNEL } from "@/lib/kennel";
 
-export const alt = "AdoptSphere — A kinder way to find your dog";
+export const alt = `${KENNEL.name} — health-tested puppies from a licensed breeder`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

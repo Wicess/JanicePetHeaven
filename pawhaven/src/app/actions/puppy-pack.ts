@@ -1,0 +1,310 @@
+"use server";
+
+import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
+import { KENNEL } from "@/lib/kennel";
+import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
+import {
+  homeTypeLabel,
+  puppyPackSchema,
+  timelineLabel,
+} from "@/lib/puppy-pack-schema";
+import { formatCurrency } from "@/lib/utils";
+
+/** The form's timeline values cannot be Prisma enum members (they start with
+ *  a digit), so they are mapped rather than shared. */
+const TIMELINE_TO_DB = {
+  ASAP: "ASAP",
+  "1_3_MONTHS": "MONTHS_1_3",
+  "3_6_MONTHS": "MONTHS_3_6",
+  JUST_LOOKING: "JUST_LOOKING",
+} as const;
+
+export type PuppyPackState =
+  | { status: "idle" }
+  | { status: "error"; message: string; fieldErrors?: Record<string, string> }
+  | { status: "success"; message: string; emailed: boolean };
+
+/**
+ * Handles the short enquiry form at the bottom of a puppy page.
+ *
+ * Builds the branded PDF pack for the puppy in question, emails it to the
+ * buyer, and notifies the kennel inbox with the buyer's answers so we can
+ * call them. The buyer's copy is the sales asset; ours is the lead.
+ */
+export async function requestPuppyPack(
+  _prev: PuppyPackState,
+  formData: FormData,
+): Promise<PuppyPackState> {
+  const raw = {
+    petSlug: formData.get("petSlug"),
+    fullName: formData.get("fullName"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+    postalCode: formData.get("postalCode"),
+    homeType: formData.get("homeType"),
+    hoursAlone: formData.get("hoursAlone"),
+    hasOtherPets: formData.get("hasOtherPets") === "on",
+    otherPetsDetail: formData.get("otherPetsDetail") ?? "",
+    hasChildren: formData.get("hasChildren") === "on",
+    childrenAges: formData.get("childrenAges") ?? "",
+    ownedBreedBefore: formData.get("ownedBreedBefore") === "on",
+    timeline: formData.get("timeline"),
+    message: formData.get("message") ?? "",
+    acknowledgedBreedRealities:
+      formData.get("acknowledgedBreedRealities") === "on",
+    website: formData.get("website") ?? "",
+  };
+
+  const parsed = puppyPackSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0]);
+      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+    }
+    return {
+      status: "error",
+      message: "Please check the highlighted fields.",
+      fieldErrors,
+    };
+  }
+
+  const values = parsed.data;
+
+  // Honeypot: pretend it worked so bots do not learn anything.
+  if (values.website) {
+    return {
+      status: "success",
+      message: "Thanks — check your inbox shortly.",
+      emailed: false,
+    };
+  }
+
+  const pet = await db.pet.findUnique({
+    where: { slug: values.petSlug },
+    include: { media: { orderBy: { sortOrder: "asc" } } },
+  });
+
+  if (!pet) {
+    return {
+      status: "error",
+      message: "We could not find that puppy. Please refresh and try again.",
+    };
+  }
+
+  const photo =
+    pet.media.find((m) => m.type === "PHOTO" && m.isPrimary) ??
+    pet.media.find((m) => m.type === "PHOTO");
+
+  let pdf: Uint8Array;
+  try {
+    pdf = await buildPuppyPackPdf(
+      {
+        slug: pet.slug,
+        name: pet.name,
+        breedPrimary: pet.breedPrimary,
+        sex: pet.sex,
+        color: pet.color,
+        ageMonths: pet.ageMonths,
+        weightLbs: pet.weightLbs ? String(pet.weightLbs) : null,
+        adoptionFeeCents: pet.adoptionFeeCents,
+        microchipId: pet.microchipId,
+        bio: pet.bio,
+        temperamentNotes: pet.temperamentNotes,
+        status: pet.status,
+        photoUrl: photo?.url ?? null,
+      },
+      values,
+    );
+  } catch (err) {
+    console.error("[puppy-pack] PDF build failed", err);
+    return {
+      status: "error",
+      message:
+        "Something went wrong building your pack. Please call us on " +
+        KENNEL.phone +
+        " and we will send it manually.",
+    };
+  }
+
+  // Record the lead BEFORE attempting delivery. Email is a nice-to-have; an
+  // enquiry we told the visitor we had, then lost because a provider key was
+  // missing, is not recoverable.
+  let enquiryId: string | null = null;
+  try {
+    const enquiry = await db.puppyEnquiry.create({
+      data: {
+        petId: pet.id,
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        postalCode: values.postalCode,
+        homeType: values.homeType,
+        hoursAlone: values.hoursAlone,
+        hasOtherPets: values.hasOtherPets,
+        otherPetsDetail: values.otherPetsDetail || null,
+        hasChildren: values.hasChildren,
+        childrenAges: values.childrenAges || null,
+        ownedBreedBefore: values.ownedBreedBefore,
+        timeline: TIMELINE_TO_DB[values.timeline],
+        message: values.message || null,
+        acknowledgedRealities: values.acknowledgedBreedRealities,
+      },
+      select: { id: true },
+    });
+    enquiryId = enquiry.id;
+  } catch (err) {
+    // A failed write must not cost us the sale, but we should never claim to
+    // have the enquiry when neither the database nor an inbox holds it.
+    console.error("[puppy-pack] could not record enquiry", err);
+  }
+
+  const filename = `${KENNEL.name}-${pet.name}-puppy-pack.pdf`;
+  const attachment = { filename, content: Buffer.from(pdf) };
+  const breed = pet.breedPrimary ?? "puppy";
+
+  const buyerResult = await sendEmail({
+    to: values.email,
+    subject: `${pet.name} — your ${breed} information pack`,
+    html: buyerHtml(pet.name, breed, values.fullName),
+    text: buyerText(pet.name, breed, values.fullName),
+    replyTo: KENNEL.inboxEmail,
+    attachments: [attachment],
+  });
+
+  // Our copy. Never blocks the buyer's result.
+  await sendEmail({
+    to: KENNEL.inboxEmail,
+    subject: `New enquiry — ${pet.name} (${breed}) — ${values.fullName}`,
+    html: kennelHtml(pet.name, breed, pet.adoptionFeeCents, values),
+    text: kennelText(pet.name, breed, values),
+    replyTo: values.email,
+    attachments: [attachment],
+  });
+
+  if (enquiryId && buyerResult.sent) {
+    await db.puppyEnquiry
+      .update({ where: { id: enquiryId }, data: { packEmailed: true } })
+      .catch(() => undefined);
+  }
+
+  // If neither the database nor an inbox took it, saying "we have your
+  // enquiry" would be a lie — send them to the phone instead.
+  if (!enquiryId && !buyerResult.sent) {
+    return {
+      status: "error",
+      message:
+        `We could not record your enquiry just now. Please call us on ${KENNEL.phone} ` +
+        `and we will send ${pet.name}'s pack straight over.`,
+    };
+  }
+
+  return {
+    status: "success",
+    emailed: buyerResult.sent,
+    message: buyerResult.sent
+      ? `Sent. ${pet.name}'s pack is on its way to ${values.email} — check spam if it has not arrived in ten minutes.`
+      : `Got it. We have your enquiry about ${pet.name} and will be in touch within one working day.`,
+  };
+}
+
+// --- Email bodies ---------------------------------------------------------
+
+function buyerText(petName: string, breed: string, buyerName: string) {
+  return `Hi ${buyerName.split(" ")[0]},
+
+Thanks for asking about ${petName}. Attached is everything we have on them — health record, price with nothing hidden, how reserving works, what we guarantee, and an honest list of what a ${breed} actually needs from you.
+
+Nothing in that pack asks you for money. The next step, whenever you are ready, is a twenty-minute video call where you meet ${petName} live and ask us anything.
+
+One thing worth reading twice: we only ever take payment through our own checkout at ${KENNEL.domain}. We will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer or crypto. If anyone using our name asks you for money any other way, it is not us.
+
+${KENNEL.name}
+${KENNEL.phone}
+${KENNEL.address}
+USDA ${KENNEL.usdaLicence}`;
+}
+
+function buyerHtml(petName: string, breed: string, buyerName: string) {
+  return `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;color:#11110F;line-height:1.6">
+  <p>Hi ${escapeHtml(buyerName.split(" ")[0])},</p>
+  <p>Thanks for asking about <strong>${escapeHtml(petName)}</strong>. Attached is everything we have on them — health record, price with nothing hidden, how reserving works, what we guarantee, and an honest list of what a ${escapeHtml(breed)} actually needs from you.</p>
+  <p>Nothing in that pack asks you for money. The next step, whenever you are ready, is a twenty-minute video call where you meet ${escapeHtml(petName)} live and ask us anything.</p>
+  <div style="background:#11110F;color:#FAF7F2;padding:18px 20px;border-radius:14px;font-size:14px">
+    <strong style="color:#F2A78F;letter-spacing:.08em;font-size:11px">HOW WE TAKE PAYMENT</strong><br/>
+    Only through our own checkout at ${KENNEL.domain}. We will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer or crypto. If anyone using our name asks you for money any other way, it is not us — forward it to ${KENNEL.fraudEmail}.
+  </div>
+  <p style="color:#5C5A53;font-size:13px;margin-top:24px">
+    ${KENNEL.name} · ${KENNEL.phone}<br/>
+    ${KENNEL.address}<br/>
+    USDA ${KENNEL.usdaLicence} · ${KENNEL.statePermit}
+  </p>
+</div>`;
+}
+
+function kennelText(
+  petName: string,
+  breed: string,
+  v: ReturnType<typeof puppyPackSchema.parse>,
+) {
+  return [
+    `New enquiry: ${petName} (${breed})`,
+    ``,
+    `Name:            ${v.fullName}`,
+    `Email:           ${v.email}`,
+    `Phone:           ${v.phone}`,
+    `ZIP:             ${v.postalCode}`,
+    `Home:            ${homeTypeLabel(v.homeType)}`,
+    `Hours alone:     ${v.hoursAlone}`,
+    `Other pets:      ${v.hasOtherPets ? v.otherPetsDetail || "yes" : "none"}`,
+    `Children:        ${v.hasChildren ? v.childrenAges || "yes" : "none"}`,
+    `Had breed before: ${v.ownedBreedBefore ? "yes" : "no"}`,
+    `Timeline:        ${timelineLabel(v.timeline)}`,
+    ``,
+    `Message:`,
+    v.message || "(none)",
+  ].join("\n");
+}
+
+function kennelHtml(
+  petName: string,
+  breed: string,
+  priceCents: number,
+  v: ReturnType<typeof puppyPackSchema.parse>,
+) {
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:6px 16px 6px 0;color:#5C5A53;font-size:13px;white-space:nowrap">${label}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${escapeHtml(value)}</td></tr>`;
+
+  // Hours alone is the number that decides most declines, so flag it here.
+  const concern =
+    v.hoursAlone > 8
+      ? `<p style="background:#F2A78F;padding:12px 16px;border-radius:10px;font-size:13px"><strong>Flag:</strong> ${v.hoursAlone} hours alone per day.</p>`
+      : "";
+
+  return `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:600px;color:#11110F">
+  <h2 style="margin:0 0 4px">${escapeHtml(petName)} · ${escapeHtml(breed)} · ${formatCurrency(priceCents)}</h2>
+  <p style="color:#5C5A53;margin:0 0 16px">New enquiry from ${escapeHtml(v.fullName)}</p>
+  ${concern}
+  <table style="border-collapse:collapse">
+    ${row("Email", v.email)}
+    ${row("Phone", v.phone)}
+    ${row("ZIP", v.postalCode)}
+    ${row("Home", homeTypeLabel(v.homeType))}
+    ${row("Hours alone", String(v.hoursAlone))}
+    ${row("Other pets", v.hasOtherPets ? v.otherPetsDetail || "yes" : "none")}
+    ${row("Children", v.hasChildren ? v.childrenAges || "yes" : "none")}
+    ${row("Had breed before", v.ownedBreedBefore ? "yes" : "no")}
+    ${row("Timeline", timelineLabel(v.timeline))}
+  </table>
+  ${v.message ? `<p style="margin-top:16px;padding:14px 16px;background:#F2EBE0;border-radius:10px;font-size:14px">${escapeHtml(v.message)}</p>` : ""}
+</div>`;
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

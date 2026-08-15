@@ -24,8 +24,6 @@ export const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
   { value: "longest", label: "Longest waiting" },
   { value: "name", label: "Name (A–Z)" },
-  { value: "price-asc", label: "Fee: low to high" },
-  { value: "price-desc", label: "Fee: high to low" },
 ] as const;
 
 export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
@@ -140,10 +138,6 @@ export function buildOrderBy(
       return { intakeDate: "asc" };
     case "name":
       return { name: "asc" };
-    case "price-asc":
-      return { adoptionFeeCents: "asc" };
-    case "price-desc":
-      return { adoptionFeeCents: "desc" };
     case "newest":
     default:
       return { createdAt: "desc" };

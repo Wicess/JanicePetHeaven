@@ -5,8 +5,18 @@ export default function Loading() {
     <main className="grain flex-1">
       <div className="container py-12">
         <Skeleton className="h-5 w-40" />
-        <div className="mt-8 grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <Skeleton className="aspect-[4/5] rounded-[2rem]" />
+        {/* Geometry mirrors the real hero: same column ratio, same square
+            gallery, same 520px cap. A skeleton that reserves a different shape
+            makes the page jump the moment it settles. */}
+        <div className="mt-8 grid gap-10 lg:grid-cols-[0.85fr_1fr] lg:gap-14">
+          <div className="w-full max-w-[520px] space-y-3">
+            <Skeleton className="aspect-square rounded-[2rem]" />
+            <div className="grid grid-cols-6 gap-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-square rounded-xl" />
+              ))}
+            </div>
+          </div>
           <div className="space-y-6">
             <div className="flex gap-3">
               <Skeleton className="h-6 w-24 rounded-full" />

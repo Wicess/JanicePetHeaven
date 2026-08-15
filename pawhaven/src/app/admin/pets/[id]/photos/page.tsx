@@ -26,6 +26,7 @@ export default async function PetPhotosPage({ params }: PageProps) {
     url: m.url,
     altText: m.altText,
     isPrimary: m.isPrimary,
+    type: m.type,
   }));
 
   return (
@@ -39,10 +40,10 @@ export default async function PetPhotosPage({ params }: PageProps) {
       </Link>
       <header className="mt-6">
         <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-          {pet.name} · Photos
+          {pet.name} · Media
         </span>
         <h1 className="mt-2 font-display text-4xl tracking-tight md:text-5xl">
-          Photo gallery
+          Photos & hover video
         </h1>
       </header>
 

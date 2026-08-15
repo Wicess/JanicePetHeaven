@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { ContactForm } from "@/app/contact/contact-form";
+import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -40,23 +41,27 @@ export default async function ContactPage({ searchParams }: PageProps) {
                 <li className="flex items-start gap-2">
                   <Mail className="mt-0.5 h-4 w-4" />
                   <a
-                    href="mailto:hello@adoptsphere.example"
+                    href={`mailto:${KENNEL.inboxEmail}`}
                     className="hover:text-ink"
                   >
-                    hello@adoptsphere.example
+                    {KENNEL.inboxEmail}
                   </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <Phone className="mt-0.5 h-4 w-4" />
-                  <a href="tel:+15125550135" className="hover:text-ink">
-                    (512) 555-0135
+                  <a
+                    href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
+                    className="hover:text-ink"
+                  >
+                    {KENNEL.phone}
                   </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <MapPin className="mt-0.5 h-4 w-4" />
-                  4205 South Lamar
+                  {KENNEL.postal.streetAddress}
                   <br />
-                  Austin, TX 78704
+                  {KENNEL.postal.addressLocality}, {KENNEL.postal.addressRegion}{" "}
+                  {KENNEL.postal.postalCode}
                 </li>
               </ul>
             </div>

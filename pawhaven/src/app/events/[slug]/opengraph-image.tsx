@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
 import { formatEventDate, formatEventTime } from "@/lib/utils";
 
-export const alt = "AdoptSphere event";
+export const alt = "PawHaven event";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -30,9 +30,9 @@ export default async function EventOgImage({ params }: Props) {
         eyebrow={
           event
             ? `${TYPE_LABEL[event.type] ?? "Event"} · United States`
-            : "AdoptSphere event"
+            : "PawHaven event"
         }
-        title={event?.title ?? "AdoptSphere event"}
+        title={event?.title ?? "PawHaven event"}
         badge={event?.location ?? undefined}
         metaLine={
           event

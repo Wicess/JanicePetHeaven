@@ -32,7 +32,7 @@ interface HeroProps {
 }
 
 const ADOPTER_PINGS = [
-  "Maya & Rufus · Austin, TX · 2 days ago",
+  "Maya & Rufus · Charlotte, NC · 2 days ago",
   "Hugo & Birdie · Brooklyn, NY · 4 days ago",
   "Priya & Wallace · Denver, CO · 6 days ago",
   "Joon & Olive · Seattle, WA · 1 week ago",

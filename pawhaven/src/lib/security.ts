@@ -55,7 +55,7 @@ export async function verifyTurnstile(
 
 // ─── Rate limit (Upstash) ──────────────────────────────────────────────────
 
-type LimitWindow = "10s" | "1m" | "5m" | "10m" | "1h";
+type LimitWindow = "10s" | "1m" | "5m" | "10m" | "15m" | "1h";
 type LimitKey = `${number}/${LimitWindow}`;
 
 const limiters = new Map<LimitKey, Ratelimit>();
@@ -81,6 +81,7 @@ const WINDOW_TO_DURATION: Record<
   "1m": "1 m",
   "5m": "5 m",
   "10m": "10 m",
+  "15m": "15 m",
   "1h": "1 h",
 };
 

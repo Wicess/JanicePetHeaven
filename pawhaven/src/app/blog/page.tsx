@@ -8,7 +8,7 @@ import { BlogPostCard } from "@/components/marketing/blog-post-card";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Adoption tips, puppy care, training, and rescue stories from AdoptSphere.",
+    "Puppy care, training, breed-specific health, and what to ask any breeder before you buy.",
 };
 
 export const dynamic = "force-dynamic";

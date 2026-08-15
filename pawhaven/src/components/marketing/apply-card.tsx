@@ -2,13 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/marketing/share-buttons";
-import { formatCurrency } from "@/lib/utils";
 
 interface PetForCard {
   slug: string;
   name: string;
   status: string;
-  adoptionFeeCents: number;
   shelterCity: string | null;
   shelterState: string | null;
   intakeDate: Date;
@@ -34,13 +32,14 @@ export function ApplyCard({ pet }: { pet: PetForCard }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.16em] text-ink-muted">
-            Adoption fee
+            What&rsquo;s included
           </p>
-          <p className="mt-2 font-display text-5xl tracking-tight">
-            {formatCurrency(pet.adoptionFeeCents)}
+          <p className="mt-2 font-display text-3xl leading-tight tracking-tight">
+            Vet care, vaccines, microchip and written guarantees.
           </p>
           <p className="mt-2 text-xs text-ink-muted">
-            Covers vaccines, sterilization, and microchip.
+            Full pricing is in the information pack — request it and it arrives
+            by email in minutes.
           </p>
         </div>
       </div>

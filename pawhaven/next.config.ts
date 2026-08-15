@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },
+      { protocol: "https", hostname: "images.pexels.com" },
     ],
     // Crisper photos site-wide (default is 75). 90 is still well-compressed
     // but visibly sharper for hero photos and product shots.

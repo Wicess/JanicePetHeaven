@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, can } from "@/lib/admin";
 import { petSchema, type PetValues } from "@/lib/pet-schema";
 
 export type PetActionResult =
@@ -160,25 +160,49 @@ export async function addPhoto(
   petId: string,
   url: string,
   altText?: string,
+  type: "PHOTO" | "VIDEO" = "PHOTO",
 ): Promise<{ ok: boolean; error?: string }> {
   const admin = await requireAdmin();
   const trimmed = url.trim();
   if (!/^https?:\/\//.test(trimmed)) {
-    return { ok: false, error: "Photo URL must start with http(s)://" };
+    return { ok: false, error: "URL must start with http(s)://" };
+  }
+  if (type === "VIDEO" && !/\.(mp4|webm|mov)(\?|$)/i.test(trimmed)) {
+    return {
+      ok: false,
+      error:
+        "Video URL must point straight at an .mp4, .webm or .mov file — not a YouTube or Vimeo page.",
+    };
   }
 
   const existing = await db.petMedia.findMany({
     where: { petId },
-    select: { id: true, sortOrder: true },
+    select: { id: true, sortOrder: true, type: true },
   });
   const nextSort =
     existing.reduce((m, p) => Math.max(m, p.sortOrder), -1) + 1;
-  const isPrimary = existing.length === 0;
+
+  // Only one video per pet drives the hover preview, so adding a second
+  // replaces the first rather than silently doing nothing.
+  if (type === "VIDEO") {
+    const previous = existing.filter((m) => m.type === "VIDEO");
+    if (previous.length) {
+      await db.petMedia.deleteMany({
+        where: { id: { in: previous.map((m) => m.id) } },
+      });
+    }
+  }
+
+  // The primary flag picks the still shown on cards, so a video must never
+  // claim it — that would leave the grid with an empty tile.
+  const photoCount = existing.filter((m) => m.type === "PHOTO").length;
+  const isPrimary = type === "PHOTO" && photoCount === 0;
 
   await db.petMedia.create({
     data: {
       petId,
       url: trimmed,
+      type,
       altText: altText?.trim() || null,
       sortOrder: nextSort,
       isPrimary,
@@ -187,7 +211,7 @@ export async function addPhoto(
   await db.auditLog.create({
     data: {
       actorId: admin.id,
-      action: "pet.photo.added",
+      action: type === "VIDEO" ? "pet.video.added" : "pet.photo.added",
       entity: "Pet",
       entityId: petId,
     },
@@ -198,7 +222,13 @@ export async function addPhoto(
 }
 
 export async function deletePhoto(photoId: string) {
-  await requireAdmin();
+  const actor = await requireAdmin();
+  if (!can(actor.role, "entity:delete")) {
+    return {
+      ok: false,
+      error: "Only an admin can delete this. Ask an admin.",
+    };
+  }
   const photo = await db.petMedia.findUnique({
     where: { id: photoId },
     select: { petId: true, isPrimary: true },
@@ -208,8 +238,10 @@ export async function deletePhoto(photoId: string) {
   await db.petMedia.delete({ where: { id: photoId } });
 
   if (photo.isPrimary) {
+    // Promote the next *photo* — handing the primary flag to a video would
+    // leave every card for this pet with a blank tile.
     const next = await db.petMedia.findFirst({
-      where: { petId: photo.petId },
+      where: { petId: photo.petId, type: "PHOTO" },
       orderBy: { sortOrder: "asc" },
     });
     if (next) {
@@ -228,9 +260,12 @@ export async function setPrimaryPhoto(photoId: string) {
   await requireAdmin();
   const photo = await db.petMedia.findUnique({
     where: { id: photoId },
-    select: { petId: true },
+    select: { petId: true, type: true },
   });
   if (!photo) return { ok: false, error: "Photo not found" };
+  if (photo.type === "VIDEO") {
+    return { ok: false, error: "A video cannot be the primary image." };
+  }
   await db.$transaction([
     db.petMedia.updateMany({
       where: { petId: photo.petId },
@@ -294,7 +329,13 @@ export async function addMedicalRecord(
 }
 
 export async function deleteMedicalRecord(recordId: string) {
-  await requireAdmin();
+  const actor = await requireAdmin();
+  if (!can(actor.role, "entity:delete")) {
+    return {
+      ok: false,
+      error: "Only an admin can delete this. Ask an admin.",
+    };
+  }
   const record = await db.medicalRecord.findUnique({
     where: { id: recordId },
     select: { petId: true },
@@ -344,7 +385,13 @@ export async function addVaccination(
 }
 
 export async function deleteVaccination(recordId: string) {
-  await requireAdmin();
+  const actor = await requireAdmin();
+  if (!can(actor.role, "entity:delete")) {
+    return {
+      ok: false,
+      error: "Only an admin can delete this. Ask an admin.",
+    };
+  }
   const record = await db.vaccinationRecord.findUnique({
     where: { id: recordId },
     select: { petId: true },

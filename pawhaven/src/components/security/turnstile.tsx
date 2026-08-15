@@ -51,7 +51,6 @@ export function Turnstile({
         data-theme="light"
         data-appearance="interaction-only"
         // The cf-turnstile class is what the script auto-discovers.
-        // eslint-disable-next-line react/no-unknown-property
         suppressHydrationWarning
       >
         {/* Cloudflare replaces this with the widget. */}

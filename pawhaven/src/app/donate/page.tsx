@@ -87,9 +87,22 @@ export default async function DonatePage({ searchParams }: PageProps) {
                   className="object-cover"
                 />
               </div>
+              {/*
+                The 501(c)(3) claim that used to sit here was removed. The
+                kennel is an LLC that sells puppies, not a tax-exempt charity,
+                so stating that contributions are tax-deductible was a false
+                statement about tax status — a materially different thing from
+                marketing copy.
+
+                If a registered nonprofit arm genuinely exists, put the claim
+                back together with its EIN so donors can verify it on the IRS
+                Tax Exempt Organization Search. Otherwise this page should
+                describe what the money actually funds.
+              */}
               <p className="p-6 text-sm text-ink-muted">
-                AdoptSphere is a 501(c)(3) nonprofit. Donations are
-                tax-deductible to the extent allowed by law.
+                Contributions support the health testing, veterinary care and
+                socialisation behind every litter. They are not tax-deductible
+                and confer no ownership or priority on a future puppy.
               </p>
             </div>
           </div>

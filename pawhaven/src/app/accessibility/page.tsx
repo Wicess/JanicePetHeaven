@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing/legal-page";
+import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
   title: "Accessibility statement",
   description:
-    "AdoptSphere's commitment to building a website that works for everyone.",
+    "PawHaven's commitment to building a website that works for everyone.",
 };
 
 export default function AccessibilityPage() {
@@ -71,10 +72,10 @@ export default function AccessibilityPage() {
             <p>
               If you encounter an accessibility issue, email{" "}
               <a
-                href="mailto:accessibility@adoptsphere.example"
+                href={`mailto:accessibility@${KENNEL.domain}`}
                 className="text-terracotta-dark underline-offset-4 hover:underline"
               >
-                accessibility@adoptsphere.example
+                {`accessibility@${KENNEL.domain}`}
               </a>{" "}
               with the page URL and a description. We aim to respond within
               two business days and to fix critical issues within five.

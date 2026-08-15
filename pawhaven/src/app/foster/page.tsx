@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Coffee, HandHeart, House, Stethoscope } from "lucide-react";
+import { Coffee, House, Stethoscope } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { FosterForm } from "@/app/foster/foster-form";
 import { getSession } from "@/lib/auth";

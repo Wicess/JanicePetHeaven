@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing/legal-page";
+import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
   description:
-    "How AdoptSphere collects, uses, and protects information from adopters, fosters, volunteers, and supporters.",
+    "How PawHaven collects, uses, and protects information from adopters, fosters, volunteers, and supporters.",
 };
 
 export default function PrivacyPage() {
@@ -75,10 +76,10 @@ export default function PrivacyPage() {
               you, correct inaccuracies, or delete it (where we&apos;re not
               required to keep it for tax or legal reasons). Email{" "}
               <a
-                href="mailto:privacy@adoptsphere.example"
+                href={`mailto:privacy@${KENNEL.domain}`}
                 className="text-terracotta-dark underline-offset-4 hover:underline"
               >
-                privacy@adoptsphere.example
+                {`privacy@${KENNEL.domain}`}
               </a>{" "}
               and we&apos;ll respond within 30 days.
             </p>

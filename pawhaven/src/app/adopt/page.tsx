@@ -16,18 +16,21 @@ import { SortSelect } from "@/components/marketing/sort-select";
 import { Pagination } from "@/components/marketing/pagination";
 import { MobileFilters } from "@/components/marketing/mobile-filters";
 import { Button } from "@/components/ui/button";
+import { VerificationBar } from "@/components/marketing/verification-bar";
+import { cn } from "@/lib/utils";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Adopt a dog near you · United States",
+  title: "Available puppies · French Bulldog, Golden Retriever, Labrador & German Shepherd",
   description:
-    "Browse every adoptable dog in the AdoptSphere network across the United States. Filter by breed, size, age, energy, compatibility, and ZIP code.",
+    "Every puppy we have available right now, across our four breed programs. Both parents health tested, full vet records published, and an information pack you can request in two minutes.",
   alternates: { canonical: "/adopt" },
   openGraph: {
-    title: "Adopt a dog near you · United States",
+    title: "Available puppies · French Bulldog, Golden Retriever, Labrador & German Shepherd",
     description:
-      "Search adoptable dogs in the U.S., filter by ZIP code, and apply online.",
+      "Browse available puppies, see every health record, and request the full information pack by email.",
     url: "/adopt",
     type: "website",
   },
@@ -49,7 +52,8 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
       db.pet.findMany({
         where,
         orderBy,
-        include: { media: { where: { isPrimary: true }, take: 1 } },
+        // All media, so the card can show the hover video and the photo count.
+        include: { media: { orderBy: { sortOrder: "asc" } } },
         skip: (filters.page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
       }),
@@ -87,42 +91,54 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
     return qs ? `/adopt?${qs}` : "/adopt";
   };
 
-  const petCards = pets.map((pet) => ({
-    id: pet.id,
-    slug: pet.slug,
-    name: pet.name,
-    breedPrimary: pet.breedPrimary,
-    breedSecondary: pet.breedSecondary,
-    ageMonths: pet.ageMonths,
-    size: pet.size,
-    adoptionFeeCents: pet.adoptionFeeCents,
-    isHouseTrained: pet.isHouseTrained,
-    shelterCity: pet.shelterCity,
-    shelterState: pet.shelterState,
-    primaryPhoto: pet.media[0]
-      ? { url: pet.media[0].url, altText: pet.media[0].altText }
-      : null,
-    isSaved: savedIds.has(pet.id),
-  }));
+  const petCards = pets.map((pet) => {
+    const photos = pet.media.filter((m) => m.type === "PHOTO");
+    const primary = photos.find((m) => m.isPrimary) ?? photos[0];
+    const video = pet.media.find((m) => m.type === "VIDEO");
+
+    return {
+      id: pet.id,
+      slug: pet.slug,
+      name: pet.name,
+      breedPrimary: pet.breedPrimary,
+      breedSecondary: pet.breedSecondary,
+      ageMonths: pet.ageMonths,
+      size: pet.size,
+      isHouseTrained: pet.isHouseTrained,
+      shelterCity: pet.shelterCity,
+      shelterState: pet.shelterState,
+      status: pet.status,
+      primaryPhoto: primary
+        ? { url: primary.url, altText: primary.altText }
+        : null,
+      videoUrl: video?.url ?? null,
+      photoCount: photos.length,
+      isSaved: savedIds.has(pet.id),
+    };
+  });
 
   return (
     <main className="grain flex-1">
+      <VerificationBar />
+
       <header className="border-b border-ink/10">
         <div className="container py-10 md:py-16">
-          <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-            Adopt
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-ink-muted">
+            Available puppies
           </span>
           <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-tight">
-            Every dog with us is{" "}
-            <em className="italic text-terracotta">looking for someone.</em>
+            Four breeds. Every parent{" "}
+            <em className="italic text-terracotta">health tested.</em>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
             {total === 0
-              ? "No matches with these filters yet — try broadening them, or save the search and we'll let you know."
-              : `${total} ${total === 1 ? "dog" : "dogs"} ready to meet you across our network.`}
+              ? "No matches with these filters yet — try broadening them, or save the search and we'll email you when one fits."
+              : `${total} ${total === 1 ? "puppy" : "puppies"} listed with full health records, dated photos, and an information pack you can request in two minutes.`}
           </p>
         </div>
       </header>
+
+      <BreedCategoryStrip active={typeof sp.q === "string" ? sp.q : undefined} />
 
       <section className="container py-8 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
@@ -175,6 +191,51 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
         </div>
       </section>
     </main>
+  );
+}
+
+/**
+ * The four breed programs, as a filter strip. Each links through the existing
+ * `q` filter rather than introducing a new query param, so it composes with
+ * every other filter already on the page.
+ */
+function BreedCategoryStrip({ active }: { active?: string }) {
+  return (
+    <nav
+      aria-label="Browse by breed"
+      className="border-b border-ink/10 bg-cream-50/60"
+    >
+      <div className="container flex gap-2 overflow-x-auto py-4 md:gap-3">
+        <Link
+          href="/adopt"
+          className={cn(
+            "flex-shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
+            !active
+              ? "border-ink bg-ink text-cream-50"
+              : "border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink",
+          )}
+        >
+          All breeds
+        </Link>
+        {BREED_PROGRAMS.map((program) => {
+          const isActive = active === program.breed;
+          return (
+            <Link
+              key={program.slug}
+              href={`/adopt?q=${encodeURIComponent(program.breed)}`}
+              className={cn(
+                "flex-shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
+                isActive
+                  ? "border-ink bg-ink text-cream-50"
+                  : "border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink",
+              )}
+            >
+              {program.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 

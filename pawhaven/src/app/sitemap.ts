@@ -1,11 +1,21 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
-export const dynamic = "force-dynamic";
+/**
+ * Rebuilt hourly rather than on every request.
+ *
+ * The sitemap runs five database queries, which made it the slowest route on
+ * the site (~640ms in production against ~30ms for real pages). Crawlers fetch
+ * it infrequently and a new puppy appearing up to an hour later costs nothing,
+ * so paying that on every hit was pure waste.
+ */
+export const revalidate = 3600;
 
 const STATIC_PATHS = [
   "",
   "/adopt",
+  "/breeds",
   "/adoption-process",
   "/shop",
   "/blog",
@@ -53,6 +63,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteUrl}${p}`,
       lastModified: now,
       priority: p === "" ? 1 : p === "/adopt" ? 0.9 : 0.7,
+    })),
+    // Breed hubs rank for the highest-intent queries, so they sit just under
+    // the homepage rather than with the boilerplate pages.
+    ...BREED_PROGRAMS.map((b) => ({
+      url: `${siteUrl}/breeds/${b.slug}`,
+      lastModified: now,
+      priority: 0.9,
     })),
     ...pets.map((p) => ({
       url: `${siteUrl}/adopt/${p.slug}`,

@@ -31,6 +31,30 @@ export async function createSession(userId: string) {
   });
 }
 
+/**
+ * Session read that distinguishes "nobody is signed in" from "we could not
+ * find out".
+ *
+ * Those two are not the same and must not be collapsed: treating an
+ * unreachable database as "anonymous" would bounce a signed-in operator to the
+ * login screen every time Neon woke from idle-suspend, which looks exactly
+ * like being randomly signed out. Callers decide what to do with `unavailable`.
+ */
+export type SessionResult =
+  | { status: "ok"; user: SessionUser }
+  | { status: "anonymous" }
+  | { status: "unavailable"; error: unknown };
+
+export async function getSessionSafe(): Promise<SessionResult> {
+  try {
+    const user = await getSession();
+    return user ? { status: "ok", user } : { status: "anonymous" };
+  } catch (error) {
+    console.error("[auth] session lookup failed", error);
+    return { status: "unavailable", error };
+  }
+}
+
 export async function getSession(): Promise<SessionUser | null> {
   const c = await cookies();
   const token = c.get(COOKIE_NAME)?.value;
