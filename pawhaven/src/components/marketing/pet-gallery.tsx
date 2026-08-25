@@ -2,74 +2,110 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, Play } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-export interface GalleryPhoto {
+export interface GalleryItem {
   url: string;
   altText: string | null;
+  type: "PHOTO" | "VIDEO";
 }
 
+/**
+ * The puppy gallery.
+ *
+ * Two things were wrong before. The video was filtered out of `media` by the
+ * page and never reached this component at all — so every puppy had a clip
+ * sitting in the database that only ever surfaced as a hover preview on a
+ * card, never on their own page. And the thumbnail rail was a six-column grid,
+ * which squeezed each frame to about forty pixels and broke the moment a
+ * seventh item existed.
+ *
+ * The rail is now a scrolling strip of fixed-size frames, so the count can
+ * change without the layout collapsing, and the video is a first-class item
+ * with its own play affordance.
+ */
 export function PetGallery({
-  photos,
+  media,
   petName,
 }: {
-  photos: GalleryPhoto[];
+  media: GalleryItem[];
   petName: string;
 }) {
   const [active, setActive] = React.useState(0);
   const [open, setOpen] = React.useState(false);
+  const stageVideoRef = React.useRef<HTMLVideoElement>(null);
 
-  if (photos.length === 0) {
+  if (media.length === 0) {
     return (
-      <div className="grid aspect-square w-full max-w-[520px] place-items-center rounded-[2rem] bg-cream-200 text-ink-muted">
+      <div className="grid aspect-square w-full place-items-center rounded-[1.25rem] bg-cream-200 text-ink-muted">
         No photo yet
       </div>
     );
   }
 
-  const current = photos[active];
-  const next = () => setActive((i) => (i + 1) % photos.length);
-  const prev = () => setActive((i) => (i - 1 + photos.length) % photos.length);
+  const current = media[Math.min(active, media.length - 1)];
+  const go = (i: number) => setActive((i + media.length) % media.length);
 
   return (
-    // Capped rather than fluid: past ~520px the photo starts to outweigh the
-    // pricing and health copy beside it, which is the part that actually has
-    // to be read.
-    <div className="flex w-full max-w-[520px] flex-col gap-3">
-      <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
-        <Image
-          src={current.url}
-          alt={current.altText ?? petName}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 520px"
-          className="object-cover"
-        />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Expand photo"
-          className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50"
-        >
-          <Expand className="h-4 w-4" />
-        </button>
-        {photos.length > 1 ? (
+    <div className="flex flex-col gap-3">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[1.25rem] bg-cream-200">
+        {current.type === "VIDEO" ? (
+          <video
+            ref={stageVideoRef}
+            key={current.url}
+            src={current.url}
+            controls
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label={current.altText ?? `Video of ${petName}`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <Image
+            src={current.url}
+            alt={current.altText ?? petName}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 640px"
+            className="object-cover"
+          />
+        )}
+
+        {/* Position, in the system's mono micro-label. */}
+        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-cream-50 backdrop-blur">
+          {String(active + 1).padStart(2, "0")} / {String(media.length).padStart(2, "0")}
+        </span>
+
+        {current.type === "PHOTO" ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Expand photo"
+            className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
+          >
+            <Expand className="h-4 w-4" />
+          </button>
+        ) : null}
+
+        {media.length > 1 ? (
           <>
             <button
               type="button"
-              onClick={prev}
-              aria-label="Previous photo"
-              className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50"
+              onClick={() => go(active - 1)}
+              aria-label="Previous"
+              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               type="button"
-              onClick={next}
-              aria-label="Next photo"
-              className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50"
+              onClick={() => go(active + 1)}
+              aria-label="Next"
+              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur transition hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -77,32 +113,57 @@ export function PetGallery({
         ) : null}
       </div>
 
-      {photos.length > 1 ? (
-        // Six columns because the seed deals exactly six photos per puppy; at
-        // five the last one wrapped onto a row of its own and added height for
-        // a single thumbnail.
-        <ul className="grid grid-cols-6 gap-2">
-          {photos.map((p, i) => (
-            <li key={p.url}>
+      {/*
+        A scrolling strip rather than a fixed grid: frames stay a readable size
+        whatever the count, and scroll-snap keeps them aligned. `scrollbar`
+        hidden because the overflow is obvious from the cut-off frame.
+      */}
+      {media.length > 1 ? (
+        <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {media.map((item, i) => (
+            <li key={item.url} className="snap-start">
               <button
                 type="button"
                 onClick={() => setActive(i)}
-                aria-label={`View photo ${i + 1}`}
+                aria-label={
+                  item.type === "VIDEO"
+                    ? `Play video of ${petName}`
+                    : `View photo ${i + 1}`
+                }
                 aria-current={i === active}
                 className={cn(
-                  "relative block aspect-square w-full overflow-hidden rounded-xl border-2 transition",
+                  "relative block h-[68px] w-[68px] overflow-hidden rounded-xl transition",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40",
                   i === active
-                    ? "border-ink"
-                    : "border-transparent opacity-70 hover:opacity-100",
+                    ? "ring-2 ring-ink ring-offset-2 ring-offset-cream-50"
+                    : "opacity-60 hover:opacity-100",
                 )}
               >
-                <Image
-                  src={p.url}
-                  alt={p.altText ?? `${petName} photo ${i + 1}`}
-                  fill
-                  sizes="120px"
-                  className="object-cover"
-                />
+                {item.type === "VIDEO" ? (
+                  <>
+                    {/* `preload="metadata"` paints the first frame, so the
+                        thumbnail is the clip itself rather than a stand-in. */}
+                    <video
+                      src={item.url}
+                      preload="metadata"
+                      muted
+                      playsInline
+                      aria-hidden
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute inset-0 grid place-items-center bg-ink/35">
+                      <Play className="h-4 w-4 fill-cream-50 text-cream-50" />
+                    </span>
+                  </>
+                ) : (
+                  <Image
+                    src={item.url}
+                    alt=""
+                    fill
+                    sizes="68px"
+                    className="object-cover"
+                  />
+                )}
               </button>
             </li>
           ))}
@@ -115,30 +176,32 @@ export function PetGallery({
         className="!w-[min(95vw,72rem)] !max-w-none"
       >
         <div className="relative -m-6 md:-m-8">
-          <div className="relative aspect-[4/3] w-full bg-ink/5">
-            <Image
-              src={current.url}
-              alt={current.altText ?? petName}
-              fill
-              sizes="95vw"
-              className="object-contain"
-            />
+          <div className="relative aspect-[3/4] w-full bg-ink/5 sm:aspect-[4/3]">
+            {current.type === "PHOTO" ? (
+              <Image
+                src={current.url}
+                alt={current.altText ?? petName}
+                fill
+                sizes="95vw"
+                className="object-contain"
+              />
+            ) : null}
           </div>
-          {photos.length > 1 ? (
+          {media.length > 1 ? (
             <>
               <button
                 type="button"
-                onClick={prev}
-                aria-label="Previous photo"
-                className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur"
+                onClick={() => go(active - 1)}
+                aria-label="Previous"
+                className="absolute left-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur sm:left-4 sm:h-11 sm:w-11"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
                 type="button"
-                onClick={next}
-                aria-label="Next photo"
-                className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur"
+                onClick={() => go(active + 1)}
+                aria-label="Next"
+                className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-cream-50/90 text-ink backdrop-blur sm:right-4 sm:h-11 sm:w-11"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

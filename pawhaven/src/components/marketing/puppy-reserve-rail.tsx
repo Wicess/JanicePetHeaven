@@ -1,122 +1,195 @@
 import Link from "next/link";
-import { Check, Phone, Share2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Phone, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
+import { CompatibilityGrid } from "@/components/marketing/compatibility-grid";
 import { KENNEL } from "@/lib/kennel";
-import { formatPetAge } from "@/lib/utils";
+import { cn, formatPetAge } from "@/lib/utils";
 
-const statusMeta: Record<
-  string,
-  { label: string; variant: "sage" | "warning" | "muted" }
-> = {
-  AVAILABLE: { label: "Available", variant: "sage" },
-  PENDING: { label: "Reserved", variant: "warning" },
-  ADOPTED: { label: "Already homed", variant: "muted" },
-  MEDICAL_HOLD: { label: "Medical hold", variant: "warning" },
-  FOSTERED: { label: "In foster home", variant: "muted" },
-  INTAKE: { label: "Just arrived", variant: "muted" },
+const statusMeta: Record<string, { label: string; live: boolean }> = {
+  AVAILABLE: { label: "Available", live: true },
+  PENDING: { label: "Reserved", live: false },
+  ADOPTED: { label: "Already homed", live: false },
+  MEDICAL_HOLD: { label: "Medical hold", live: false },
+  FOSTERED: { label: "In foster home", live: false },
+  INTAKE: { label: "Just arrived", live: false },
 };
 
 export type ReserveRailPet = {
   id: string;
   slug: string;
   name: string;
+  bio: string | null;
+  temperamentNotes: string | null;
   breedPrimary: string | null;
+  breedSecondary: string | null;
   sex: string;
-  color: string | null;
   ageMonths: number | null;
+  goodWithKids: string;
+  goodWithDogs: string;
+  goodWithCats: string;
   status: string;
   microchipId: string | null;
   isSaved: boolean;
 };
 
 /**
- * Identity, what the fee covers, and the calls to action.
+ * Identity, the remaining attributes, and the calls to action.
  *
  * No figures appear here. Pricing is disclosed in the information pack the
- * visitor requests by email, so the enquiry form is the gate. What stays on
- * the page is the *shape* of the cost — what is included, that nothing is
- * added later, and how payment is taken — because that is what separates us
- * from a scam listing regardless of the number.
+ * visitor requests by email, so the enquiry form is the gate.
  */
 export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
   const status = statusMeta[pet.status] ?? statusMeta.AVAILABLE;
   const available = pet.status === "AVAILABLE";
 
-  const identity = [
-    pet.breedPrimary,
-    pet.sex === "FEMALE" ? "Female" : pet.sex === "MALE" ? "Male" : null,
-    pet.color,
-    formatPetAge(pet.ageMonths),
-  ]
-    .filter(Boolean)
-    .join("  ·  ");
+  /*
+   * The identity facts, as a scannable grid rather than a sentence. Reading
+   * "French Bulldog · Male · 3 months" as one grey line makes separate answers
+   * look like decoration.
+   *
+   * Colour, adult size, desexed status and location were dropped: four of the
+   * eight cells restated what the breed page or the enquiry already covers,
+   * and a grid is only scannable while every cell earns its place.
+   */
+  const specs = [
+    {
+      label: "Breed",
+      value: [pet.breedPrimary, pet.breedSecondary].filter(Boolean).join(" / "),
+    },
+    {
+      label: "Sex",
+      value:
+        pet.sex === "FEMALE" ? "Female" : pet.sex === "MALE" ? "Male" : null,
+    },
+    { label: "Age now", value: formatPetAge(pet.ageMonths) },
+    { label: "Microchip", value: pet.microchipId },
+  ].filter((s): s is { label: string; value: string } => Boolean(s.value));
 
   return (
-    <div className="flex flex-col gap-7">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant}>{status.label}</Badge>
-        {available ? <Badge variant="muted">Ready to go home</Badge> : null}
-      </div>
+    <div className="flex flex-col gap-8">
+      <div>
+        {/* The system's mono micro-label, with the hero's live dot. */}
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+          <span className="inline-flex items-center gap-2 text-ink">
+            <span className="relative flex h-1.5 w-1.5">
+              {status.live ? (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage-dark opacity-70 motion-reduce:animate-none" />
+              ) : null}
+              <span
+                className={`relative inline-flex h-1.5 w-1.5 rounded-full ${status.live ? "bg-sage-dark" : "bg-ink-muted"}`}
+              />
+            </span>
+            {status.label}
+          </span>
+          {available ? (
+            <>
+              <span aria-hidden className="text-ink/20">
+                /
+              </span>
+              <span>Ready to go home</span>
+            </>
+          ) : null}
+        </p>
 
-      <header>
-        <h1 className="font-display text-6xl leading-[0.95] tracking-tight md:text-7xl">
+        <h1 className="mt-5 font-display text-[clamp(3.5rem,8vw,6rem)] leading-[0.86] tracking-tight">
           {pet.name}
         </h1>
-        <p className="mt-3 text-lg text-ink-muted">{identity}</p>
-        {pet.microchipId ? (
-          <p className="mt-2 text-sm text-ink-muted">
-            Microchip {pet.microchipId}
+
+        {/*
+          The description sits directly under the name because it is the
+          highest-converting element on a listing — it was previously a section
+          below the fold, under a small grey "About" label, where it read as an
+          afterthought rather than the reason someone stays.
+        */}
+        {pet.bio ? (
+          <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-soft md:text-xl">
+            {pet.bio}
           </p>
         ) : null}
-      </header>
 
-      {/* What the fee covers. The figure itself is not published here — it
-          arrives in the requested pack, so the enquiry is the gate. */}
-      <div className="rounded-3xl border border-ink bg-cream-50 p-6 md:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-display text-2xl tracking-tight md:text-3xl">
-            What&rsquo;s included
+        {/*
+          The temperament line used to be its own band below the fold. It is a
+          second, quieter sentence about living with this particular puppy, so
+          it belongs with the description rather than a screen away from it —
+          set in a different register so it reads as a note, not a repeat.
+        */}
+        {pet.temperamentNotes ? (
+          <p className="mt-5 max-w-[62ch] border-l-2 border-terracotta-dark/40 pl-4 leading-relaxed text-ink-muted">
+            {pet.temperamentNotes}
           </p>
-          <Badge variant="sage">No hidden fees</Badge>
+        ) : null}
+      </div>
+
+      {/* Identity first, then the verdicts. */}
+      <div className="space-y-5">
+        <dl
+          className={cn(
+            "grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10",
+            specs.length >= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3",
+            /* An odd count leaves the last mobile slot empty, and the hairline
+               background shows through as a grey block — span it instead. */
+            specs.length % 2 === 1 &&
+              "[&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1",
+          )}
+        >
+          {specs.map((spec) => (
+            <div key={spec.label} className="bg-cream-50 px-4 py-3.5">
+              <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+                {spec.label}
+              </dt>
+              <dd className="mt-1 truncate font-display text-lg tracking-tight">
+                {spec.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div>
+          <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Lives well with
+          </p>
+          <CompatibilityGrid pet={pet} />
         </div>
-
-        <ul className="mt-5 space-y-3 text-sm">
-          <IncludedRow label="Full vet exam and written health report" />
-          <IncludedRow label="Vaccinations and deworming to date" />
-          <IncludedRow label="Microchip, registered and transferred to you" />
-          <IncludedRow label="Health and genetic guarantees in writing" />
-          <IncludedRow label="Lifetime take-back, at any age" />
-        </ul>
-
-        <p className="mt-5 border-t border-cream-300 pt-4 text-sm leading-relaxed text-ink-muted">
-          {pet.name}&rsquo;s price, the deposit and every optional cost are set
-          out in full in the information pack — request it below and it reaches
-          your inbox in a couple of minutes. Nothing is added later.
-        </p>
       </div>
 
       <div className="flex flex-col gap-3">
         {available ? (
-          <>
-            <Link href={`/adopt/${pet.slug}/request`} className="block">
-              <Button size="lg" className="w-full flex-col gap-0.5 py-5">
-                <span>Request {pet.name}&rsquo;s information pack</span>
-                <span className="text-xs font-medium opacity-80">
-                  Free · includes full pricing · no payment
-                </span>
-              </Button>
-            </Link>
-            <Link href={`/apply/${pet.slug}`} className="block">
-              <Button variant="outline" size="lg" className="w-full flex-col gap-0.5 py-5">
-                <span>Book a live video meet</span>
-                <span className="text-xs font-medium text-ink-muted">
-                  See {pet.name} on camera before you commit
-                </span>
-              </Button>
-            </Link>
-          </>
+          /*
+           * One button, named after this puppy, pointing at /apply/[slug]
+           * because that is where adopting actually starts.
+           *
+           * It is a styled Link rather than a <Button> inside one: a <button>
+           * nested in an <a> is invalid HTML and gives the row two focus stops
+           * for a single action.
+           */
+          <Link
+            href={`/apply/${pet.slug}`}
+            className={cn(
+              "group relative flex h-14 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full",
+              "bg-ink font-medium text-cream-50",
+              /* A long soft shadow in the ink's own colour, the same language
+                 as the matted photo opposite, so the button sits on the page
+                 rather than being pasted onto it. It deepens and the button
+                 lifts a hair on hover — the only motion on an otherwise still
+                 column, which is what makes it read as the thing to press. */
+              "shadow-[0_18px_38px_-18px_rgba(17,17,15,0.75)]",
+              "transition-[transform,box-shadow,background-color] duration-200 ease-out",
+              "hover:-translate-y-0.5 hover:bg-ink-soft hover:shadow-[0_26px_50px_-18px_rgba(17,17,15,0.85)]",
+              "active:translate-y-0 active:shadow-[0_12px_28px_-16px_rgba(17,17,15,0.75)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100",
+              "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+            )}
+          >
+            {/* A single slow sheen on hover. It reads as a highlight passing
+                over a solid surface, not as a gradient sitting on the fill. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-cream-50/10 transition-[left] duration-700 ease-out group-hover:left-[150%] motion-reduce:hidden"
+            />
+            <span className="text-base tracking-tight">Adopt {pet.name}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none" />
+          </Link>
         ) : (
           <div className="rounded-3xl bg-cream-200 p-6 text-center">
             <p className="font-medium">
@@ -154,28 +227,6 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
           </a>
         </div>
       </div>
-
-      {/* The anti-scam block. Naming the exact channels is what makes it useful. */}
-      <div className="rounded-3xl bg-ink p-6 text-cream-50">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-terracotta-light">
-          How we take payment
-        </p>
-        <p className="mt-3 text-sm leading-relaxed">
-          Card or bank transfer through our own checkout only. Funds sit in
-          escrow and are released to us 48 hours after you have the puppy. We
-          will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer
-          or crypto. If anyone claiming to be us does — it is not us.
-        </p>
-      </div>
     </div>
-  );
-}
-
-function IncludedRow({ label }: { label: string }) {
-  return (
-    <li className="flex items-start gap-2.5">
-      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-sage-dark" />
-      <span className="text-ink-soft">{label}</span>
-    </li>
   );
 }

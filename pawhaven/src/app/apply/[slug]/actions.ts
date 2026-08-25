@@ -77,32 +77,15 @@ export async function submitApplication(
     },
   });
 
-  const fenceHeight =
-    typeof data.fenceHeightFt === "number" ? data.fenceHeightFt : null;
-
+  /* Only the enquiry itself. Every screening column on Application is
+     nullable and now stays null until the returned pack is keyed in, so the
+     admin views show "—" for them rather than inventing defaults. */
   const application = await db.application.create({
     data: {
       petId: pet.id,
       applicantId: applicant.id,
       status: "SUBMITTED",
       submittedAt: new Date(),
-      housingType: data.housingType,
-      ownsHome: data.ownsHome,
-      landlordName: data.landlordName || null,
-      landlordPhone: data.landlordPhone || null,
-      hasYard: data.hasYard,
-      hasFence: data.hasFence,
-      fenceHeightFt: fenceHeight,
-      householdSize: data.householdSize,
-      hasChildren: data.hasChildren,
-      childrenAges: data.childrenAges || null,
-      currentPets: data.currentPets || null,
-      pastPets: data.pastPets || null,
-      vetName: data.vetName || null,
-      vetPhone: data.vetPhone || null,
-      workSchedule: data.workSchedule,
-      hoursAlone: data.hoursAlone,
-      fitNarrative: data.fitNarrative,
     },
   });
 

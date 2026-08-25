@@ -1,73 +1,61 @@
-import { Baby, Cat, Dog, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PetForCompatibility {
   goodWithKids: string;
   goodWithDogs: string;
   goodWithCats: string;
-  isHouseTrained: boolean;
 }
 
-const tone: Record<string, { label: string; className: string }> = {
-  YES: {
-    label: "Yes",
-    className: "bg-sage/30 text-sage-dark",
-  },
-  WITH_TRAINING: {
-    label: "With training",
-    className: "bg-amber-100 text-amber-800",
-  },
-  NO: {
-    label: "Best not",
-    className: "bg-red-100 text-red-700",
-  },
-  UNKNOWN: {
-    label: "Unknown",
-    className: "bg-cream-200 text-ink-muted",
-  },
+/**
+ * The three suitability answers, in the same hairline language as the identity
+ * spec grid beside them.
+ *
+ * These used to be large rounded cards with icon circles — a second visual
+ * system sitting a full screen away from the facts they belong with. Same
+ * grid, same mono label, same display value; only the tone dot differs,
+ * because these are the answers that carry a verdict.
+ */
+
+const tone: Record<string, { label: string; dot: string }> = {
+  YES: { label: "Yes", dot: "bg-sage-dark" },
+  WITH_TRAINING: { label: "With training", dot: "bg-amber-500" },
+  NO: { label: "Best not", dot: "bg-terracotta-dark" },
+  UNKNOWN: { label: "Unknown", dot: "bg-ink/25" },
 };
 
-function Cell({
-  icon: Icon,
-  label,
-  status,
-}: {
-  icon: React.ElementType;
-  label: string;
-  status: string;
-}) {
+function Cell({ label, status }: { label: string; status: string }) {
   const t = tone[status] ?? tone.UNKNOWN;
   return (
-    <div className="flex flex-col gap-3 rounded-3xl border border-ink/10 bg-cream-50 p-6">
-      <div className="flex items-center justify-between">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-cream-200 text-ink">
-          <Icon className="h-4 w-4" aria-hidden />
-        </span>
+    <div className="bg-cream-50 px-4 py-3.5">
+      <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+        {label}
+      </dt>
+      <dd className="mt-1 flex items-center gap-2">
         <span
-          className={cn(
-            "rounded-full px-2.5 py-0.5 text-xs font-medium",
-            t.className,
-          )}
-        >
+          aria-hidden
+          className={cn("h-1.5 w-1.5 flex-shrink-0 rounded-full", t.dot)}
+        />
+        <span className="truncate font-display text-lg tracking-tight">
           {t.label}
         </span>
-      </div>
-      <p className="font-display text-lg tracking-tight">{label}</p>
+      </dd>
     </div>
   );
 }
 
 export function CompatibilityGrid({ pet }: { pet: PetForCompatibility }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Cell icon={Baby} label="Kids" status={pet.goodWithKids} />
-      <Cell icon={Dog} label="Other dogs" status={pet.goodWithDogs} />
-      <Cell icon={Cat} label="Cats" status={pet.goodWithCats} />
-      <Cell
-        icon={Home}
-        label="House-trained"
-        status={pet.isHouseTrained ? "YES" : "UNKNOWN"}
-      />
-    </div>
+    <dl
+      className={cn(
+        "grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-3",
+        /* Three cells in two mobile columns would leave the last slot empty,
+           and the hairline background shows through as a grey block. */
+        "[&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1",
+      )}
+    >
+      <Cell label="Kids" status={pet.goodWithKids} />
+      <Cell label="Dogs" status={pet.goodWithDogs} />
+      <Cell label="Cats" status={pet.goodWithCats} />
+    </dl>
   );
 }

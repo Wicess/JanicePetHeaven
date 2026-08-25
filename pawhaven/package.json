@@ -15,7 +15,14 @@
     "db:reset:frenchie": "tsx prisma/seed-french-bulldog.ts",
     "db:seed:breeds": "tsx prisma/seed-breeds.ts",
     "admin:password": "tsx scripts/set-admin-password.ts",
-    "media:download": "tsx scripts/download-media.ts"
+    "media:download": "tsx scripts/download-media.ts",
+    "media:scrape": "tsx scripts/scrape-media.ts",
+    "seed:frenchies": "tsx scripts/seed-frenchies.ts",
+    "media:cloudinary": "tsx --env-file=.env scripts/media-to-cloudinary.ts",
+    "media:trim": "tsx --env-file=.env scripts/trim-photos.ts",
+    "seed:poodles": "tsx --env-file=.env scripts/seed-poodles.ts",
+    "seed:poms": "tsx --env-file=.env scripts/seed-poms.ts",
+    "seed:cavapoos": "tsx --env-file=.env scripts/seed-cavapoos.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
@@ -25,6 +32,7 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.37.0",
     "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.10.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",
     "lucide-react": "^0.460.0",
@@ -51,6 +59,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.5.15",
+    "playwright-core": "^1.62.1",
     "postcss": "^8.4.49",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.4.17",

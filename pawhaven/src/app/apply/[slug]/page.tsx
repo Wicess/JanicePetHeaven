@@ -50,15 +50,16 @@ export default async function ApplyPage({ params }: PageProps) {
           <div className="rounded-[2rem] border border-ink/10 bg-cream-50 p-6 md:p-10">
             <header className="border-b border-ink/10 pb-8">
               <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-                Adoption application
+                Request the adoption pack
               </span>
               <h1 className="mt-3 max-w-2xl font-display text-4xl leading-[0.95] tracking-tight md:text-5xl">
-                Let&apos;s see if you&apos;re the right fit for{" "}
+                Start the conversation about{" "}
                 <em className="italic text-terracotta">{pet.name}</em>.
               </h1>
               <p className="mt-4 max-w-xl text-ink-muted">
-                Five quick steps. Your answers save automatically as you go,
-                so you can come back if life interrupts.
+                Just your contact details. We email you {pet.name}&apos;s
+                adoption pack — the full questionnaire, health record and
+                pricing — which you fill in and send back to us.
               </p>
             </header>
 
@@ -108,9 +109,9 @@ export default async function ApplyPage({ params }: PageProps) {
                   </p>
                 </div>
                 <p className="mt-3 text-sm text-ink-muted">
-                  Your answers help us match you with the right dog. We share
-                  them only with the foster and adoption team — never sold or
-                  used for marketing.
+                  Your details are used to send the pack and follow it up,
+                  nothing else. They go only to the adoption team — never sold
+                  or used for marketing.
                 </p>
               </div>
             </div>

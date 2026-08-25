@@ -15,14 +15,14 @@ interface PageProps {
 const TIMELINE = [
   {
     icon: MailCheck,
-    title: "We confirm by email",
-    body: "Look out for a confirmation in the next few minutes — including your reference number.",
+    title: "Your pack arrives by email",
+    body: "The full questionnaire, health record and pricing — with your reference number — within 24 hours.",
     when: "Today",
   },
   {
     icon: MessagesSquare,
-    title: "Our team reviews",
-    body: "Most applications are reviewed within 2 business days. We may reach out to your vet.",
+    title: "You send it back, we review",
+    body: "Fill the pack in at your own pace and email it back. We read every answer within 2 business days.",
     when: "1–3 days",
   },
   {
@@ -59,15 +59,14 @@ export default async function SubmittedPage({
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-sage-dark/30 bg-sage/15 px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-sage-dark">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Application received
+            Enquiry received
           </span>
           <h1 className="mt-7 font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
-            Thank you for applying for{" "}
-            <em className="italic text-terracotta">{pet.name}</em>.
+            {pet.name}&apos;s pack is on its way.
           </h1>
           <p className="mt-6 text-lg text-ink-muted">
-            A real person on our team will read every word you wrote. Here&apos;s
-            what happens next.
+            Check your inbox — everything you need is in it. Here&apos;s what
+            happens next.
           </p>
           {id ? (
             <p className="mt-3 text-xs text-ink-muted">

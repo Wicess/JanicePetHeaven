@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Scraped pet media. Uploaded to Cloudinary and served from there — the
+# originals are a working directory, not source, and are ~1GB.
+/public/pets

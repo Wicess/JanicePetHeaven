@@ -18,23 +18,28 @@ import { MobileFilters } from "@/components/marketing/mobile-filters";
 import { Button } from "@/components/ui/button";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { cn } from "@/lib/utils";
-import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Available puppies · French Bulldog, Golden Retriever, Labrador & German Shepherd",
+  title: "Available puppies · every parent health tested",
   description:
-    "Every puppy we have available right now, across our four breed programs. Both parents health tested, full vet records published, and an information pack you can request in two minutes.",
+    "Every puppy we have available right now. Both parents health tested, full vet records published, and an information pack you can request in two minutes.",
   alternates: { canonical: "/adopt" },
   openGraph: {
-    title: "Available puppies · French Bulldog, Golden Retriever, Labrador & German Shepherd",
+    title: "Available puppies · every parent health tested",
     description:
       "Browse available puppies, see every health record, and request the full information pack by email.",
     url: "/adopt",
     type: "website",
   },
 };
+
+/* Spelled out to match the display-type headline; digits read as data there. */
+const COUNT_WORDS = [
+  "No", "One", "Two", "Three", "Four", "Five",
+  "Six", "Seven", "Eight", "Nine", "Ten",
+];
 
 interface AdoptPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -46,7 +51,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
   const where = buildWhere(filters);
   const orderBy = buildOrderBy(filters.sort);
 
-  const [user, [pets, total]] = await Promise.all([
+  const [user, [pets, total], breedGroups] = await Promise.all([
     getSession(),
     Promise.all([
       db.pet.findMany({
@@ -59,7 +64,27 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
       }),
       db.pet.count({ where }),
     ]),
+    /* The categories are whatever is actually in stock, counted. The strip
+       used to map over BREED_PROGRAMS — four hard-coded marketing breeds — so
+       it advertised Labrador, Golden Retriever and German Shepherd, which
+       return nothing, while Cavapoo and Poodle (62% of the catalogue) had no
+       chip at all. Reading it from the pets means it can never drift again. */
+    db.pet.groupBy({
+      by: ["breedPrimary"],
+      where: { status: "AVAILABLE" },
+      _count: { _all: true },
+      orderBy: { _count: { id: "desc" } },
+    }),
   ]);
+
+  const categories = breedGroups
+    .filter((g): g is typeof g & { breedPrimary: string } => Boolean(g.breedPrimary))
+    .map((g) => ({ breed: g.breedPrimary, count: g._count._all }));
+  /* `total` is the filtered count, so it cannot label the "All breeds" chip —
+     that has to say how many there are with no filter applied. */
+  const availableTotal = categories.reduce((n, c) => n + c.count, 0);
+  const breedCountWord =
+    COUNT_WORDS[categories.length] ?? String(categories.length);
 
   const savedIds = user
     ? new Set(
@@ -127,7 +152,8 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
             Available puppies
           </span>
           <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-tight">
-            Four breeds. Every parent{" "}
+            {breedCountWord} {categories.length === 1 ? "breed" : "breeds"}.
+            Every parent{" "}
             <em className="italic text-terracotta">health tested.</em>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
@@ -138,7 +164,11 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
         </div>
       </header>
 
-      <BreedCategoryStrip active={typeof sp.q === "string" ? sp.q : undefined} />
+      <BreedCategoryStrip
+        categories={categories}
+        total={availableTotal}
+        active={typeof sp.q === "string" ? sp.q : undefined}
+      />
 
       <section className="container py-8 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
@@ -199,38 +229,61 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
  * `q` filter rather than introducing a new query param, so it composes with
  * every other filter already on the page.
  */
-function BreedCategoryStrip({ active }: { active?: string }) {
+function BreedCategoryStrip({
+  categories,
+  total,
+  active,
+}: {
+  categories: { breed: string; count: number }[];
+  total: number;
+  active?: string;
+}) {
+  if (categories.length === 0) return null;
+
+  const chip = (isActive: boolean) =>
+    cn(
+      "flex-shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50",
+      isActive
+        ? "border-ink bg-ink text-cream-50"
+        : "border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink",
+    );
+
+  /* The count rides inside the chip in the system's mono, so a visitor can see
+     where the puppies actually are before spending a click to find out. */
+  const Count = ({ n, on }: { n: number; on: boolean }) => (
+    <span
+      className={cn(
+        "ml-2 font-mono text-[11px] tabular-nums",
+        on ? "text-cream-50/70" : "text-ink-muted/70",
+      )}
+    >
+      {n}
+    </span>
+  );
+
   return (
     <nav
       aria-label="Browse by breed"
       className="border-b border-ink/10 bg-cream-50/60"
     >
-      <div className="container flex gap-2 overflow-x-auto py-4 md:gap-3">
-        <Link
-          href="/adopt"
-          className={cn(
-            "flex-shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
-            !active
-              ? "border-ink bg-ink text-cream-50"
-              : "border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink",
-          )}
-        >
+      <div className="container flex gap-2 overflow-x-auto py-4 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden">
+        <Link href="/adopt" aria-current={!active} className={chip(!active)}>
           All breeds
+          <Count n={total} on={!active} />
         </Link>
-        {BREED_PROGRAMS.map((program) => {
-          const isActive = active === program.breed;
+        {categories.map((category) => {
+          const isActive =
+            active?.toLowerCase() === category.breed.toLowerCase();
           return (
             <Link
-              key={program.slug}
-              href={`/adopt?q=${encodeURIComponent(program.breed)}`}
-              className={cn(
-                "flex-shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
-                isActive
-                  ? "border-ink bg-ink text-cream-50"
-                  : "border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink",
-              )}
+              key={category.breed}
+              href={`/adopt?q=${encodeURIComponent(category.breed)}`}
+              aria-current={isActive}
+              className={chip(isActive)}
             >
-              {program.label}
+              {category.breed}
+              <Count n={category.count} on={isActive} />
             </Link>
           );
         })}

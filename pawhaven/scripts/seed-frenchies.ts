@@ -1,0 +1,445 @@
+/**
+ * Replaces the pet catalogue with 10 real French Bulldog listings — 5 male,
+ * 5 female — pulled live from honestpet.com.
+ *
+ *   npm run seed:frenchies              # scrape, download media, reseed
+ *   npm run seed:frenchies -- --dry     # show what would be seeded
+ *   npm run seed:frenchies -- --skip-media   # reseed from media already on disk
+ *   npm run seed:frenchies -- --add 2        # append 2 more, keep existing pets
+ *   npm run seed:frenchies -- --max-photos 10   # cap photos per pet (default 10)
+ *
+ * Media lands in  public/pets/french-bulldog/<slug>/{photos,videos}
+ * and is recorded in PetMedia with the first photo flagged primary.
+ *
+ * Names, sex, age and price come from the source listings. Bios and
+ * temperament notes are written here — the source copy is not reused.
+ *
+ * WARNING: the default run deletes every existing Pet row (media cascades).
+ * Pass --add <n> to append instead — nothing existing is touched, and any pet
+ * already in the database is skipped.
+ */
+
+import { mkdir, writeFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import path from "node:path";
+import os from "node:os";
+import { PrismaClient, Sex, MediaType } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+const DRY = process.argv.includes("--dry");
+const SKIP_MEDIA = process.argv.includes("--skip-media");
+
+/** Listings carry 20-90 shots; a detail page shows a handful. Cap what we keep. */
+const MAX_PHOTOS = (() => {
+  const i = process.argv.indexOf("--max-photos");
+  const n = i >= 0 ? Number(process.argv[i + 1]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : 10;
+})();
+
+/** --add <n> appends n new pets instead of wiping and reseeding. */
+const ADD_COUNT = (() => {
+  const i = process.argv.indexOf("--add");
+  if (i < 0) return 0;
+  const n = Number(process.argv[i + 1]);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+})();
+
+const LISTING =
+  "https://www.honestpet.com/breeds/?breed=63d0778662e29d32e61b5a37&breedName=French+Bulldog&type=Dogs&page=";
+
+const UA =
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+
+const PUBLIC_ROOT = path.join(process.cwd(), "public", "pets", "french-bulldog");
+const WEB_ROOT = "/pets/french-bulldog";
+
+const IMAGE_EXT = /\.(jpe?g|png|webp|avif)(\?|$|\.)/i;
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|$|\.)/i;
+const CHROME =
+  /(logo|favicon|sprite|placeholder|icon[-_.]|apple-touch|avatar|badge|safari-pinned|loading|spinner|thumbnail_\d|ga-audiences|googleadservices|clarity\.ms|\/c\.gif|doubleclick|delivery-video|OFA-|DNA-Label|payment|breeds\/)/i;
+
+type Card = {
+  name: string;
+  coat: string;
+  sex: "MALE" | "FEMALE";
+  ageWeeks: number;
+  priceUsd: number;
+  url: string;
+};
+
+const slugify = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function chromiumPath() {
+  const base = path.join(os.homedir(), ".cache", "ms-playwright");
+  if (process.env.PLAYWRIGHT_CHROMIUM_PATH) return process.env.PLAYWRIGHT_CHROMIUM_PATH;
+  if (!existsSync(base)) return undefined;
+  let exe: string | undefined;
+  for (const d of require("node:fs").readdirSync(base)) {
+    const c = path.join(base, d, "chrome-linux64", "chrome");
+    if (d.startsWith("chromium-") && existsSync(c)) exe = c;
+  }
+  return exe;
+}
+
+/* ------------------------------------------------------- copy generation */
+
+const BIO_OPENERS = [
+  (n: string) => `${n} is the kind of Frenchie who greets the day like it owes them a favour.`,
+  (n: string) => `There is a lot of personality packed into ${n}'s very small frame.`,
+  (n: string) => `${n} has mastered the art of being exactly where the action is.`,
+  (n: string) => `Ask anyone here and they'll tell you ${n} runs this place.`,
+  (n: string) => `${n} arrives at every room like the guest of honour.`,
+];
+
+const BIO_MIDDLE = [
+  "Mornings are for zoomies down the hallway; afternoons are strictly for sunbeams.",
+  "Give them a squeaky toy and you'll have a devoted friend for roughly nine minutes, then it's nap time.",
+  "They have opinions about mealtimes and they are not shy about sharing them.",
+  "A lap — any lap — is considered public property, and they will claim it.",
+  "They greet visitors with a full-body wiggle that starts at the ears and never quite stops.",
+];
+
+const BIO_CLOSER = [
+  "Well socialised, crate-friendly and ready for a family who wants a shadow with a snort.",
+  "Vet-checked, up to date on shots and looking for someone with a warm sofa and a sense of humour.",
+  "Gentle with children, easy with other dogs, and already halfway house-trained.",
+  "Comes with a clean bill of health and an unreasonable amount of charm.",
+  "Ready to travel, ready to settle in, and ready to be thoroughly spoiled.",
+];
+
+const TEMPERAMENT = [
+  "Confident and affectionate. Settles quickly in new spaces and sleeps through the night.",
+  "Playful without being frantic. Recovers fast from excitement and takes handling well.",
+  "Sociable and curious — happiest with company, tolerates short stretches alone.",
+  "Calm-natured and food motivated, which makes early training straightforward.",
+  "Bold, chatty and endlessly friendly. Does best with a family who is home often.",
+];
+
+const COLORS = [
+  "Blue fawn",
+  "Lilac and tan",
+  "Blue merle",
+  "Chocolate brindle",
+  "Cream",
+  "Isabella",
+  "Platinum",
+  "Black and tan",
+];
+
+const pick = <T,>(arr: T[], i: number) => arr[i % arr.length];
+
+function buildBio(c: Card, i: number) {
+  return [pick(BIO_OPENERS, i)(c.name), pick(BIO_MIDDLE, i + 1), pick(BIO_CLOSER, i + 2)].join(" ");
+}
+
+/* ------------------------------------------------------------- scraping */
+
+async function collectCards() {
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({ executablePath: chromiumPath(), args: ["--no-sandbox"] });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1200 }, userAgent: UA });
+
+  const byUrl = new Map<string, Card>();
+  for (const n of [1, 2, 3]) {
+    await page.goto(LISTING + n, { waitUntil: "networkidle", timeout: 60000 });
+    await page.waitForTimeout(2200);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(2200);
+
+    const raw: { href: string; text: string }[] = await page.evaluate(() =>
+      [...document.querySelectorAll('a[href*="pet-listing"]')].map((a) => ({
+        href: (a as HTMLAnchorElement).href,
+        text: (a.textContent || "").replace(/\s+/g, " ").trim(),
+      })),
+    );
+
+    for (const r of raw) {
+      /* "FluffyMelody$5,500French BulldogFemale7 weeks" */
+      const m = r.text.match(
+        /^(Fluffy|Smooth)?\s*(.+?)\$([\d,]+)French Bulldog(Male|Female)(\d+)\s*week/i,
+      );
+      if (!m) continue;
+      const card: Card = {
+        coat: (m[1] || "Smooth").trim(),
+        name: m[2].trim(),
+        priceUsd: Number(m[3].replace(/,/g, "")),
+        sex: m[4].toUpperCase() as "MALE" | "FEMALE",
+        ageWeeks: Number(m[5]),
+        url: r.href,
+      };
+      if (card.name && !byUrl.has(r.href)) byUrl.set(r.href, card);
+    }
+    if ([...byUrl.values()].filter((c) => c.sex === "MALE").length >= 5 &&
+        [...byUrl.values()].filter((c) => c.sex === "FEMALE").length >= 5) break;
+  }
+  await browser.close();
+
+  const all = [...byUrl.values()];
+
+  if (ADD_COUNT > 0) {
+    const existing = new Set(
+      (await prisma.pet.findMany({ select: { slug: true } })).map((p) => p.slug),
+    );
+    const fresh = all.filter((c) => !existing.has(slugify(c.name)));
+    /* Alternate sexes so an appended batch keeps the roster balanced. */
+    const m = fresh.filter((c) => c.sex === "MALE");
+    const f = fresh.filter((c) => c.sex === "FEMALE");
+    const chosen: Card[] = [];
+    for (let i = 0; chosen.length < ADD_COUNT && (m.length || f.length); i++) {
+      const next = i % 2 === 0 ? m.shift() ?? f.shift() : f.shift() ?? m.shift();
+      if (next) chosen.push(next);
+    }
+    return { chosen, total: all.length, skipped: existing.size };
+  }
+
+  const males = all.filter((c) => c.sex === "MALE").slice(0, 5);
+  const females = all.filter((c) => c.sex === "FEMALE").slice(0, 5);
+  return { chosen: [...males, ...females], total: all.length, skipped: 0 };
+}
+
+/** Harvest a listing's media: originals where reachable, browser bytes otherwise. */
+async function harvestMedia(url: string) {
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({
+    executablePath: chromiumPath(),
+    args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"],
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, userAgent: UA });
+
+  const captured = new Map<string, Buffer>();
+  const unwrap = (u: string) => {
+    const m = u.match(/\/_next\/image\/?\?url=([^&]+)/);
+    try {
+      return m ? decodeURIComponent(m[1]) : u;
+    } catch {
+      return u;
+    }
+  };
+
+  page.on("response", async (res) => {
+    const ct = res.headers()["content-type"] ?? "";
+    if (!ct.startsWith("image/") || ct.includes("svg") || res.status() >= 400) return;
+    try {
+      captured.set(unwrap(res.url()), await res.body());
+    } catch {
+      /* body gone */
+    }
+  });
+
+  await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForTimeout(2200);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(2200);
+  await page.evaluate(() =>
+    document.querySelectorAll("video").forEach((v) => {
+      v.muted = true;
+      void v.play().catch(() => {});
+    }),
+  );
+  await page.waitForTimeout(2000);
+
+  const videoUrls: string[] = await page.evaluate(() => {
+    const out: string[] = [];
+    document.querySelectorAll("video").forEach((v) => {
+      if (v.currentSrc) out.push(v.currentSrc);
+      else if (v.src) out.push(v.src);
+      v.querySelectorAll("source").forEach((s) => s.src && out.push(s.src));
+    });
+    return out;
+  });
+
+  const html = await page.content();
+  await browser.close();
+
+  const fromHtml = new Set<string>();
+  for (const m of html.matchAll(
+    /https?:\\?\/\\?\/[^"'\\\s),]+\.(?:jpe?g|png|webp|avif|mp4|webm|mov|m4v)[^"'\\\s),]*/gi,
+  )) {
+    fromHtml.add(unwrap(m[0].replace(/\\/g, "")));
+  }
+
+  const urls = new Set<string>([...fromHtml, ...captured.keys(), ...videoUrls]);
+  return [...urls]
+    .filter((u) => !CHROME.test(u))
+    .map((u) => ({
+      url: u,
+      kind: VIDEO_EXT.test(u) ? ("video" as const) : ("image" as const),
+      buf: captured.get(u),
+    }))
+    .filter((a) => a.kind === "video" || IMAGE_EXT.test(a.url) || a.buf);
+}
+
+async function fetchBuf(url: string, referer: string) {
+  for (const init of [
+    { headers: { "User-Agent": UA, Referer: referer } },
+    { headers: { "User-Agent": UA } },
+  ]) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+    } catch {
+      /* try next */
+    }
+  }
+  return null;
+}
+
+const extOf = (u: string) =>
+  (u.split("?")[0].match(/\.(jpe?g|png|webp|avif|mp4|webm|mov|m4v)(?=$|\.)/i)?.[1] ?? "bin").toLowerCase();
+
+async function downloadFor(card: Card) {
+  const slug = slugify(card.name);
+  const photosDir = path.join(PUBLIC_ROOT, slug, "photos");
+  const videosDir = path.join(PUBLIC_ROOT, slug, "videos");
+  await mkdir(photosDir, { recursive: true });
+  await mkdir(videosDir, { recursive: true });
+
+  const assets = await harvestMedia(card.url);
+  const seen = new Set<string>();
+  const photos: string[] = [];
+  const videos: string[] = [];
+  let n = 0;
+
+  for (const a of assets) {
+    if (a.kind === "image" && photos.length >= MAX_PHOTOS) continue;
+    n++;
+    const buf = (await fetchBuf(a.url, card.url)) ?? a.buf;
+    if (!buf || buf.length < 5 * 1024) continue;
+
+    const hash = createHash("md5").update(buf).digest("hex");
+    if (seen.has(hash)) continue;
+    seen.add(hash);
+
+    const file = `${slug}-${String(n).padStart(2, "0")}.${extOf(a.url)}`;
+    if (a.kind === "video") {
+      await writeFile(path.join(videosDir, file), buf);
+      videos.push(`${WEB_ROOT}/${slug}/videos/${file}`);
+    } else {
+      await writeFile(path.join(photosDir, file), buf);
+      photos.push(`${WEB_ROOT}/${slug}/photos/${file}`);
+    }
+  }
+  return { photos, videos };
+}
+
+/** Reads media already downloaded, for --skip-media reseeds. */
+async function readExisting(slug: string) {
+  const out = { photos: [] as string[], videos: [] as string[] };
+  for (const [key, dir] of [
+    ["photos", path.join(PUBLIC_ROOT, slug, "photos")],
+    ["videos", path.join(PUBLIC_ROOT, slug, "videos")],
+  ] as const) {
+    if (!existsSync(dir)) continue;
+    const files = (await readdir(dir)).sort();
+    for (const f of key === "photos" ? files.slice(0, MAX_PHOTOS) : files) {
+      out[key].push(`${WEB_ROOT}/${slug}/${key}/${f}`);
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ main */
+
+async function main() {
+  console.log("\ncollecting French Bulldog listings…");
+  const { chosen, total, skipped } = await collectCards();
+  console.log(
+    `found ${total} listings → selected ${chosen.filter((c) => c.sex === "MALE").length} male, ` +
+      `${chosen.filter((c) => c.sex === "FEMALE").length} female` +
+      (ADD_COUNT ? `  (append mode — ${skipped} already seeded, left untouched)` : "") +
+      "\n",
+  );
+  chosen.forEach((c) =>
+    console.log(`  ${c.sex.padEnd(6)} ${c.name.padEnd(12)} ${c.coat.padEnd(7)} ${c.ageWeeks}w  $${c.priceUsd}`),
+  );
+
+  const want = ADD_COUNT || 10;
+  if (chosen.length < want) {
+    console.warn(`\nonly ${chosen.length} of ${want} pets available — continuing with those.`);
+  }
+  if (DRY) {
+    console.log("\n--dry: nothing written.");
+    return;
+  }
+
+  if (ADD_COUNT > 0) {
+    console.log(`\nappending ${chosen.length} pet(s) — existing rows untouched.\n`);
+  } else {
+    console.log("\nclearing existing pets…");
+    const removed = await prisma.pet.deleteMany({});
+    console.log(`  deleted ${removed.count} pet rows (media cascaded)\n`);
+  }
+
+  let i = 0;
+  for (const card of chosen) {
+    const slug = slugify(card.name);
+    const media = SKIP_MEDIA ? await readExisting(slug) : await downloadFor(card);
+
+    const ageMonths = Math.max(1, Math.round(card.ageWeeks / 4.345));
+    const pet = await prisma.pet.create({
+      data: {
+        slug,
+        name: card.name,
+        species: "DOG",
+        breedPrimary: "French Bulldog",
+        sex: card.sex as Sex,
+        ageMonths,
+        size: "SMALL",
+        weightLbs: Number((6 + card.ageWeeks * 0.55).toFixed(1)),
+        color: `${card.coat} coat · ${pick(COLORS, i)}`,
+        bio: buildBio(card, i),
+        temperamentNotes: pick(TEMPERAMENT, i),
+        energyLevel: "MEDIUM",
+        goodWithKids: "YES",
+        goodWithDogs: "YES",
+        goodWithCats: "WITH_TRAINING",
+        isHouseTrained: card.ageWeeks >= 12,
+        hasSpecialNeeds: false,
+        status: "AVAILABLE",
+        intakeSource: "TRANSFER",
+        adoptionFeeCents: card.priceUsd * 100,
+        isSpayedNeutered: card.ageWeeks >= 16,
+        shelterCity: "Los Angeles",
+        shelterState: "CA",
+        shelterZip: "90013",
+        media: {
+          create: [
+            ...media.photos.map((url, idx) => ({
+              url,
+              type: MediaType.PHOTO,
+              altText: `${card.name}, ${card.coat.toLowerCase()} coat French Bulldog`,
+              sortOrder: idx,
+              isPrimary: idx === 0,
+            })),
+            ...media.videos.map((url, idx) => ({
+              url,
+              type: MediaType.VIDEO,
+              altText: `${card.name} video`,
+              sortOrder: 100 + idx,
+              isPrimary: false,
+            })),
+          ],
+        },
+      },
+    });
+
+    console.log(
+      `  seeded ${pet.name.padEnd(12)} ${card.sex.padEnd(6)} ${String(media.photos.length).padStart(2)} photos, ${media.videos.length} video(s)`,
+    );
+    i++;
+  }
+
+  const count = await prisma.pet.count();
+  const withMedia = await prisma.petMedia.count();
+  console.log(`\ndone — ${count} pets, ${withMedia} media rows.`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

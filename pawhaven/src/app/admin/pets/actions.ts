@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin, can } from "@/lib/admin";
 import { petSchema, type PetValues } from "@/lib/pet-schema";
+import { destroyByUrl, destroyMany } from "@/lib/cloudinary";
 
 export type PetActionResult =
   | { ok: true; petId: string }
@@ -177,7 +178,7 @@ export async function addPhoto(
 
   const existing = await db.petMedia.findMany({
     where: { petId },
-    select: { id: true, sortOrder: true, type: true },
+    select: { id: true, sortOrder: true, type: true, url: true },
   });
   const nextSort =
     existing.reduce((m, p) => Math.max(m, p.sortOrder), -1) + 1;
@@ -187,9 +188,15 @@ export async function addPhoto(
   if (type === "VIDEO") {
     const previous = existing.filter((m) => m.type === "VIDEO");
     if (previous.length) {
+      /* Replacing the video also retires the old file remotely. */
+      const rows = await db.petMedia.findMany({
+        where: { id: { in: previous.map((m) => m.id) } },
+        select: { url: true, type: true },
+      });
       await db.petMedia.deleteMany({
         where: { id: { in: previous.map((m) => m.id) } },
       });
+      await destroyMany(rows);
     }
   }
 
@@ -231,11 +238,19 @@ export async function deletePhoto(photoId: string) {
   }
   const photo = await db.petMedia.findUnique({
     where: { id: photoId },
-    select: { petId: true, isPrimary: true },
+    select: { petId: true, isPrimary: true, url: true, type: true },
   });
   if (!photo) return { ok: false, error: "Photo not found" };
 
   await db.petMedia.delete({ where: { id: photoId } });
+
+  /* Drop the asset from Cloudinary too, otherwise deleting from the admin
+     leaves orphaned files accruing storage forever. Never throws — a failed
+     remote delete must not strand the row. */
+  const destroyed = await destroyByUrl(photo.url, photo.type);
+  if (!destroyed.deleted && destroyed.reason && destroyed.reason !== "not a Cloudinary URL") {
+    console.warn(`[cloudinary] ${photo.url} not removed: ${destroyed.reason}`);
+  }
 
   if (photo.isPrimary) {
     // Promote the next *photo* — handing the primary flag to a video would
