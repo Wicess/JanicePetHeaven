@@ -273,10 +273,14 @@ async function harvestMedia(url: string) {
 }
 
 async function fetchBuf(url: string, referer: string) {
-  for (const init of [
+  /* Typed explicitly: as a bare array literal the two elements unify into a
+     union whose `Referer` is `string | undefined`, which HeadersInit's
+     Record<string, string> rejects — and that failed the Vercel build. */
+  const attempts: RequestInit[] = [
     { headers: { "User-Agent": UA, Referer: referer } },
     { headers: { "User-Agent": UA } },
-  ]) {
+  ];
+  for (const init of attempts) {
     try {
       const res = await fetch(url, init);
       if (res.ok) return Buffer.from(await res.arrayBuffer());
