@@ -14,59 +14,63 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Adoption process",
+  title: "How buying a puppy works — reserve, deposit & delivery",
   description:
-    "Eight steps from first click to first day home. Here's exactly what to expect.",
+    "Every step of buying a puppy from us, from enquiry and live video call to deposit, vet checks and delivery to your state by ground or flight nanny.",
+  alternates: { canonical: "/adoption-process" },
 };
 
+/* How a sale actually runs on this site — information pack, video call,
+   refundable deposit, handover — rather than the rescue workflow (foster
+   meet-and-greets, sterilisation) this page used to describe. */
 const STEPS = [
   {
     n: "01",
     icon: Search,
-    title: "Browse available dogs",
-    body: "Filter by size, age, energy, and compatibility. Save dogs you're interested in to revisit later.",
+    title: "Choose a puppy",
+    body: "Browse French Bulldog, Cavapoo and Poodle puppies, filter by size, age and sex, and save the ones you like.",
   },
   {
     n: "02",
-    icon: ClipboardList,
-    title: "Submit an application",
-    body: "Five short steps. We ask about your home, schedule, and pet history — your answers help us match you well.",
+    icon: Mail,
+    title: "Get the information pack",
+    body: "Request it from the puppy's page. Both parents' health results, the contract and the full price breakdown arrive by email within minutes.",
   },
   {
     n: "03",
-    icon: Mail,
-    title: "We confirm by email",
-    body: "Look for a confirmation within minutes, with your reference number.",
+    icon: Coffee,
+    title: "Meet on a live video call",
+    body: "See the puppy and its mother live, ask anything, or visit our home by appointment.",
   },
   {
     n: "04",
-    icon: ShieldCheck,
-    title: "Our team reviews",
-    body: "Most applications are reviewed within 2 business days. We may reach out to your vet.",
+    icon: FileSignature,
+    title: "Reserve with a refundable deposit",
+    body: "E-sign the contract and pay the deposit. Change your mind within two weeks and it comes back in full.",
   },
   {
     n: "05",
-    icon: Coffee,
-    title: "Meet-and-greet",
-    body: "If we think you're a match, we'll set up an in-person meeting or a video chat with the foster.",
+    icon: ShieldCheck,
+    title: "Final vet check",
+    body: "Before going home every puppy has a full vet exam, vaccinations to date, deworming and a registered microchip.",
   },
   {
     n: "06",
-    icon: FileSignature,
-    title: "Sign and pay",
-    body: "If you're both happy, you'll sign the adoption agreement and pay the fee. The fee covers vaccines, sterilization, and microchip.",
+    icon: House,
+    title: "Delivery or pickup",
+    body: "We drive your puppy to your door, a flight nanny flies with them in the cabin to your nearest major airport, or you collect. Never cargo.",
   },
   {
     n: "07",
-    icon: House,
-    title: "Bring them home",
-    body: "Take your dog home with a starter kit, medical records, and a transition plan for the first week.",
+    icon: ClipboardList,
+    title: "Your own vet, within 10 days",
+    body: "Have your vet examine the puppy. If they find a congenital problem, you choose a full refund or treatment up to the purchase price.",
   },
   {
     n: "08",
     icon: Heart,
-    title: "We check in",
-    body: "Three days, three weeks, three months. We'll ask how it's going, and we're available between if you need us.",
+    title: "For life",
+    body: "A 2-year genetic guarantee, and if you ever can't keep the dog, at any age, they come back to us at no fee.",
   },
 ];
 
@@ -74,10 +78,10 @@ export default function AdoptionProcessPage() {
   return (
     <main className="grain flex-1">
       <PageHero
-        eyebrow="Adoption process"
-        title="From first click to first day home, in"
+        eyebrow="How buying a puppy works"
+        title="How buying a puppy works, in"
         accent="eight steps."
-        description="No surprises. No hidden hoops. Here's exactly what happens once you find a dog you'd like to meet."
+        description="No surprises and nothing paid before you've seen the puppy live. Exactly what happens from choosing a puppy to delivery at your door."
       />
 
       <section className="container py-12 md:py-16">
@@ -107,8 +111,8 @@ export default function AdoptionProcessPage() {
             Ready to start?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-ink-muted">
-            Browse our available dogs and apply for the one who looks like a
-            match. We&apos;ll handle the rest.
+            Browse the puppies available now and request the information pack
+            for the one you like. We&apos;ll handle the rest.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/adopt">

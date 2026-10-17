@@ -19,28 +19,75 @@ export type Faq = { question: string; answer: string };
 const ownershipCost: Record<string, string> = {
   "french-bulldog":
     "Budget $1,800-$3,000 a year after purchase. Pet insurance for the breed runs $90-$160 a month, and around 1 in 4 French Bulldogs need soft-palate or nares surgery costing $2,000-$5,500.",
-  "golden-retriever":
-    "Budget $1,900-$3,200 a year after purchase. Goldens are a high-cancer breed, so start insurance before the first vet visit rather than after - pre-existing conditions are excluded either way.",
-  "labrador-retriever":
-    "Budget $1,600-$2,600 a year after purchase. Larger dogs mean larger doses, larger beds and larger vet bills, and Labradors gain weight faster than almost any other breed.",
-  "german-shepherd":
-    "Budget $2,000-$3,400 a year after purchase, including training. For this breed training is not optional spending - an untrained German Shepherd is a genuinely difficult dog.",
+  cavapoo:
+    "Budget $1,500-$2,600 a year after purchase. Grooming is the largest line - a professional groom every 6-8 weeks at $70-$120 - followed by insurance, which matters more than usual because of the Cavalier heart risk.",
+  poodle:
+    "Budget $1,400-$2,400 a year after purchase, mostly grooming every 4-6 weeks and dental care. Toy and Miniature Poodles often live 14-17 years, so the lifetime total is higher than the annual figure suggests.",
 };
 
-export function faqsForBreed(program: BreedProgramMeta): Faq[] {
+/** Adult size, as a buyer would ask it. Answer first, then the caveat. */
+const adultSize: Record<string, string> = {
+  "french-bulldog":
+    "Most adult French Bulldogs weigh 16-28 lb and stand 11-13 inches at the shoulder. Fluffy-coat Frenchies are the same size as smooth-coat ones; the coat is the only difference.",
+  cavapoo:
+    "An adult Cavapoo usually weighs 8-25 lb. Toy Cavapoos (bred from a Toy Poodle) tend to finish at 8-14 lb and Mini Cavapoos at 13-25 lb. Because it is a cross, siblings can finish several pounds apart.",
+  poodle:
+    "Toy Poodles stand under 10 inches and usually weigh 4-6 lb; Miniature Poodles stand 10-15 inches and weigh 10-15 lb. Each puppy page states which size the puppy is and both parents' adult weights.",
+};
+
+/** Shedding/allergy question — only asked of breeds where buyers ask it. */
+const shedding: Record<string, string> = {
+  cavapoo:
+    "Cavapoos are low-shedding, not hypoallergenic - no dog is. F1B Cavapoos (75% Poodle) usually shed least; F1s (50/50) vary even within one litter. Each puppy page lists the generation, and if allergies are the deciding factor we recommend meeting the puppy first.",
+  poodle:
+    "Poodles shed very little because the coat grows continuously and loose hair stays in it until brushed out. They are often tolerated by people with mild dog allergies, but no breed is truly hypoallergenic - allergens are in saliva and skin, not only hair.",
+  "french-bulldog":
+    "French Bulldogs shed moderately, more in spring and autumn, and are not suitable for most people with dog allergies. A weekly brush keeps it manageable.",
+};
+
+export type PriceRange = { minCents: number; maxCents: number; count: number };
+
+const usd = (cents: number) =>
+  `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+
+/**
+ * `price` is the live range across the puppies currently listed. Answer
+ * engines quote numbers; "contact us for pricing" earns no citation.
+ */
+export function faqsForBreed(
+  program: BreedProgramMeta,
+  price?: PriceRange | null,
+): Faq[] {
   const { breed } = program;
+  const { delivery } = KENNEL;
   const region = KENNEL.postal.addressRegion;
   const city = KENNEL.postal.addressLocality;
 
   return [
     {
-      question: `How much does a ${breed} cost?`,
+      question: `How much does a ${breed} puppy cost?`,
       answer:
-        `We publish the exact price for each individual puppy in the information pack you can request from that puppy's page, ` +
-        `because price varies by pick order, sex and colour within a litter. What we can tell you upfront is that the fee always ` +
+        (KENNEL.publishPrices && price && price.count > 0
+          ? `Our ${breed} puppies currently range from ${usd(price.minCents)} to ${usd(price.maxCents)} across the ` +
+            `${price.count} listed right now; each puppy's price depends on colour, coat, size and sex. `
+          : `We send the exact price of each ${breed} puppy in the information pack you can request from its page, ` +
+            `because price varies by colour, coat, size and sex within a litter. `) +
+        `The fee always ` +
         `includes the full vet exam, vaccinations to date, deworming, microchip registration and our written health guarantees, ` +
         `and that nothing is added afterwards. ${ownershipCost[program.slug] ?? ""}`,
     },
+    {
+      question: `How big does a ${breed} get?`,
+      answer: adultSize[program.slug] ?? `Size varies by line; each puppy page lists both parents' adult weights.`,
+    },
+    ...(shedding[program.slug]
+      ? [
+          {
+            question: `Do ${breed}s shed? Are they hypoallergenic?`,
+            answer: shedding[program.slug],
+          },
+        ]
+      : []),
     {
       question: `Are your ${breed} parents health tested?`,
       answer:
@@ -67,16 +114,18 @@ export function faqsForBreed(program: BreedProgramMeta): Faq[] {
       answer:
         `Check four things on any breeder, including us. First, can you see the parents on a live video call - a seller who will not ` +
         `show you the mother is the single biggest warning sign in this industry. Second, is there a verifiable licence number. Third, ` +
-        `are payments taken by card or bank through the seller's own checkout: the Better Business Bureau reports that pet scams make up ` +
-        `roughly a quarter of all online shopping fraud, and scammers ask for Zelle, Cash App, Venmo, gift cards, wire transfer or ` +
-        `cryptocurrency precisely because those are irreversible. Fourth, reverse-image-search the photos. We will never ask for payment ` +
-        `outside ${KENNEL.domain}.`,
+        `do the payment details come from the breeder's own domain, and can you confirm them by phone before you send anything: the ` +
+        `Better Business Bureau reports that pet scams make up roughly a quarter of all online shopping fraud, and most end with a ` +
+        `deposit sent to details nobody verified. Fourth, reverse-image-search the photos. Our payment details only ever come from an ` +
+        `@${KENNEL.domain} address, and we will confirm them on ${KENNEL.phone} before you pay.`,
     },
     {
-      question: `Do you ship or deliver a ${breed}?`,
+      question: `Do you ship ${breed} puppies to my state?`,
       answer:
-        `We hand over in person at our home in ${city}, ${region} by default, and offer accompanied ground delivery to ` +
-        `${KENNEL.serviceArea.join(", ")} for an additional fee quoted in the information pack. We do not ship puppies in aircraft cargo.`,
+        `Yes - we deliver ${breed} puppies to all 50 states. Within about ${delivery.groundMaxMiles} miles of ${city}, ${region} ` +
+        `a staff member drives the puppy to your door; further away, a flight nanny flies with the puppy in the cabin and hands ` +
+        `over at your nearest major airport. You can also collect in person. We never ship puppies as air cargo. ` +
+        `The delivery fee is quoted per puppy in the information pack.`,
     },
     {
       question: `What guarantee comes with a ${breed} puppy?`,

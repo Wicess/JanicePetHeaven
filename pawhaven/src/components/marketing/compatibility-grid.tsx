@@ -27,7 +27,7 @@ function Cell({ label, status }: { label: string; status: string }) {
   const t = tone[status] ?? tone.UNKNOWN;
   return (
     <div className="bg-cream-50 px-4 py-3.5">
-      <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+      <dt className="font-mono text-[10px] uppercase sm:text-[11px] tracking-[0.18em] text-ink-muted">
         {label}
       </dt>
       <dd className="mt-1 flex items-center gap-2">

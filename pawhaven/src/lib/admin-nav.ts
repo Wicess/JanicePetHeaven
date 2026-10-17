@@ -1,12 +1,10 @@
 import {
-  Calendar,
-  HandHeart,
   Inbox,
   LayoutDashboard,
   Mail,
   PawPrint,
+  Settings,
   ShoppingBag,
-  Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -64,18 +62,14 @@ export const NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    title: "People",
+    title: "Content & shop",
     items: [
-      { href: "/admin/fosters", label: "Fosters", icon: HandHeart },
-      { href: "/admin/volunteers", label: "Volunteers", icon: Users },
+      { href: "/admin/shop", label: "Products", icon: ShoppingBag },
     ],
   },
   {
-    title: "Content & shop",
-    items: [
-      { href: "/admin/events", label: "Events", icon: Calendar },
-      { href: "/admin/shop", label: "Products", icon: ShoppingBag },
-    ],
+    title: "Business",
+    items: [{ href: "/admin/settings", label: "Settings", icon: Settings }],
   },
 ];
 

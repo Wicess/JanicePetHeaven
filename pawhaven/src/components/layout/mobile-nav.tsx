@@ -6,21 +6,21 @@ import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
 const PRIMARY = [
-  { label: "Adopt", href: "/adopt" },
-  { label: "Shop", href: "/shop" },
-  { label: "Stories", href: "/blog" },
+  { label: "Puppies for sale", href: "/adopt" },
+  { label: "Breeds", href: "/breeds" },
+  { label: "Delivery", href: "/puppies-for-sale" },
+  { label: "Guides", href: "/guides" },
   { label: "About", href: "/about" },
 ] as const;
 
 const SECONDARY = [
-  { label: "Find a dog", href: "/adopt" },
-  { label: "Apply to adopt", href: "/apply" },
-  { label: "Become a foster", href: "/foster" },
-  { label: "Volunteer", href: "/volunteer" },
-  { label: "Events", href: "/events" },
-  { label: "Adoption process", href: "/adoption-process" },
+  { label: "French Bulldog puppies", href: "/breeds/french-bulldog" },
+  { label: "Cavapoo puppies", href: "/breeds/cavapoo" },
+  { label: "Poodle puppies", href: "/breeds/poodle" },
+  { label: "How buying works", href: "/adoption-process" },
+  { label: "Reserve a puppy", href: "/apply" },
+  { label: "FAQ & health guarantee", href: "/faq" },
   { label: "Contact", href: "/contact" },
-  { label: "FAQ", href: "/faq" },
 ] as const;
 
 export function MobileNav({
@@ -66,9 +66,9 @@ export function MobileNav({
         </div>
 
         <div className="mt-auto grid gap-2 pt-6">
-          <Link href="/donate">
+          <Link href="/apply">
             <Button variant="terracotta" size="lg" className="w-full">
-              <Heart className="h-4 w-4" /> Donate
+              <Heart className="h-4 w-4" /> Reserve a puppy
             </Button>
           </Link>
           <Link href="/sign-in">

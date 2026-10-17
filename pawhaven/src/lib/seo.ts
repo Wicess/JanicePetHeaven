@@ -8,7 +8,7 @@ import { BREED_PROGRAMS } from "@/lib/breed-programs";
  * This used to be a second, contradictory business: "AdoptSphere, Inc." of
  * Austin, TX, described as a rescue network. It fed every <title>, Open Graph
  * tag and Organization JSON-LD on the site, while every page a human read said
- * PawHaven of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
+ * PetBuddHub of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
  * entity from exactly those signals, so we were telling them the wrong name,
  * the wrong business model and the wrong state. With proximity worth roughly
  * 55% of local ranking weight, being geo-located 1,100 miles from the premises
@@ -20,12 +20,16 @@ import { BREED_PROGRAMS } from "@/lib/breed-programs";
 export const SITE = {
   name: KENNEL.name,
   shortName: KENNEL.name,
-  tagline: "Four breeds, raised at home and health tested",
-  description:
-    `${KENNEL.name} is a licensed ${KENNEL.postal.addressRegion} breeder of French Bulldogs, ` +
-    "Golden Retrievers, Labrador Retrievers and German Shepherds. Every parent is health " +
-    "tested, every puppy comes with a written health guarantee, and every claim on the site " +
-    "links to the body that issued it.",
+  tagline: "French Bulldog, Cavapoo & Poodle puppies for sale",
+  // Getters below: location, phone and legal name are admin-editable.
+  get description() {
+    return (
+      `Licensed breeder of French Bulldog, Cavapoo and Poodle puppies, raised at home in ` +
+      `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion} and delivered to all 50 states by ground ` +
+      "or in-cabin flight nanny. Every parent is OFA- and DNA-tested, and every puppy comes with " +
+      "full vet records and a written health guarantee."
+    );
+  },
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
     KENNEL.siteUrl.replace(/\/$/, ""),
@@ -33,20 +37,34 @@ export const SITE = {
   language: "en-US",
   themeColor: "#FAF7F2",
 
+  // No handle until the account exists: a guessed one could belong to
+  // someone else and would be attributed to every shared link.
   twitter: {
-    handle: "@pawhaven",
-    creator: "@pawhaven",
+    handle: undefined as string | undefined,
+    creator: undefined as string | undefined,
   },
 
   organization: {
-    legalName: KENNEL.legalName,
-    addressLine1: KENNEL.postal.streetAddress,
-    city: KENNEL.postal.addressLocality,
-    state: KENNEL.postal.addressRegion,
-    postalCode: KENNEL.postal.postalCode,
-    country: KENNEL.postal.addressCountry,
+    get legalName() {
+      return KENNEL.legalName;
+    },
+    get addressLine1() {
+      return KENNEL.postal.streetAddress;
+    },
+    get city() {
+      return KENNEL.postal.addressLocality;
+    },
+    get state() {
+      return KENNEL.postal.addressRegion;
+    },
+    get postalCode() {
+      return KENNEL.postal.postalCode;
+    },
+    country: "US",
     countryName: "United States",
-    phone: KENNEL.phone,
+    get phone() {
+      return KENNEL.phone;
+    },
     email: KENNEL.inboxEmail,
     geoLat: KENNEL.geo.latitude,
     geoLng: KENNEL.geo.longitude,
@@ -57,15 +75,16 @@ export const SITE = {
   // the shortlist the breed hubs and page titles are actually written against.
   keywords: [
     "french bulldog puppies for sale",
-    "golden retriever puppies for sale",
-    "labrador retriever puppies",
-    "german shepherd puppies",
+    "cavapoo puppies for sale",
+    "poodle puppies for sale",
+    "toy poodle puppies for sale",
+    "mini cavapoo puppies",
+    "fluffy french bulldog puppies",
+    "puppies for sale near me",
     "health tested puppies",
-    "licensed dog breeder",
-    `dog breeder ${KENNEL.postal.addressRegion}`,
-    `puppies for sale ${KENNEL.postal.addressLocality} ${KENNEL.postal.addressRegion}`,
-    "AKC registered puppies",
+    "puppy delivery flight nanny",
     "USDA licensed breeder",
+    `puppies for sale ${KENNEL.postal.addressRegion}`,
   ] as string[],
 } as const;
 
@@ -80,13 +99,16 @@ export const baseMetadata: Metadata = {
   applicationName: SITE.name,
   generator: "Next.js",
   keywords: SITE.keywords,
-  category: "Dog breeder",
+  category: "Puppies for sale",
   authors: [{ name: SITE.organization.legalName, url: SITE.url }],
   publisher: SITE.organization.legalName,
   creator: SITE.organization.legalName,
 
+  /* No default canonical. One here is inherited by every page that does not
+     set its own, which told Google that /faq, /about and the rest were
+     duplicates of the homepage and should be dropped from the index. Each
+     page declares its own canonical instead. */
   alternates: {
-    canonical: "/",
     types: {
       "application/rss+xml": [
         {
@@ -195,16 +217,30 @@ export function siteJsonLd() {
     email: SITE.organization.email,
     // Visits are by appointment, so no openingHoursSpecification is published
     // rather than publishing hours we do not actually keep.
-    areaServed: KENNEL.serviceArea.map((name) => ({
-      "@type": "State",
-      name,
+    // Delivered nationwide; the state pages each declare their own State.
+    areaServed: { "@type": "Country", name: "United States" },
+    slogan: "Health-tested puppies, delivered to all 50 states",
+    // Puppies sell for several thousand dollars; "$$$" is schema.org's
+    // conventional shorthand and avoids publishing exact prices.
+    priceRange: "$$$",
+    currenciesAccepted: "USD",
+    makesOffer: BREED_PROGRAMS.map((b) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Product",
+        name: `${b.breed} puppies`,
+        url: `${SITE.url}/breeds/${b.slug}`,
+      },
     })),
     knowsAbout: [
       ...BREED_PROGRAMS.map((b) => b.breed),
+      "Toy Poodle",
+      "Miniature Poodle",
       "Canine health testing",
       "OFA screening",
       "Embark DNA panels",
       "Puppy socialisation",
+      "Flight nanny puppy delivery",
     ],
     hasCredential: [
       {
@@ -218,10 +254,10 @@ export function siteJsonLd() {
         identifier: KENNEL.statePermit,
       },
     ],
-    sameAs: [
-      `https://instagram.com/${KENNEL.name.toLowerCase()}`,
-      `https://facebook.com/${KENNEL.name.toLowerCase()}`,
-    ],
+    // Only profiles we actually own. sameAs is how search and AI engines join
+    // an entity across the web; a guessed handle that belongs to someone else
+    // merges us with a stranger.
+    ...(KENNEL.sameAs.length ? { sameAs: [...KENNEL.sameAs] } : {}),
   };
 
   const website = {

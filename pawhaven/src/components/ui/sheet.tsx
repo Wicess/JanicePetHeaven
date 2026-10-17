@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { easeOutExpo } from "@/lib/motion";
@@ -65,9 +66,19 @@ export function Sheet({
     };
   }, [open, onOpenChange]);
 
+  /* Portalled to <body>. A `position: fixed` sheet rendered inside an
+     ancestor with backdrop-filter, filter or transform is fixed to that
+     ancestor instead of the viewport — opened from the adopt page's sticky,
+     blurred filter bar, it collapsed into the bar. The mount guard keeps the
+     server render free of `document`. */
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+
   const m = sideMotion[side];
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <div className="fixed inset-0 z-50">
@@ -117,6 +128,7 @@ export function Sheet({
           </motion.aside>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

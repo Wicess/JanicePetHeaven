@@ -1,0 +1,28 @@
+import type { Pet, PetMedia } from "@prisma/client";
+import type { PetCardData } from "@/components/marketing/pet-card";
+
+/** Maps a pet row (with its media) to what <PetCard> renders. */
+export function toPetCardData(
+  pet: Pet & { media: PetMedia[] },
+  savedIds?: Set<string>,
+): PetCardData {
+  const photos = pet.media.filter((m) => m.type === "PHOTO");
+  const primary = photos.find((m) => m.isPrimary) ?? photos[0];
+  return {
+    id: pet.id,
+    slug: pet.slug,
+    name: pet.name,
+    breedPrimary: pet.breedPrimary,
+    breedSecondary: pet.breedSecondary,
+    ageMonths: pet.ageMonths,
+    size: pet.size,
+    isHouseTrained: pet.isHouseTrained,
+    shelterCity: pet.shelterCity,
+    shelterState: pet.shelterState,
+    status: pet.status,
+    primaryPhoto: primary ? { url: primary.url, altText: primary.altText } : null,
+    videoUrl: pet.media.find((m) => m.type === "VIDEO")?.url ?? null,
+    photoCount: photos.length,
+    isSaved: savedIds?.has(pet.id) ?? false,
+  };
+}

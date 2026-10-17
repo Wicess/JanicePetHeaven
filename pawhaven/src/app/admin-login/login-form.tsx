@@ -47,7 +47,7 @@ export function AdminLoginForm({ redirectTo }: { redirectTo?: string }) {
           autoFocus
           spellCheck={false}
           className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/40 focus:bg-white/10"
-          placeholder="you@pawhaven.com"
+          placeholder="you@petbuddhub.com"
         />
       </div>
 

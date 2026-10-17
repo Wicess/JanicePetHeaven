@@ -3,6 +3,7 @@
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { KENNEL } from "@/lib/kennel";
+import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
 import {
   homeTypeLabel,
@@ -10,6 +11,8 @@ import {
   timelineLabel,
 } from "@/lib/puppy-pack-schema";
 import { formatCurrency } from "@/lib/utils";
+import { guardValues } from "@/lib/security";
+import { paymentSafetyText } from "@/lib/payment-safety";
 
 /** The form's timeline values cannot be Prisma enum members (they start with
  *  a digit), so they are mapped rather than shared. */
@@ -36,6 +39,8 @@ export async function requestPuppyPack(
   _prev: PuppyPackState,
   formData: FormData,
 ): Promise<PuppyPackState> {
+  // The pack and both emails print the licence, phone and address.
+  await refreshKennelSettings();
   const raw = {
     petSlug: formData.get("petSlug"),
     fullName: formData.get("fullName"),
@@ -81,6 +86,15 @@ export async function requestPuppyPack(
     };
   }
 
+  // Same protection as every other public form: bot check + rate limit.
+  // Each request builds a PDF and sends two emails, so it is worth abusing.
+  const guard = await guardValues(
+    "",
+    formData.get("cf-turnstile-response") as string | null,
+    { scope: "puppy-pack", limit: { max: 5, window: "1h" } },
+  );
+  if (!guard.ok) return { status: "error", message: guard.message };
+
   const pet = await db.pet.findUnique({
     where: { slug: values.petSlug },
     include: { media: { orderBy: { sortOrder: "asc" } } },
@@ -92,41 +106,16 @@ export async function requestPuppyPack(
       message: "We could not find that puppy. Please refresh and try again.",
     };
   }
+  if (pet.status !== "AVAILABLE") {
+    return {
+      status: "error",
+      message: `${pet.name} has just been reserved by another family. Have a look at the other puppies available now.`,
+    };
+  }
 
   const photo =
     pet.media.find((m) => m.type === "PHOTO" && m.isPrimary) ??
     pet.media.find((m) => m.type === "PHOTO");
-
-  let pdf: Uint8Array;
-  try {
-    pdf = await buildPuppyPackPdf(
-      {
-        slug: pet.slug,
-        name: pet.name,
-        breedPrimary: pet.breedPrimary,
-        sex: pet.sex,
-        color: pet.color,
-        ageMonths: pet.ageMonths,
-        weightLbs: pet.weightLbs ? String(pet.weightLbs) : null,
-        adoptionFeeCents: pet.adoptionFeeCents,
-        microchipId: pet.microchipId,
-        bio: pet.bio,
-        temperamentNotes: pet.temperamentNotes,
-        status: pet.status,
-        photoUrl: photo?.url ?? null,
-      },
-      values,
-    );
-  } catch (err) {
-    console.error("[puppy-pack] PDF build failed", err);
-    return {
-      status: "error",
-      message:
-        "Something went wrong building your pack. Please call us on " +
-        KENNEL.phone +
-        " and we will send it manually.",
-    };
-  }
 
   // Record the lead BEFORE attempting delivery. Email is a nice-to-have; an
   // enquiry we told the visitor we had, then lost because a provider key was
@@ -160,27 +149,58 @@ export async function requestPuppyPack(
     console.error("[puppy-pack] could not record enquiry", err);
   }
 
+  // Built after the lead is saved: a PDF failure used to return before the
+  // write, losing the enquiry entirely. Now the lead is kept and the kennel
+  // is still notified (without the attachment) so someone can follow up.
+  let pdf: Uint8Array | null = null;
+  try {
+    pdf = await buildPuppyPackPdf(
+      {
+        slug: pet.slug,
+        name: pet.name,
+        breedPrimary: pet.breedPrimary,
+        sex: pet.sex,
+        color: pet.color,
+        ageMonths: pet.ageMonths,
+        weightLbs: pet.weightLbs ? String(pet.weightLbs) : null,
+        adoptionFeeCents: pet.adoptionFeeCents,
+        microchipId: pet.microchipId,
+        bio: pet.bio,
+        temperamentNotes: pet.temperamentNotes,
+        status: pet.status,
+        photoUrl: photo?.url ?? null,
+      },
+      values,
+    );
+  } catch (err) {
+    console.error("[puppy-pack] PDF build failed", err);
+  }
+
   const filename = `${KENNEL.name}-${pet.name}-puppy-pack.pdf`;
-  const attachment = { filename, content: Buffer.from(pdf) };
+  const attachments = pdf ? [{ filename, content: Buffer.from(pdf) }] : [];
   const breed = pet.breedPrimary ?? "puppy";
 
-  const buyerResult = await sendEmail({
-    to: values.email,
-    subject: `${pet.name} — your ${breed} information pack`,
-    html: buyerHtml(pet.name, breed, values.fullName),
-    text: buyerText(pet.name, breed, values.fullName),
-    replyTo: KENNEL.inboxEmail,
-    attachments: [attachment],
-  });
+  // No PDF means no buyer email: a "your pack is attached" email with nothing
+  // attached is worse than a call from us.
+  const buyerResult = pdf
+    ? await sendEmail({
+        to: values.email,
+        subject: `${pet.name} — your ${breed} information pack`,
+        html: buyerHtml(pet.name, breed, values.fullName),
+        text: buyerText(pet.name, breed, values.fullName),
+        replyTo: KENNEL.inboxEmail,
+        attachments,
+      })
+    : { sent: false };
 
   // Our copy. Never blocks the buyer's result.
   await sendEmail({
     to: KENNEL.inboxEmail,
-    subject: `New enquiry — ${pet.name} (${breed}) — ${values.fullName}`,
+    subject: `${pdf ? "New enquiry" : "New enquiry (PDF FAILED — send the pack by hand)"} — ${pet.name} (${breed}) — ${values.fullName}`,
     html: kennelHtml(pet.name, breed, pet.adoptionFeeCents, values),
     text: kennelText(pet.name, breed, values),
     replyTo: values.email,
-    attachments: [attachment],
+    attachments,
   });
 
   if (enquiryId && buyerResult.sent) {
@@ -218,7 +238,7 @@ Thanks for asking about ${petName}. Attached is everything we have on them — h
 
 Nothing in that pack asks you for money. The next step, whenever you are ready, is a twenty-minute video call where you meet ${petName} live and ask us anything.
 
-One thing worth reading twice: we only ever take payment through our own checkout at ${KENNEL.domain}. We will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer or crypto. If anyone using our name asks you for money any other way, it is not us.
+One thing worth reading twice: ${paymentSafetyText()}
 
 ${KENNEL.name}
 ${KENNEL.phone}
@@ -233,7 +253,7 @@ function buyerHtml(petName: string, breed: string, buyerName: string) {
   <p>Nothing in that pack asks you for money. The next step, whenever you are ready, is a twenty-minute video call where you meet ${escapeHtml(petName)} live and ask us anything.</p>
   <div style="background:#11110F;color:#FAF7F2;padding:18px 20px;border-radius:14px;font-size:14px">
     <strong style="color:#F2A78F;letter-spacing:.08em;font-size:11px">HOW WE TAKE PAYMENT</strong><br/>
-    Only through our own checkout at ${KENNEL.domain}. We will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer or crypto. If anyone using our name asks you for money any other way, it is not us — forward it to ${KENNEL.fraudEmail}.
+    ${escapeHtml(paymentSafetyText())}
   </div>
   <p style="color:#5C5A53;font-size:13px;margin-top:24px">
     ${KENNEL.name} · ${KENNEL.phone}<br/>

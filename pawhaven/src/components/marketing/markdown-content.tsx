@@ -7,10 +7,12 @@ export function MarkdownContent({ source }: { source: string }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
+          // The page already has its <h1> (the post title); a "#" in the
+          // body becomes a section heading so there is only ever one.
           h1: ({ children }) => (
-            <h1 className="mt-8 font-display text-4xl leading-tight tracking-tight md:text-5xl">
+            <h2 className="mt-8 font-display text-4xl leading-tight tracking-tight md:text-5xl">
               {children}
-            </h1>
+            </h2>
           ),
           h2: ({ children }) => (
             <h2 className="mt-10 font-display text-3xl leading-tight tracking-tight md:text-4xl">

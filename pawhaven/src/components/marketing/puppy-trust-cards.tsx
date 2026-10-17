@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { KENNEL } from "@/lib/kennel";
 
 /**
  * What the fee covers, and how money is actually taken.
@@ -66,14 +67,18 @@ export function PuppyTrustCards({ petName }: { petName: string }) {
           </span>
         </div>
 
+        {/* Must match how deposits really move (lib/payment-safety.ts):
+            this card used to promise a card checkout and escrow that do
+            not exist. */}
         <p className="mt-6 leading-relaxed text-cream-50/80">
-          Card or bank transfer through our own checkout only. Funds sit in
-          escrow and are released to us 48 hours after you have the puppy.
+          Bank transfer, Zelle or cheque only — to the account named in a
+          reservation email from @{KENNEL.domain}, and we confirm the details
+          with you by phone before you send anything.
         </p>
 
         <p className="mt-5 border-t border-white/15 pt-5 leading-relaxed">
-          We will never ask for Zelle, Cash App, Venmo, gift cards, wire
-          transfer or crypto.{" "}
+          We never ask for Cash App, Venmo, gift cards or crypto, and never
+          change payment details by text or social media.{" "}
           <span className="text-terracotta-light">
             If anyone claiming to be us does — it is not us.
           </span>

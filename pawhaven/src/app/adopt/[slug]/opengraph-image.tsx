@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
 import { formatPetAge } from "@/lib/utils";
 
-export const alt = "Pet adoption profile";
+export const alt = "Puppy for sale — health-tested parents, delivered to all 50 states";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -28,18 +28,18 @@ export default async function PetOgImage({ params }: Props) {
     ? [
         formatPetAge(pet.ageMonths),
         breed,
-        pet.shelterCity ? `${pet.shelterCity}, ${pet.shelterState}` : null,
+        "Delivered to all 50 states",
       ]
         .filter(Boolean)
         .join(" · ")
-    : "Looking for a home";
+    : "Health-tested parents";
 
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow="Available for adoption · United States"
-        title={`Meet ${pet?.name ?? "this dog"}.`}
-        badge="Apply to adopt"
+        eyebrow={`${pet?.breedPrimary ?? "Puppy"} puppy for sale`}
+        title={`Meet ${pet?.name ?? "this puppy"}.`}
+        badge={pet?.status === "ADOPTED" ? "Homed" : "Available now"}
         metaLine={meta}
         imageUrl={imageUrl}
       />

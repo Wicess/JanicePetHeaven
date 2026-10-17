@@ -71,11 +71,15 @@ export default async function BlogPostPage({ params }: PageProps) {
     dateModified: post.updatedAt.toISOString(),
     author: {
       "@type": post.author ? "Person" : "Organization",
-      name: post.author?.name ?? "PawHaven",
+      name: post.author?.name ?? "PetBuddHub",
     },
+    // Points at the site-wide Organization node so engines join the article
+    // to the same entity (with its logo, address and licence).
     publisher: {
       "@type": "Organization",
-      name: "PawHaven",
+      "@id": `${siteUrl}/#organization`,
+      name: "PetBuddHub",
+      logo: { "@type": "ImageObject", url: `${siteUrl}/icon` },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };
@@ -167,8 +171,8 @@ export default async function BlogPostPage({ params }: PageProps) {
               More like this, in your inbox.
             </h2>
             <p className="mt-2 max-w-md text-sm text-ink-muted">
-              A short note every couple of weeks — adoption stories, new
-              arrivals, and the occasional rescue update.
+              A short note every couple of weeks — new litters, puppy-care
+              tips and news from the kennel.
             </p>
             <div className="mt-5 max-w-md">
               <NewsletterForm />

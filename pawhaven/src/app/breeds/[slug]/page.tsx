@@ -7,18 +7,23 @@ import { getSession } from "@/lib/auth";
 import { KENNEL } from "@/lib/kennel";
 import { BREED_PROGRAMS, programBySlug } from "@/lib/breed-programs";
 import { faqsForBreed, faqJsonLd } from "@/lib/breed-faqs";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { getBreedStats } from "@/lib/breed-stats";
+import { DELIVERY_STATES } from "@/lib/locations";
+import { guidesForBreed } from "@/lib/guides";
 import { PetCard } from "@/components/marketing/pet-card";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
+// Retired or unknown breeds are a real 404 (old slugs redirect in next.config).
+export const dynamicParams = false;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Four hubs, four static params — cheap enough to enumerate. */
+/** One hub per breed program — cheap enough to enumerate. */
 export function generateStaticParams() {
   return BREED_PROGRAMS.map((p) => ({ slug: p.slug }));
 }
@@ -28,17 +33,16 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const program = programBySlug(slug);
-  if (!program) return { title: "Breed not found" };
+  if (!program) return {};
 
-  const region = KENNEL.postal.addressRegion;
-  const title = `${program.breed} puppies for sale in ${region} · health-tested parents`;
+  // Nationwide delivery, so the title targets the breed query, not one state.
+  const title = `${program.breed} Puppies for Sale — Health-Tested, Delivered Nationwide`;
   const description =
-    `${program.breed} puppies from a USDA-licensed ${region} breeder. Both parents tested for ` +
-    `${program.parentHealthTests.slice(0, 3).join(", ")}. Full vet records, written guarantees, and the honest ` +
-    `downsides of the breed published before you pay anything.`;
+    `${program.breed} puppies for sale from a USDA-licensed breeder: health-tested parents, vet records, ` +
+    `written guarantee. Delivered to all 50 states, never as cargo.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/breeds/${slug}` },
     openGraph: { title, description, url: `/breeds/${slug}`, type: "website" },
@@ -50,7 +54,7 @@ export default async function BreedHubPage({ params }: PageProps) {
   const program = programBySlug(slug);
   if (!program) notFound();
 
-  const [user, pets] = await Promise.all([
+  const [user, pets, stats] = await Promise.all([
     getSession(),
     db.pet.findMany({
       where: { breedPrimary: program.breed, status: { in: ["AVAILABLE", "PENDING"] } },
@@ -58,6 +62,7 @@ export default async function BreedHubPage({ params }: PageProps) {
       orderBy: [{ status: "asc" }, { createdAt: "desc" }],
       take: 8,
     }),
+    getBreedStats(),
   ]);
 
   const savedIds = user
@@ -93,8 +98,40 @@ export default async function BreedHubPage({ params }: PageProps) {
     };
   });
 
-  const faqs = faqsForBreed(program);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? KENNEL.siteUrl;
+  const faqs = faqsForBreed(program, stats.get(program.breed));
+  // Breed-specific guides first, general buying guides after.
+  const siteUrl = SITE.url;
+  const price = stats.get(program.breed);
+  const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+  const showPrice = KENNEL.publishPrices && price && price.count > 0;
+  /* One Product for the breed with an AggregateOffer across the puppies
+     listed now: low/high price and count are exactly what shopping results
+     and AI answers to "how much is a <breed> puppy" read. Only when prices
+     are public. */
+  const productLd = showPrice
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "@id": `${siteUrl}/breeds/${program.slug}#product`,
+        name: `${program.breed} puppy`,
+        description: program.tagline,
+        url: `${siteUrl}/breeds/${program.slug}`,
+        brand: { "@type": "Brand", name: KENNEL.name },
+        image: cards[0]?.primaryPhoto?.url,
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "USD",
+          lowPrice: (price.minCents / 100).toFixed(2),
+          highPrice: (price.maxCents / 100).toFixed(2),
+          offerCount: price.count,
+          availability: "https://schema.org/InStock",
+          seller: { "@id": `${siteUrl}/#organization` },
+        },
+      }
+    : null;
+  const guides = guidesForBreed(program.slug).sort(
+    (a, b) => a.breeds.length - b.breeds.length,
+  );
   const region = KENNEL.postal.addressRegion;
 
   return (
@@ -103,13 +140,20 @@ export default async function BreedHubPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }}
       />
+      {productLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
+        />
+      ) : null}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
             breadcrumbJsonLd([
               { name: "Home", url: siteUrl },
-              { name: program.breed, url: `${siteUrl}/breeds/${program.slug}` },
+              { name: "Breeds", url: `${siteUrl}/breeds` },
+              { name: `${program.breed} puppies for sale`, url: `${siteUrl}/breeds/${program.slug}` },
             ]),
           ),
         }}
@@ -135,7 +179,7 @@ export default async function BreedHubPage({ params }: PageProps) {
           </nav>
 
           <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.98] tracking-tight">
-            {program.breed} puppies for sale in {region}
+            {program.breed} puppies for sale
           </h1>
 
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft md:text-xl">
@@ -145,7 +189,9 @@ export default async function BreedHubPage({ params }: PageProps) {
             {program.parentHealthTests.join(", ")} before a mating, every puppy
             leaves with a full vet record and a written health guarantee, and we
             publish the breed&rsquo;s genuine downsides on this page rather than
-            after you have paid a deposit.
+            after you have paid a deposit. We deliver {program.breed} puppies
+            to all 50 states — driven to your door or flown in the cabin with a
+            flight nanny, never as cargo.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -169,8 +215,10 @@ export default async function BreedHubPage({ params }: PageProps) {
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
             {program.breed} at a glance
           </h2>
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full min-w-[36rem] border-collapse text-left">
+          {/* Stacks label over value on phones (a forced min-width used to
+              cut the values off mid-word); a real table from sm up. */}
+          <div className="mt-8">
+            <table className="w-full border-collapse text-left">
               <tbody className="text-sm md:text-base">
                 {[
                   ["Size", program.size.charAt(0) + program.size.slice(1).toLowerCase()],
@@ -181,16 +229,20 @@ export default async function BreedHubPage({ params }: PageProps) {
                   ["Parent health testing", program.parentHealthTests.join(", ")],
                   ["Breeder licence", `USDA #${KENNEL.usdaLicence} · ${KENNEL.statePermit}`],
                   ["Location", `${KENNEL.postal.addressLocality}, ${region}`],
-                  ["Delivery area", KENNEL.serviceArea.join(", ")],
+                  ["Delivery", "All 50 states — ground delivery or in-cabin flight nanny, never cargo"],
+                  ["Available now", String(stats.get(program.breed)?.count ?? 0)],
+                  ...(showPrice
+                    ? [["Price", `${usd(price.minCents)}–${usd(price.maxCents)} across the puppies listed now; each puppy's price is on its page`]]
+                    : []),
                 ].map(([label, value]) => (
-                  <tr key={label} className="border-b border-cream-300">
+                  <tr key={label} className="block border-b border-cream-300 py-3 sm:table-row sm:py-0">
                     <th
                       scope="row"
-                      className="w-52 py-3.5 pr-6 align-top font-medium text-ink-muted"
+                      className="block text-xs font-medium uppercase tracking-wide text-ink-muted sm:table-cell sm:w-52 sm:py-3.5 sm:pr-6 sm:align-top sm:text-sm sm:normal-case sm:tracking-normal md:text-base"
                     >
                       {label}
                     </th>
-                    <td className="py-3.5 align-top">{value}</td>
+                    <td className="mt-1 block sm:mt-0 sm:table-cell sm:py-3.5 sm:align-top">{value}</td>
                   </tr>
                 ))}
               </tbody>
@@ -268,6 +320,61 @@ export default async function BreedHubPage({ params }: PageProps) {
           </dl>
         </div>
       </section>
+
+      {/* Breed → state links: the internal path that lets each state page
+          rank for "<breed> puppies for sale in <state>". */}
+      <section className="border-t border-ink/10">
+        <div className="container py-14 md:py-20">
+          <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+            {program.breed} puppies delivered to your state
+          </h2>
+          {/* Phones show just the state (two-line "<breed> puppies in X"
+              links made this list several screens long); the breed prefix
+              stays in the link text for screen readers and crawlers. */}
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 text-sm sm:mt-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-2 lg:grid-cols-5">
+            {DELIVERY_STATES.map((st) => (
+              <li key={st.slug}>
+                <Link
+                  href={`/puppies-for-sale/${st.slug}`}
+                  className="inline-flex min-h-10 items-center text-ink-soft underline-offset-4 transition hover:text-ink hover:underline sm:inline-block sm:min-h-0 sm:py-1"
+                >
+                  <span className="sr-only sm:not-sr-only">
+                    {program.breed} puppies in{" "}
+                  </span>
+                  {st.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {guides.length > 0 ? (
+        <section className="border-t border-ink/10 bg-cream-50">
+          <div className="container py-14 md:py-20">
+            <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+              {program.breed} buying guides
+            </h2>
+            <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <Link
+                    href={`/guides/${g.slug}`}
+                    className="flex h-full flex-col rounded-3xl border border-ink/10 bg-cream-100 p-6 transition hover:border-ink/30"
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                      {g.category}
+                    </span>
+                    <span className="mt-2 font-display text-xl tracking-tight">
+                      {g.question}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <section className="border-t border-ink/10 bg-cream-50">
         <div className="container py-14 md:py-20">

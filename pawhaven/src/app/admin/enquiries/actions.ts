@@ -67,39 +67,63 @@ export async function startReservationFromEnquiry(
   });
   if (live) return { ok: true, reservationId: live.id, existing: true };
 
-  // Another buyer may already be holding this puppy.
-  const competing = await db.reservation.findFirst({
-    where: {
-      petId: enquiry.pet.id,
-      state: { notIn: CLOSED_STATES },
-    },
-    select: { reference: true, buyerName: true },
-  });
-  if (competing) {
+  // Check-then-create in one SERIALIZABLE transaction: two admins (or two
+  // clicks) opening reservations on the same puppy at the same moment would
+  // both pass a check made outside it.
+  let reservation: { id: string; reference: string };
+  try {
+    const result = await db.$transaction(
+      async (tx) => {
+        const pet = await tx.pet.findUnique({
+          where: { id: enquiry.pet.id },
+          select: { status: true },
+        });
+        if (pet?.status !== "AVAILABLE") {
+          return {
+            error: `${enquiry.pet.name} is no longer available, so a reservation cannot be opened.`,
+          };
+        }
+        const competing = await tx.reservation.findFirst({
+          where: { petId: enquiry.pet.id, state: { notIn: CLOSED_STATES } },
+          select: { reference: true, buyerName: true },
+        });
+        if (competing) {
+          return {
+            error: `${enquiry.pet.name} already has a live reservation (${competing.reference}, ${competing.buyerName}). Close that one first if it has fallen through.`,
+          };
+        }
+        const created = await tx.reservation.create({
+          data: {
+            reference: generateReference(),
+            petId: enquiry.pet.id,
+            enquiryId: enquiry.id,
+            // Snapshotted, not joined — a later price edit must not restate
+            // what this buyer was quoted.
+            buyerName: enquiry.fullName,
+            buyerEmail: enquiry.email,
+            buyerPhone: enquiry.phone,
+            puppyPriceCents: enquiry.pet.adoptionFeeCents,
+            depositCents: DEFAULT_DEPOSIT_CENTS,
+            deliveryCents: 0,
+          },
+          select: { id: true, reference: true },
+        });
+        return { created };
+      },
+      { isolationLevel: "Serializable" },
+    );
+    if ("error" in result) return { ok: false, error: result.error as string };
+    reservation = result.created;
+  } catch (err) {
+    console.error("[enquiries] start reservation failed", err);
     return {
       ok: false,
-      error: `${enquiry.pet.name} already has a live reservation (${competing.reference}, ${competing.buyerName}). Close that one first if it has fallen through.`,
+      error:
+        "Could not open the reservation — someone may have just reserved this puppy. Refresh and try again.",
     };
   }
 
   try {
-    const reservation = await db.reservation.create({
-      data: {
-        reference: generateReference(),
-        petId: enquiry.pet.id,
-        enquiryId: enquiry.id,
-        // Snapshotted, not joined — a later price edit must not restate what
-        // this buyer was quoted.
-        buyerName: enquiry.fullName,
-        buyerEmail: enquiry.email,
-        buyerPhone: enquiry.phone,
-        puppyPriceCents: enquiry.pet.adoptionFeeCents,
-        depositCents: DEFAULT_DEPOSIT_CENTS,
-        deliveryCents: 0,
-      },
-      select: { id: true, reference: true },
-    });
-
     await db.auditLog.create({
       data: {
         actorId: admin.id,
@@ -118,12 +142,10 @@ export async function startReservationFromEnquiry(
 
     revalidatePath("/admin/enquiries");
     revalidatePath("/admin/reservations");
-    return { ok: true, reservationId: reservation.id, existing: false };
   } catch (err) {
-    console.error("[enquiries] start reservation failed", err);
-    return {
-      ok: false,
-      error: "Could not open the reservation. Please try again.",
-    };
+    // The reservation exists; a failed audit/bookkeeping write must not
+    // report failure and tempt the admin into opening a second one.
+    console.error("[enquiries] post-reservation bookkeeping failed", err);
   }
+  return { ok: true, reservationId: reservation.id, existing: false };
 }

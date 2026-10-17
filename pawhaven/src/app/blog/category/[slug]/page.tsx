@@ -19,7 +19,8 @@ export async function generateMetadata({
   if (!cat) return { title: "Category not found" };
   return {
     title: cat.name,
-    description: cat.description ?? `${cat.name} posts on PawHaven.`,
+    description: cat.description ?? `${cat.name}: guides for French Bulldog, Cavapoo and Poodle owners.`,
+    alternates: { canonical: `/blog/category/${slug}` },
   };
 }
 

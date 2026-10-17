@@ -17,6 +17,7 @@ import {
 } from "@/lib/puppy-pack-schema";
 import { formatCurrency, formatPetAge } from "@/lib/utils";
 import { KENNEL } from "@/lib/kennel";
+import { paymentSafetyText } from "@/lib/payment-safety";
 
 /**
  * Builds the branded PDF pack we email to anyone who enquires about a puppy.
@@ -596,7 +597,7 @@ export async function buildPuppyPackPdf(
   // Fraud warning block — dark, deliberately hard to skim past
   y3 -= 18;
   const warnLines = wrap(
-    `Our only website is ${KENNEL.domain} and our only email domain is @${KENNEL.domain}. We do not sell through Facebook Marketplace, Craigslist, WhatsApp or Telegram, and we never ask for payment outside our own checkout. We will never ask for Zelle, Cash App, Venmo, gift cards, wire transfer or cryptocurrency. If someone using our name or our photos asks you for money anywhere else, it is not us — screenshot it and send it to ${KENNEL.fraudEmail}.`,
+    `Our only website is ${KENNEL.domain} and our only email domain is @${KENNEL.domain}. We do not sell through Facebook Marketplace, Craigslist, WhatsApp or Telegram. ${paymentSafetyText()}`,
     fonts.regular,
     9.5,
     CONTENT_W - 36,

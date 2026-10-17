@@ -54,7 +54,7 @@ export default async function BreedOgImage({ params }: Props) {
         metaLine={
           program
             ? `Both parents: ${program.parentHealthTests.slice(0, 3).join(" · ")}`
-            : "Four breed programs"
+            : "French Bulldog · Cavapoo · Poodle"
         }
         imageUrl={photo?.url ?? null}
       />

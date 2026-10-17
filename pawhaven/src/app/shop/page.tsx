@@ -8,7 +8,8 @@ import { ProductCard } from "@/components/marketing/product-card";
 export const metadata: Metadata = {
   title: "Shop",
   description:
-    "Curated pet supplies — collars, leashes, beds, bowls, toys, and adoption starter kits. Every purchase supports rescue.",
+    "Puppy supplies we use and recommend — collars, leashes, beds, bowls, toys and go-home starter kits for your new French Bulldog, Cavapoo or Poodle.",
+  alternates: { canonical: "/shop" },
 };
 
 export const dynamic = "force-dynamic";
@@ -58,8 +59,8 @@ export default async function ShopPage({ searchParams }: PageProps) {
                 )}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Curated supplies from brands we use ourselves. Every purchase helps
-            fund medical care for dogs still waiting.
+            Curated supplies from brands we use ourselves — the same beds,
+            bowls and toys our puppies go home with.
           </p>
         </div>
       </header>

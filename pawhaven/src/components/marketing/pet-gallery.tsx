@@ -39,7 +39,7 @@ export function PetGallery({
 
   if (media.length === 0) {
     return (
-      <div className="grid aspect-square w-full place-items-center rounded-[1.25rem] bg-cream-200 text-ink-muted">
+      <div className="grid aspect-square w-full place-items-center bg-cream-200 text-ink-muted">
         No photo yet
       </div>
     );
@@ -50,7 +50,7 @@ export function PetGallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square w-full overflow-hidden rounded-[1.25rem] bg-cream-200">
+      <div className="relative aspect-square w-full overflow-hidden bg-cream-200">
         {current.type === "VIDEO" ? (
           <video
             ref={stageVideoRef}
@@ -132,11 +132,15 @@ export function PetGallery({
                 }
                 aria-current={i === active}
                 className={cn(
-                  "relative block h-[68px] w-[68px] overflow-hidden rounded-xl transition",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40",
+                  "relative block h-[68px] w-[68px] overflow-hidden transition",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/40",
+                  /* Square-cut like the main photo, so the current one is
+                     marked with a bar along its foot rather than an
+                     offset ring (which the scrolling strip clipped). */
+                  "after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-[3px] after:bg-ink after:transition-opacity",
                   i === active
-                    ? "ring-2 ring-ink ring-offset-2 ring-offset-cream-50"
-                    : "opacity-60 hover:opacity-100",
+                    ? "after:opacity-100"
+                    : "opacity-60 after:opacity-0 hover:opacity-100",
                 )}
               >
                 {item.type === "VIDEO" ? (

@@ -19,11 +19,11 @@ export async function generateMetadata({
   if (!cat) return { title: "Category not found" };
   return {
     title: cat.name,
-    description: cat.description ?? `${cat.name} — PawHaven shop`,
+    description: cat.description ?? `${cat.name} — PetBuddHub shop`,
     alternates: { canonical: `/shop/category/${slug}` },
     openGraph: {
       title: cat.name,
-      description: cat.description ?? `${cat.name} — PawHaven shop`,
+      description: cat.description ?? `${cat.name} — PetBuddHub shop`,
       url: `/shop/category/${slug}`,
     },
   };

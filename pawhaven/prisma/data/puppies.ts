@@ -16,7 +16,8 @@
  */
 
 import {
-  BREED_PROGRAMS as BREED_PROGRAMS_META,
+  BREED_PROGRAMS as ACTIVE_PROGRAMS_META,
+  RETIRED_BREED_PROGRAMS,
   type BreedProgramMeta,
 } from "../../src/lib/breed-programs";
 
@@ -43,6 +44,8 @@ export type BreedProgram = BreedProgramMeta & {
   videos: string[];
   puppies: PuppySeed[];
 };
+
+const BREED_PROGRAMS_META = [...ACTIVE_PROGRAMS_META, ...RETIRED_BREED_PROGRAMS];
 
 /** Pulls the shared breed metadata in by slug so it is never restated here. */
 function withMeta(

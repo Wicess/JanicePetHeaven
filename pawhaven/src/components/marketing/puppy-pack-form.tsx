@@ -22,6 +22,7 @@ import {
 } from "@/lib/puppy-pack-schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Turnstile } from "@/components/security/turnstile";
 
 interface PuppyPackFormProps {
   petSlug: string;
@@ -365,6 +366,7 @@ export function PuppyPackForm({
           No payment, no card details, nothing reserved. We reply within one
           working day.
         </p>
+        <Turnstile />
         <SubmitButton petName={petName} />
       </div>
     </form>

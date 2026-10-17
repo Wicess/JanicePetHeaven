@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatPetAge } from "@/lib/utils";
 import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { petToJsonLd } from "@/lib/jsonld";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { programForBreed } from "@/lib/breed-programs";
 import { PetGallery } from "@/components/marketing/pet-gallery";
 import { PetCard } from "@/components/marketing/pet-card";
 import { VerificationBar } from "@/components/marketing/verification-bar";
@@ -22,18 +25,43 @@ export async function generateMetadata({
   const { slug } = await params;
   const pet = await db.pet.findUnique({
     where: { slug },
-    select: { name: true, bio: true, breedPrimary: true },
+    select: {
+      name: true,
+      bio: true,
+      breedPrimary: true,
+      sex: true,
+      ageMonths: true,
+      color: true,
+      status: true,
+    },
   });
-  if (!pet) return { title: "Puppy not found" };
-  const description =
-    pet.bio?.slice(0, 160) ??
-    `Meet ${pet.name}, a ${pet.breedPrimary ?? "puppy"} from our licensed breeding program.`;
+  if (!pet) return { title: "Puppy not found", robots: { index: false } };
+
+  /* Long-tail by construction: breed + "puppy for sale" + the attributes
+     people filter on (sex, age, colour/coat), all of which differ per puppy,
+     so no two listings share a title or description. */
+  const breed = pet.breedPrimary ?? "Puppy";
+  const sex = pet.sex === "FEMALE" ? "female" : pet.sex === "MALE" ? "male" : "";
+  const age = pet.ageMonths != null ? formatPetAge(pet.ageMonths) : "";
+  const traits = [sex, age && `${age} old`].filter(Boolean).join(", ");
+  const sold = pet.status === "ADOPTED";
+  const title = sold
+    ? `${pet.name} — ${breed} puppy (homed)`
+    : `${pet.name} — ${breed} puppy for sale${traits ? ` (${traits})` : ""}`;
+  const lead = [pet.color, traits].filter(Boolean).join(" · ");
+  const description = (
+    `${breed} puppy for sale: ${pet.name}${lead ? `, ${lead}` : ""}. Health-tested parents, vet records, ` +
+    `written health guarantee, delivered to all 50 states. ` +
+    (pet.bio ?? "")
+  ).slice(0, 158);
+
   return {
-    title: `${pet.name} · ${pet.breedPrimary ?? "puppy"}`,
+    // Absolute: the attributes earn the characters, not the brand suffix.
+    title: { absolute: title },
     description,
     alternates: { canonical: `/adopt/${slug}` },
     openGraph: {
-      title: `Meet ${pet.name}`,
+      title,
       description,
       url: `/adopt/${slug}`,
       type: "website",
@@ -123,7 +151,15 @@ export default async function PetProfilePage({ params }: PageProps) {
     };
   });
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = SITE.url;
+  const program = programForBreed(pet.breedPrimary);
+  const crumbsLd = breadcrumbJsonLd([
+    { name: "Home", url: siteUrl },
+    program
+      ? { name: `${program.breed} puppies for sale`, url: `${siteUrl}/breeds/${program.slug}` }
+      : { name: "Puppies for sale", url: `${siteUrl}/adopt` },
+    { name: pet.name, url: `${siteUrl}/adopt/${pet.slug}` },
+  ]);
   const jsonLd = petToJsonLd(
     {
       slug: pet.slug,
@@ -146,6 +182,10 @@ export default async function PetProfilePage({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbsLd) }}
       />
 
       <VerificationBar />
@@ -193,19 +233,20 @@ export default async function PetProfilePage({ params }: PageProps) {
               next to a full-width column of text — and once colour, size,
               desexed and location came out of the spec grid there was no
               longer enough on the right to justify the extra width. */}
-          <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          {/* `grid-cols-1` is minmax(0,1fr), not the implicit `auto` track: the
+              gallery's scrolling thumbnail strip has a min-content width of
+              every thumbnail side by side, and an auto track grew to fit it,
+              making the whole column 480px wide and clipped on a phone. */}
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Below lg the grid collapses to one column and the gallery would
                 take the full container — a ~700px square on a tablet, which
                 swallows the viewport before a word of the profile is visible.
                 Capping and centring it keeps the photo generous on a phone and
                 sane on a tablet; from lg the column governs again. */}
-            <div className="mx-auto w-full max-w-[30rem] lg:max-w-none">
-              {/* Matted, the way the hero's floating cards are: a cream mount
-                  around the photo and a long soft shadow, so the image sits on
-                  the page instead of being pasted onto it. */}
-              <div className="rounded-[1.75rem] bg-cream-50 p-2 shadow-[0_40px_80px_-40px_rgba(17,17,15,0.45)] ring-1 ring-ink/5">
-                <PetGallery media={galleryMedia} petName={pet.name} />
-              </div>
+            <div className="mx-auto w-full min-w-0 max-w-[30rem] lg:max-w-none">
+              {/* Unmounted and square-cut: the photo sits flush on the page,
+                  no rounded mat or drop shadow. */}
+              <PetGallery media={galleryMedia} petName={pet.name} />
               <p className="mt-5 flex items-start gap-2.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-ink-muted">
                 <span aria-hidden className="mt-1 h-px w-6 flex-shrink-0 bg-terracotta-dark/60" />
                 <span>
@@ -231,6 +272,7 @@ export default async function PetProfilePage({ params }: PageProps) {
                 goodWithCats: pet.goodWithCats,
                 status: pet.status,
                 microchipId: pet.microchipId,
+                priceCents: pet.adoptionFeeCents,
                 isSaved: savedRow !== null,
               }}
             />
@@ -249,7 +291,7 @@ export default async function PetProfilePage({ params }: PageProps) {
                 href="/adopt"
                 className="text-sm font-medium text-terracotta-dark underline-offset-4 hover:underline"
               >
-                See all four breeds →
+                See all our breeds →
               </Link>
             </div>
             <ul className="mt-10 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">

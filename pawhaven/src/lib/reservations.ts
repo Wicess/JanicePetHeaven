@@ -150,7 +150,7 @@ export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
   ZELLE: {
     label: "Zelle",
     destinationLabel: "Zelle email address or US mobile number",
-    destinationPlaceholder: "deposits@pawhaven.com",
+    destinationPlaceholder: "deposits@petbuddhub.com",
     accountName: ENV_ACCOUNT_NAME,
     steps: (c) => [
       `Send ${c.depositLabel} by Zelle to ${c.destination}, registered to ${c.accountName}.`,
@@ -261,8 +261,9 @@ const TRANSITIONS: Record<ReservationState, ReservationState[]> = {
   AWAITING_DETAILS: ["DETAILS_SENT", "CANCELLED"],
   DETAILS_SENT: ["PROOF_SUBMITTED", "DEPOSIT_PAID", "CANCELLED"],
   PROOF_SUBMITTED: ["DEPOSIT_PAID", "REJECTED", "CANCELLED"],
-  // Re-sending details from REJECTED loops back to DETAILS_SENT.
-  REJECTED: ["DETAILS_SENT", "PROOF_SUBMITTED", "CANCELLED"],
+  // Re-sending details from REJECTED loops back to DETAILS_SENT. A payment
+  // that turns up after a rejection can still be confirmed directly.
+  REJECTED: ["DETAILS_SENT", "PROOF_SUBMITTED", "DEPOSIT_PAID", "CANCELLED"],
   DEPOSIT_PAID: ["BALANCE_PAID", "REFUNDED", "CANCELLED"],
   BALANCE_PAID: [],
   CANCELLED: [],

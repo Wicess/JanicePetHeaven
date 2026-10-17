@@ -2,68 +2,53 @@ import Link from "next/link";
 import {
   ArrowRight,
   ClipboardList,
-  HandHeart,
   Inbox,
-  Mail,
   PawPrint,
   Plus,
-  Stethoscope,
-  Users,
+  Wallet,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { CLOSED_STATES, RESERVATION_STATE_LABEL } from "@/lib/reservations";
 
 export const metadata = { title: "Overview" };
 
-const APP_STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Draft",
-  SUBMITTED: "Submitted",
-  UNDER_REVIEW: "Under review",
-  APPROVED: "Approved",
-  DECLINED: "Declined",
-  ON_HOLD: "On hold",
-  WITHDRAWN: "Withdrawn",
-  COMPLETED: "Adopted",
-};
-
+/**
+ * The kennel's day at a glance, following the real sales pipeline:
+ * lead (info-pack request) → reservation → deposit → paid in full.
+ * Replaces a rescue dashboard (applications, medical hold, in foster).
+ */
 export default async function AdminHomePage() {
-  const [
-    petCounts,
-    appCounts,
-    pendingApps,
-    recentApps,
-    longestStay,
-  ] = await Promise.all([
-    db.pet.groupBy({ by: ["status"], _count: { _all: true } }),
-    db.application.groupBy({ by: ["status"], _count: { _all: true } }),
-    db.application.count({
-      where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } },
-    }),
-    db.application.findMany({
-      where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } },
-      include: { pet: true, applicant: true },
-      orderBy: { submittedAt: "desc" },
-      take: 5,
-    }),
-    db.pet.findMany({
-      where: { status: "AVAILABLE" },
-      orderBy: { intakeDate: "asc" },
-      include: { media: { where: { isPrimary: true }, take: 1 } },
-      take: 4,
-    }),
-  ]);
+  const [petCounts, newLeadCount, openResCount, heldCount, recentLeads, liveReservations] =
+    await Promise.all([
+      db.pet.groupBy({ by: ["status"], _count: { _all: true } }),
+      db.puppyEnquiry.count({ where: { handled: false } }),
+      db.reservation.count({
+        where: { state: { in: ["AWAITING_DETAILS", "DETAILS_SENT", "PROOF_SUBMITTED", "REJECTED"] } },
+      }),
+      db.reservation.count({ where: { state: "DEPOSIT_PAID" } }),
+      db.puppyEnquiry.findMany({
+        where: { handled: false },
+        include: { pet: { select: { name: true, status: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }),
+      db.reservation.findMany({
+        where: { state: { notIn: CLOSED_STATES } },
+        include: { pet: { select: { name: true } } },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+      }),
+    ]);
 
   const petByStatus = Object.fromEntries(
     petCounts.map((c) => [c.status, c._count._all]),
   );
-  const totalPets = petCounts.reduce((s, c) => s + c._count._all, 0);
   const available = petByStatus.AVAILABLE ?? 0;
-  const adopted = petByStatus.ADOPTED ?? 0;
-
-  const appByStatus = Object.fromEntries(
-    appCounts.map((c) => [c.status, c._count._all]),
-  );
+  const reserved = petByStatus.PENDING ?? 0;
+  const sold = petByStatus.ADOPTED ?? 0;
+  const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
   return (
     <div className="container py-10 md:py-14">
@@ -76,20 +61,20 @@ export default async function AdminHomePage() {
             Overview
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
-            Today&apos;s pulse on intake, adoption, and care.
+            New leads, reservations in progress and deposits held.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/pets/new">
             <Button>
-              <Plus className="h-4 w-4" /> New intake
+              <Plus className="h-4 w-4" /> Add a puppy
             </Button>
           </Link>
-          <Link href="/admin/applications">
+          <Link href="/admin/enquiries">
             <Button variant="outline">
-              <Inbox className="h-4 w-4" /> Review queue
-              {pendingApps > 0 ? (
-                <Badge variant="terracotta">{pendingApps}</Badge>
+              <Inbox className="h-4 w-4" /> Leads
+              {newLeadCount > 0 ? (
+                <Badge variant="terracotta">{newLeadCount}</Badge>
               ) : null}
             </Button>
           </Link>
@@ -99,66 +84,62 @@ export default async function AdminHomePage() {
       <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           icon={PawPrint}
-          label="Pets in system"
-          value={totalPets}
-          hint={`${available} available · ${adopted} adopted`}
+          label="Available puppies"
+          value={available}
+          hint={`${reserved} reserved · ${sold} gone home`}
         />
         <Stat
-          icon={Mail}
-          label="Open applications"
-          value={pendingApps}
-          hint={`${appByStatus.APPROVED ?? 0} approved this period`}
+          icon={Inbox}
+          label="New leads"
+          value={newLeadCount}
+          hint="Info-pack requests not followed up"
         />
         <Stat
-          icon={Stethoscope}
-          label="Medical hold"
-          value={petByStatus.MEDICAL_HOLD ?? 0}
-          hint="Pets in treatment"
+          icon={ClipboardList}
+          label="Open reservations"
+          value={openResCount}
+          hint="Waiting on details or a deposit"
         />
         <Stat
-          icon={HandHeart}
-          label="In foster"
-          value={petByStatus.FOSTERED ?? 0}
-          hint="Currently placed"
+          icon={Wallet}
+          label="Deposits held"
+          value={heldCount}
+          hint="Balance due at handover"
         />
       </section>
 
       <section className="mt-12 grid gap-8 lg:grid-cols-2">
         <Panel
-          title="Review queue"
-          actionHref="/admin/applications"
-          actionLabel="Open queue"
-          icon={ClipboardList}
+          title="New leads"
+          actionHref="/admin/enquiries"
+          actionLabel="All leads"
+          icon={Inbox}
         >
-          {recentApps.length === 0 ? (
-            <p className="text-sm text-ink-muted">No applications waiting.</p>
+          {recentLeads.length === 0 ? (
+            <p className="text-sm text-ink-muted">No new leads. Nice work.</p>
           ) : (
             <ul className="grid gap-3">
-              {recentApps.map((app) => (
-                <li
-                  key={app.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream-50 px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {app.applicant.name ?? app.applicant.email} ·{" "}
-                      <span className="text-ink-muted">
-                        for {app.pet.name}
-                      </span>
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      {app.submittedAt
-                        ? new Intl.DateTimeFormat("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          }).format(app.submittedAt)
-                        : "—"}
-                    </p>
-                  </div>
-                  <Badge variant="warning">
-                    {APP_STATUS_LABELS[app.status] ?? app.status}
-                  </Badge>
+              {recentLeads.map((lead) => (
+                <li key={lead.id}>
+                  <Link
+                    href="/admin/enquiries"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream-50 px-4 py-3 transition hover:border-ink/25"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {lead.fullName} ·{" "}
+                        <span className="text-ink-muted">for {lead.pet.name}</span>
+                      </p>
+                      <p className="text-xs text-ink-muted">
+                        {dateFmt.format(lead.createdAt)} · {lead.email}
+                      </p>
+                    </div>
+                    {lead.pet.status !== "AVAILABLE" ? (
+                      <Badge variant="warning">Puppy taken</Badge>
+                    ) : (
+                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-ink-muted" />
+                    )}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -166,49 +147,36 @@ export default async function AdminHomePage() {
         </Panel>
 
         <Panel
-          title="Longest waiting"
-          actionHref="/admin/pets?sort=longest"
-          actionLabel="See all"
-          icon={Users}
+          title="Reservations in progress"
+          actionHref="/admin/reservations"
+          actionLabel="All reservations"
+          icon={Wallet}
         >
-          {longestStay.length === 0 ? (
+          {liveReservations.length === 0 ? (
             <p className="text-sm text-ink-muted">
-              No available pets right now.
+              Nothing in progress. Start one from a lead.
             </p>
           ) : (
             <ul className="grid gap-3">
-              {longestStay.map((pet) => {
-                const days = Math.max(
-                  1,
-                  Math.floor(
-                    (Date.now() - pet.intakeDate.getTime()) /
-                      (1000 * 60 * 60 * 24),
-                  ),
-                );
-                return (
-                  <li
-                    key={pet.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream-50 px-4 py-3"
+              {liveReservations.map((r) => (
+                <li key={r.id}>
+                  <Link
+                    href={`/admin/reservations/${r.id}`}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream-50 px-4 py-3 transition hover:border-ink/25"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="grid h-10 w-10 place-items-center rounded-full bg-cream-200 font-display text-sm">
-                        {pet.name[0]}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium">{pet.name}</p>
-                        <p className="text-xs text-ink-muted">
-                          {[pet.breedPrimary, pet.breedSecondary]
-                            .filter(Boolean)
-                            .join(" · ") || "Mixed"}
-                        </p>
-                      </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {r.buyerName} ·{" "}
+                        <span className="text-ink-muted">{r.pet.name}</span>
+                      </p>
+                      <p className="font-mono text-xs text-ink-muted">{r.reference}</p>
                     </div>
-                    <span className="text-sm text-ink-muted">
-                      {days}d here
-                    </span>
-                  </li>
-                );
-              })}
+                    <Badge variant={r.state === "DEPOSIT_PAID" ? "sage" : "warning"}>
+                      {RESERVATION_STATE_LABEL[r.state]}
+                    </Badge>
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
         </Panel>

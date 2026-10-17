@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
+import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { KENNEL } from "@/lib/kennel";
 
 const sans = Plus_Jakarta_Sans({
@@ -41,6 +42,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Cheap (TTL-gated): keeps the admin-edited licence, phone and address
+  // current on every render without each page having to ask.
+  await refreshKennelSettings();
   const [user, cartCount] = await Promise.all([
     getSession(),
     getCartItemCount(),

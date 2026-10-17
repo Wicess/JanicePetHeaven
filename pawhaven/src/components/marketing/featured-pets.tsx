@@ -14,15 +14,17 @@ export function FeaturedPets({ pets }: { pets: PetCardData[] }) {
         <div>
           <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
             <span className="h-px w-6 bg-terracotta-dark/60" />
-            This week&apos;s introductions
+            Available now
           </span>
           <h2 className="mt-2.5 max-w-2xl font-display text-3xl leading-[1] tracking-tight sm:text-4xl md:text-5xl">
-            Featured friends.
+            Puppies for sale this week.
           </h2>
         </div>
 
         {/* Grid */}
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {/* Four across from md: two across on a tablet made each photo
+            ~380px wide and the grid two full screens tall. */}
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-3 lg:gap-4">
           {pets.map((pet, i) => (
             <li key={pet.slug} className="relative">
               <span

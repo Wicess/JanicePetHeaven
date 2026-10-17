@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSiteUrls } from "@/lib/revalidate-site-urls";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin, can } from "@/lib/admin";
@@ -107,6 +108,7 @@ export async function createPet(values: PetValues): Promise<PetActionResult> {
   });
   revalidatePath("/admin/pets");
   revalidatePath("/adopt");
+  revalidateSiteUrls();
   redirect(`/admin/pets/${pet.id}/edit?created=1`);
 }
 
@@ -138,6 +140,23 @@ export async function updatePet(
     };
   }
 
+  // A puppy on deposit is controlled by its reservation. Editing it back to
+  // AVAILABLE here would relist a dog a family has paid for; the reservation
+  // page (cancel / refund / paid in full) is where that status changes.
+  if (data.status !== "PENDING" && data.status !== "ADOPTED") {
+    const holder = await db.reservation.findFirst({
+      where: { petId, state: "DEPOSIT_PAID" },
+      select: { reference: true },
+    });
+    if (holder) {
+      return {
+        ok: false,
+        error: `This puppy is held by reservation ${holder.reference}. Cancel or refund it from the reservation page instead.`,
+        fieldErrors: { status: "Held by a deposit" },
+      };
+    }
+  }
+
   const pet = await db.pet.update({ where: { id: petId }, data });
   await db.auditLog.create({
     data: {
@@ -152,6 +171,7 @@ export async function updatePet(
   revalidatePath("/admin/pets");
   revalidatePath(`/adopt/${pet.slug}`);
   revalidatePath("/adopt");
+  revalidateSiteUrls();
   return { ok: true, petId: pet.id };
 }
 
@@ -339,7 +359,7 @@ export async function addMedicalRecord(
     },
   });
   revalidatePath(`/admin/pets/${petId}/medical`);
-  revalidatePath(`/adopt/${petId}`);
+  await revalidatePetPage(petId);
   return { ok: true };
 }
 
@@ -395,7 +415,7 @@ export async function addVaccination(
     },
   });
   revalidatePath(`/admin/pets/${petId}/medical`);
-  revalidatePath(`/adopt/${petId}`);
+  await revalidatePetPage(petId);
   return { ok: true };
 }
 
@@ -415,4 +435,13 @@ export async function deleteVaccination(recordId: string) {
   await db.vaccinationRecord.delete({ where: { id: recordId } });
   revalidatePath(`/admin/pets/${record.petId}/medical`);
   return { ok: true };
+}
+
+/** Public puppy pages are keyed by slug, not id. */
+async function revalidatePetPage(petId: string) {
+  const pet = await db.pet.findUnique({
+    where: { id: petId },
+    select: { slug: true },
+  });
+  if (pet) revalidatePath(`/adopt/${pet.slug}`);
 }

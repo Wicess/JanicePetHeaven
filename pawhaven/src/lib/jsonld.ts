@@ -13,13 +13,20 @@ interface PetForJsonLd {
   photos: { url: string }[];
 }
 
+/* The status enum predates the breeder model (it was a rescue's), so the
+   names are historical: INTAKE / MEDICAL_HOLD are puppies not yet ready to
+   go home, FOSTERED is one placed but not final. Anything unknown falls to
+   LimitedAvailability, never InStock — overstating availability in a
+   product snippet is worse than understating it. */
 const availability: Record<string, string> = {
   AVAILABLE: "https://schema.org/InStock",
+  RETURNED: "https://schema.org/InStock",
   PENDING: "https://schema.org/LimitedAvailability",
+  FOSTERED: "https://schema.org/LimitedAvailability",
   MEDICAL_HOLD: "https://schema.org/PreOrder",
   INTAKE: "https://schema.org/PreOrder",
-  FOSTERED: "https://schema.org/InStock",
   ADOPTED: "https://schema.org/SoldOut",
+  ARCHIVED: "https://schema.org/Discontinued",
 };
 
 export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
@@ -30,12 +37,13 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: pet.name,
+    name: `${pet.name} — ${breed} puppy`,
     description:
-      pet.bio ?? `Meet ${pet.name}, a ${breed} looking for a forever home.`,
+      pet.bio ?? `${pet.name}, a ${breed} puppy for sale from a health-tested breeding program.`,
     image: pet.photos.map((p) => p.url),
     url: `${siteUrl}/adopt/${pet.slug}`,
-    category: "Pet Adoption",
+    category: "Animals & Pet Supplies > Live Animals",
+    brand: { "@type": "Brand", name: KENNEL.name },
     additionalProperty: [
       {
         "@type": "PropertyValue",
@@ -51,17 +59,22 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
     offers: {
       "@type": "Offer",
       url: `${siteUrl}/adopt/${pet.slug}`,
-      // Price is disclosed in the emailed information pack, not on the page,
-      // so publishing it in structured data would leak it straight into search
-      // results and contradict the enquiry flow.
+      // Price only when the business publishes prices (KENNEL.publishPrices):
+      // otherwise it is disclosed in the emailed pack, and putting it here
+      // would leak it into search results.
+      ...(KENNEL.publishPrices && pet.adoptionFeeCents > 0
+        ? {
+            price: (pet.adoptionFeeCents / 100).toFixed(2),
+            priceCurrency: "USD",
+          }
+        : {}),
       availability:
-        availability[pet.status] ?? "https://schema.org/InStock",
-      areaServed:
-        pet.shelterCity && pet.shelterState
-          ? `${pet.shelterCity}, ${pet.shelterState}`
-          : undefined,
+        availability[pet.status] ?? "https://schema.org/LimitedAvailability",
+      // Delivered nationwide, so the offer is not tied to one city.
+      areaServed: { "@type": "Country", name: "United States" },
       seller: {
         "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
         name: KENNEL.name,
       },
     },

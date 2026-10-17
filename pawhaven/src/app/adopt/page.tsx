@@ -18,28 +18,35 @@ import { MobileFilters } from "@/components/marketing/mobile-filters";
 import { Button } from "@/components/ui/button";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { cn } from "@/lib/utils";
+import { SITE } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Available puppies · every parent health tested",
-  description:
-    "Every puppy we have available right now. Both parents health tested, full vet records published, and an information pack you can request in two minutes.",
-  alternates: { canonical: "/adopt" },
+const ADOPT_TITLE = "Puppies for Sale: French Bulldog, Cavapoo & Poodle";
+const ADOPT_DESCRIPTION =
+  "Every French Bulldog, Cavapoo and Poodle puppy for sale right now, from health-tested parents. Filter by breed, size and age; delivered to all 50 states.";
+
+export async function generateMetadata({
+  searchParams,
+}: AdoptPageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const page = Number(typeof sp.page === "string" ? sp.page : 1) || 1;
+  /* Page 2+ is self-canonical, so the puppies on it stay discoverable;
+     filtered and sorted views fold into the unfiltered list. */
+  const canonical = page > 1 ? `/adopt?page=${page}` : "/adopt";
+  return {
+  title: { absolute: page > 1 ? `${ADOPT_TITLE} — Page ${page}` : ADOPT_TITLE },
+  description: ADOPT_DESCRIPTION,
+  alternates: { canonical },
   openGraph: {
-    title: "Available puppies · every parent health tested",
-    description:
-      "Browse available puppies, see every health record, and request the full information pack by email.",
+    title: ADOPT_TITLE,
+    description: ADOPT_DESCRIPTION,
     url: "/adopt",
     type: "website",
   },
-};
-
-/* Spelled out to match the display-type headline; digits read as data there. */
-const COUNT_WORDS = [
-  "No", "One", "Two", "Three", "Four", "Five",
-  "Six", "Seven", "Eight", "Nine", "Ten",
-];
+  };
+}
 
 interface AdoptPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -83,8 +90,6 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
   /* `total` is the filtered count, so it cannot label the "All breeds" chip —
      that has to say how many there are with no filter applied. */
   const availableTotal = categories.reduce((n, c) => n + c.count, 0);
-  const breedCountWord =
-    COUNT_WORDS[categories.length] ?? String(categories.length);
 
   const savedIds = user
     ? new Set(
@@ -142,21 +147,39 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
     };
   });
 
+  const itemListLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Puppies for sale",
+    numberOfItems: total,
+    itemListElement: petCards.map((p, i) => ({
+      "@type": "ListItem",
+      position: (filters.page - 1) * PAGE_SIZE + i + 1,
+      url: `${SITE.url}/adopt/${p.slug}`,
+      name: `${p.name} — ${p.breedPrimary ?? "puppy"} puppy for sale`,
+    })),
+  };
+
   return (
     <main className="grain flex-1">
+      <JsonLd id="puppies" data={itemListLd} />
       <VerificationBar />
 
+      {/* Compact below lg so the first row of puppies is on a phone's first
+          screen; the supporting paragraph only appears with room for it. */}
       <header className="border-b border-ink/10">
-        <div className="container py-10 md:py-16">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-ink-muted">
+        <div className="container py-6 md:py-10 lg:py-16">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink-muted md:text-xs">
             Available puppies
           </span>
-          <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-tight">
-            {breedCountWord} {categories.length === 1 ? "breed" : "breeds"}.
-            Every parent{" "}
-            <em className="italic text-terracotta">health tested.</em>
+          <h1 className="mt-2 max-w-3xl font-display text-[clamp(1.75rem,6.5vw,5.5rem)] leading-[0.98] tracking-tight md:mt-3 lg:leading-[0.95]">
+            Puppies for sale.{" "}
+            <span className="block">
+              Every parent{" "}
+              <em className="italic text-terracotta">health tested.</em>
+            </span>
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+          <p className="mt-4 hidden max-w-2xl text-base text-ink-muted sm:text-lg lg:block">
             {total === 0
               ? "No matches with these filters yet — try broadening them, or save the search and we'll email you when one fits."
               : `${total} ${total === 1 ? "puppy" : "puppies"} listed with full health records, dated photos, and an information pack you can request in two minutes.`}
@@ -170,7 +193,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
         active={typeof sp.q === "string" ? sp.q : undefined}
       />
 
-      <section className="container py-8 md:py-14">
+      <section className="container pb-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
           {/* Desktop sidebar */}
           <aside className="sticky top-24 hidden h-fit lg:block">
@@ -178,21 +201,28 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
           </aside>
 
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <MobileFilters
-                  filters={filters}
-                  totalCount={total}
-                  activeCount={active}
-                />
-                <p className="text-sm text-ink-muted">
-                  {total} {total === 1 ? "result" : "results"}
-                </p>
+            {/* Below lg: one bar that sticks under the site header, so the
+                filters are a tap away at any scroll depth. Breed, sort and
+                active filters live inside the sheet it opens. The bleed
+                (-mx/px) matches the container padding so the bar's
+                background spans edge to edge. */}
+            <div className="sticky top-16 z-30 -mx-5 flex items-center gap-3 border-b border-ink/10 bg-cream-100/90 px-5 py-3 backdrop-blur-md md:top-20 md:-mx-8 md:px-8 lg:static lg:mx-0 lg:flex-wrap lg:justify-between lg:gap-4 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <MobileFilters
+                filters={filters}
+                totalCount={total}
+                activeCount={active}
+                breeds={categories}
+                breedTotal={availableTotal}
+              />
+              <p className="shrink-0 text-sm text-ink-muted">
+                {total} {total === 1 ? "puppy" : "puppies"}
+              </p>
+              <div className="hidden lg:block">
+                <SortSelect value={filters.sort} />
               </div>
-              <SortSelect value={filters.sort} />
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 hidden lg:block">
               <ActiveFilters filters={filters} />
             </div>
 
@@ -200,7 +230,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
               <EmptyState />
             ) : (
               <>
-                <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 xl:grid-cols-3">
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 xl:grid-cols-3">
                   {petCards.map((pet) => (
                     <li key={pet.slug}>
                       <PetCard pet={pet} />
@@ -225,7 +255,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
 }
 
 /**
- * The four breed programs, as a filter strip. Each links through the existing
+ * The breed programs, as a filter strip. Each links through the existing
  * `q` filter rather than introducing a new query param, so it composes with
  * every other filter already on the page.
  */
@@ -265,7 +295,8 @@ function BreedCategoryStrip({
   return (
     <nav
       aria-label="Browse by breed"
-      className="border-b border-ink/10 bg-cream-50/60"
+      // Desktop only — below lg the same chips are in the filter sheet.
+      className="hidden border-b border-ink/10 bg-cream-50/60 lg:block"
     >
       <div className="container flex gap-2 overflow-x-auto py-4 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden">
         <Link href="/adopt" aria-current={!active} className={chip(!active)}>
@@ -306,8 +337,10 @@ function EmptyState() {
         <Link href="/adopt">
           <Button variant="outline">Clear all filters</Button>
         </Link>
-        <Link href="/foster">
-          <Button variant="ghost">Become a foster</Button>
+        {/* No match today: capture the buyer for the next litter instead of
+            sending them to a rescue-era foster page. */}
+        <Link href="/contact?subject=Upcoming+litters">
+          <Button variant="ghost">Ask about upcoming litters</Button>
         </Link>
       </div>
     </div>

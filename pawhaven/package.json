@@ -22,7 +22,8 @@
     "media:trim": "tsx --env-file=.env scripts/trim-photos.ts",
     "seed:poodles": "tsx --env-file=.env scripts/seed-poodles.ts",
     "seed:poms": "tsx --env-file=.env scripts/seed-poms.ts",
-    "seed:cavapoos": "tsx --env-file=.env scripts/seed-cavapoos.ts"
+    "seed:cavapoos": "tsx --env-file=.env scripts/seed-cavapoos.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

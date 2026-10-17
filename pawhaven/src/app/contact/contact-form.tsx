@@ -70,7 +70,7 @@ export function ContactForm({
             id="subject"
             name="subject"
             defaultValue={defaultSubject ?? ""}
-            placeholder="Adoption question, foster, donation, …"
+            placeholder="A puppy, upcoming litters, delivery, …"
           />
         </div>
       </div>

@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { PetCard } from "@/components/marketing/pet-card";
 
 export const metadata: Metadata = {
-  title: "Apply to adopt",
+  title: "Reserve a puppy",
   description:
-    "Find a dog, then submit a multi-step application that takes most people under 10 minutes.",
+    "Choose a French Bulldog, Cavapoo or Poodle puppy and send your details — it takes about two minutes, and the full information pack arrives by email.",
+  alternates: { canonical: "/apply" },
 };
 
 export const dynamic = "force-dynamic";
@@ -71,29 +72,46 @@ export default async function ApplyLandingPage() {
         <div className="container py-14 md:py-20">
           <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-ink-muted">
             <ClipboardList className="h-3.5 w-3.5" />
-            Apply
+            Reserve a puppy
           </span>
-          <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6vw,5rem)] leading-[0.95] tracking-tight">
-            Pick a dog, then{" "}
-            <em className="italic text-terracotta">apply.</em>
+          <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.25rem,6vw,5rem)] leading-[0.95] tracking-tight">
+            Pick a puppy, then{" "}
+            <em className="italic text-terracotta">reserve.</em>
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Applications are tied to a specific dog, so we know who you&apos;re
-            interested in. Browse the available dogs below, click into a
-            profile, and tap <span className="font-medium text-ink">Apply
-            to adopt</span> — the form takes most people under 10 minutes,
-            and your answers save automatically as you go.
+          <p className="mt-5 max-w-2xl text-base text-ink-muted sm:text-lg">
+            Open any puppy below and tap{" "}
+            <span className="font-medium text-ink">Reserve</span>. Here is
+            what happens next:
           </p>
+          {/* The real sequence, matching the FAQ and the admin pipeline. */}
+          <ol className="mt-6 grid max-w-3xl gap-3 text-sm sm:grid-cols-2 sm:text-base">
+            {[
+              "We email the puppy's information pack — both parents' health results, the contract and the full price breakdown.",
+              "Meet the puppy and its mother on a live video call.",
+              "We send deposit details from our own email address and confirm them with you by phone.",
+              "Pay the refundable deposit — the puppy is held for you. The balance is due at handover.",
+            ].map((step, i) => (
+              <li
+                key={step}
+                className="flex gap-3 rounded-2xl border border-ink/10 bg-cream-50 p-4"
+              >
+                <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-ink font-mono text-xs text-cream-50">
+                  {i + 1}
+                </span>
+                <span className="text-ink-soft">{step}</span>
+              </li>
+            ))}
+          </ol>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/adopt">
               <Button size="lg">
                 <Search className="h-4 w-4" />
-                Browse all dogs
+                Browse all puppies
               </Button>
             </Link>
             <Link href="/adoption-process">
               <Button size="lg" variant="outline">
-                See how adoption works
+                How buying works
               </Button>
             </Link>
           </div>
@@ -103,7 +121,7 @@ export default async function ApplyLandingPage() {
       <section className="container py-14 md:py-20">
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
-            Newest arrivals
+            Available now
           </h2>
           <Link
             href="/adopt"

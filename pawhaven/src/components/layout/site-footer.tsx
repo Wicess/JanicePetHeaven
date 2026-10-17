@@ -29,13 +29,12 @@ export function SiteFooter() {
         <div className="grid gap-9 lg:grid-cols-[1fr_2fr] lg:gap-14">
           {/* Brand block */}
           <div>
-            <span className="inline-flex rounded-2xl bg-cream-50 px-3 py-2 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.6)]">
-              <Logo />
-            </span>
+            <Logo tone="light" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
-              A licensed {KENNEL.postal.addressRegion} breeder of French
-              Bulldogs, Golden Retrievers, Labrador Retrievers and German
-              Shepherds. Every parent health tested, every claim verifiable.
+              A licensed breeder of French Bulldog, Cavapoo and Poodle
+              puppies, raised at home in {KENNEL.postal.addressLocality},{" "}
+              {KENNEL.postal.addressRegion} and delivered to all 50 states.
+              Every parent health tested, every claim verifiable.
             </p>
 
             <ul className="mt-5 grid gap-2 text-[13px] text-cream-50/75">
@@ -68,15 +67,17 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
             {footerNav.map((col) => (
               <div key={col.title}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream-50/55">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-cream-50/55">
                   {col.title}
                 </p>
-                <ul className="mt-3 flex flex-col gap-2 text-[13px]">
+                {/* 40px rows on touch screens (links were ~16px tall and
+                    packed together); compact again from md. */}
+                <ul className="mt-2 flex flex-col text-sm md:mt-3 md:gap-2 md:text-[13px]">
                   {col.items.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="text-cream-50/75 transition hover:text-cream-50"
+                        className="inline-flex min-h-10 items-center text-cream-50/75 transition hover:text-cream-50 md:min-h-0"
                       >
                         {item.label}
                       </Link>
@@ -106,8 +107,8 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-cream-50/10 pt-5 text-[11px] text-cream-50/55 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {KENNEL.legalName}
-            and the people who love them.
+            © {new Date().getFullYear()} {KENNEL.legalName} and the people
+            who love them.
           </p>
           <div className="flex items-center gap-3">
             <Link href="/privacy" className="transition hover:text-cream-50">
@@ -123,6 +124,10 @@ export function SiteFooter() {
               className="transition hover:text-cream-50"
             >
               Accessibility
+            </Link>
+            <span aria-hidden className="text-cream-50/25">·</span>
+            <Link href="/site-map" className="transition hover:text-cream-50">
+              Site map
             </Link>
             <div className="ml-2 flex items-center gap-2">
               <a

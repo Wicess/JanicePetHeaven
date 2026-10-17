@@ -13,13 +13,20 @@ import { unreplacedKennelPlaceholders } from "@/lib/kennel";
  * STRICT_KENNEL_CHECK=1 in your deploy pipeline if you want a launch to fail
  * loudly instead.
  */
-export function register() {
+export async function register() {
+  // Load the admin-edited kennel details before the first request, so even
+  // the first page and email use them (Node runtime only: it needs Prisma).
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { refreshKennelSettings } = await import("@/lib/kennel-settings");
+    await refreshKennelSettings(true);
+  }
+
   const unreplaced = unreplacedKennelPlaceholders();
   if (unreplaced.length === 0) return;
 
   const message =
     `KENNEL still uses placeholder values for: ${unreplaced.join(", ")}. ` +
-    "Replace them in src/lib/kennel.ts with the real registration details " +
+    "Enter the real registration details in Admin → Settings " +
     "before this site is publicly reachable.";
 
   if (process.env.STRICT_KENNEL_CHECK === "1") {

@@ -99,7 +99,7 @@ export const petSchema = z.object({
   isHouseTrained: z.boolean(),
   hasSpecialNeeds: z.boolean(),
   specialNeedsNotes: optionalString,
-  adoptionFeeCents: z.coerce.number().min(0).max(1_000_000),
+  adoptionFeeCents: z.coerce.number().min(0).max(5_000_000), // up to $50,000
   microchipId: optionalString,
   isSpayedNeutered: z.boolean(),
   shelterCity: optionalString,

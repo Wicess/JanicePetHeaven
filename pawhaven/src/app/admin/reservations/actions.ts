@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateSiteUrls } from "@/lib/revalidate-site-urls";
 import { z } from "zod";
 import type { Prisma, ReservationState } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, can } from "@/lib/admin";
 import { sendEmail } from "@/lib/email";
 import { KENNEL } from "@/lib/kennel";
+import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { formatCurrency } from "@/lib/utils";
 import {
   buildInstructions,
@@ -102,6 +104,7 @@ function revalidate(reservationId: string, petSlug: string | null) {
   revalidatePath("/admin");
   revalidatePath("/adopt");
   if (petSlug) revalidatePath(`/adopt/${petSlug}`);
+  revalidateSiteUrls();
 }
 
 async function audit(
@@ -132,6 +135,7 @@ export async function reservationAction(
 ): Promise<ReservationActionResult> {
   // Guard first, always — before validation, before any read.
   const admin = await requireAdmin();
+  await refreshKennelSettings();
 
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
@@ -261,9 +265,29 @@ export async function reservationAction(
         // Settlement state, the money record, and the puppy's own lifecycle
         // move together or not at all — a confirmed deposit with a puppy still
         // showing AVAILABLE is how two families get sold the same dog.
-        await db.$transaction([
-          db.reservation.update({
-            where: { id: reservation.id },
+        // Interactive transaction: the "is anyone else holding this puppy?"
+        // check and the writes must see the same data, and the reservation
+        // write is conditional on its state so a double-click (or two admins)
+        // cannot confirm twice.
+        const conflict = await db.$transaction(async (tx) => {
+          const holder = await tx.reservation.findFirst({
+            where: {
+              petId: reservation.pet.id,
+              id: { not: reservation.id },
+              state: { in: ["DEPOSIT_PAID", "BALANCE_PAID"] },
+            },
+            select: { reference: true },
+          });
+          if (holder) return `${reservation.pet.name} is already held by reservation ${holder.reference}. Cancel or refund that one first.`;
+
+          const pet = await tx.pet.findUnique({
+            where: { id: reservation.pet.id },
+            select: { status: true },
+          });
+          if (pet?.status === "ADOPTED") return `${reservation.pet.name} is already marked as gone home.`;
+
+          const moved = await tx.reservation.updateMany({
+            where: { id: reservation.id, state: reservation.state },
             data: {
               state: "DEPOSIT_PAID",
               depositPaidAt: paidAt,
@@ -273,12 +297,27 @@ export async function reservationAction(
                 data.paymentReference?.trim() || reservation.paymentReference,
               proofSubmittedAt: reservation.proofSubmittedAt ?? paidAt,
             },
-          }),
-          db.pet.update({
+          });
+          if (moved.count === 0) return "This reservation changed while you were looking at it. Refresh and try again.";
+
+          await tx.pet.update({
             where: { id: reservation.pet.id },
             data: { status: "PENDING", holdUntil: refundDeadlineAt },
-          }),
-        ]);
+          });
+          return null;
+        });
+        if (conflict) return { ok: false, error: conflict };
+
+        await sendBuyerUpdate({
+          to: reservation.buyerEmail,
+          subject: `Deposit received — ${reservation.pet.name} is yours · ${reservation.reference}`,
+          buyerName: reservation.buyerName,
+          paragraphs: [
+            `We have received your ${formatCurrency(reservation.depositCents)} deposit for ${reservation.pet.name} (reference ${reservation.reference}). ${reservation.pet.name} is now reserved for you and off the available list.`,
+            `Your deposit is refundable in full until ${refundDeadlineAt.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.`,
+            `The balance of ${formatCurrency(money.balanceCents)} is due at handover. We will be in touch to arrange the date and how ${reservation.pet.name} gets to you.`,
+          ],
+        });
 
         await audit(admin.id, "reservation.deposit_confirmed", reservation.id, {
           depositCents: reservation.depositCents,
@@ -353,16 +392,35 @@ export async function reservationAction(
           };
         }
 
-        await db.$transaction([
-          db.reservation.update({
-            where: { id: reservation.id },
+        const balanceMoved = await db.$transaction(async (tx) => {
+          const moved = await tx.reservation.updateMany({
+            where: { id: reservation.id, state: reservation.state },
             data: { state: "BALANCE_PAID", balancePaidAt: new Date() },
-          }),
-          db.pet.update({
+          });
+          if (moved.count === 0) return false;
+          await tx.pet.update({
             where: { id: reservation.pet.id },
             data: { status: "ADOPTED", holdUntil: null },
-          }),
-        ]);
+          });
+          return true;
+        });
+        if (!balanceMoved) {
+          return {
+            ok: false,
+            error: "This reservation changed while you were looking at it. Refresh and try again.",
+          };
+        }
+
+        await sendBuyerUpdate({
+          to: reservation.buyerEmail,
+          subject: `Paid in full — welcome home, ${reservation.pet.name} · ${reservation.reference}`,
+          buyerName: reservation.buyerName,
+          paragraphs: [
+            `We have received the balance for ${reservation.pet.name}. You are paid in full (reference ${reservation.reference}), and your receipt is this email.`,
+            `Book a check-up with your own vet within ten days — that starts the 10-day health guarantee. The 2-year genetic guarantee and our lifetime take-back are in your contract.`,
+            `Thank you for choosing us. Send us a photo any time; we love seeing them grow up.`,
+          ],
+        });
 
         await audit(admin.id, "reservation.balance_confirmed", reservation.id, {
           balanceCents: money.balanceCents,
@@ -392,12 +450,14 @@ export async function reservationAction(
           };
         }
 
-        // Releasing the puppy is the point of both actions — a cancelled
-        // reservation that leaves a dog PENDING takes it off the market for
-        // nobody.
-        await db.$transaction([
-          db.reservation.update({
-            where: { id: reservation.id },
+        // Release the puppy only if THIS reservation was the one holding it.
+        // Cancelling a reservation that never got a deposit used to flip the
+        // puppy to AVAILABLE unconditionally — relisting a dog that had
+        // already been sold to someone else.
+        const wasHolding = reservation.state === "DEPOSIT_PAID";
+        const released = await db.$transaction(async (tx) => {
+          const moved = await tx.reservation.updateMany({
+            where: { id: reservation.id, state: reservation.state },
             data: {
               state: target,
               cancelledAt: target === "CANCELLED" ? new Date() : undefined,
@@ -406,12 +466,37 @@ export async function reservationAction(
                 ? [reservation.notes, data.reason].filter(Boolean).join("\n\n")
                 : reservation.notes,
             },
-          }),
-          db.pet.update({
-            where: { id: reservation.pet.id },
+          });
+          if (moved.count === 0) return null;
+          if (!wasHolding) return false;
+          const pet = await tx.pet.updateMany({
+            where: { id: reservation.pet.id, status: "PENDING" },
             data: { status: "AVAILABLE", holdUntil: null },
-          }),
-        ]);
+          });
+          return pet.count > 0;
+        });
+        if (released === null) {
+          return {
+            ok: false,
+            error: "This reservation changed while you were looking at it. Refresh and try again.",
+          };
+        }
+
+        await sendBuyerUpdate({
+          to: reservation.buyerEmail,
+          subject:
+            target === "REFUNDED"
+              ? `Your deposit has been refunded · ${reservation.reference}`
+              : `Your reservation has been cancelled · ${reservation.reference}`,
+          buyerName: reservation.buyerName,
+          paragraphs: [
+            target === "REFUNDED"
+              ? `We have refunded your ${formatCurrency(reservation.depositCents)} deposit for ${reservation.pet.name} (reference ${reservation.reference}). Depending on your bank it can take a few working days to show.`
+              : `Your reservation for ${reservation.pet.name} (reference ${reservation.reference}) has been cancelled.`,
+            ...(data.reason ? [data.reason] : []),
+            `If this is a surprise or you would like another puppy, reply to this email or call ${KENNEL.phone}.`,
+          ],
+        });
 
         await audit(admin.id, `reservation.${data.action}`, reservation.id, {
           reason: data.reason ?? null,
@@ -421,7 +506,9 @@ export async function reservationAction(
         return {
           ok: true,
           state: target,
-          message: `${RESERVATION_STATE_LABEL[target]}. ${reservation.pet.name} is back on the available list.`,
+          message: released
+            ? `${RESERVATION_STATE_LABEL[target]}. ${reservation.pet.name} is back on the available list.`
+            : `${RESERVATION_STATE_LABEL[target]}. ${reservation.pet.name}'s listing was not changed.`,
         };
       }
     }
@@ -439,7 +526,36 @@ function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Short status email to the buyer at each step after the details. */
+async function sendBuyerUpdate(input: {
+  to: string;
+  subject: string;
+  buyerName: string;
+  paragraphs: string[];
+}) {
+  const text = [
+    `Hello ${input.buyerName},`,
+    ``,
+    ...input.paragraphs.flatMap((p) => [p, ""]),
+    `${KENNEL.name} · ${KENNEL.phone}`,
+  ].join("\n");
+  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;color:#11110F;line-height:1.6">
+      <p>Hello ${escapeHtml(input.buyerName)},</p>
+      ${input.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+      <p style="color:#5C5A53;font-size:14px">${escapeHtml(KENNEL.name)} · ${escapeHtml(KENNEL.phone)}</p>
+    </div>`;
+  // Never blocks the state change: the money is already recorded.
+  await sendEmail({
+    to: input.to,
+    subject: input.subject,
+    html,
+    text,
+    replyTo: KENNEL.inboxEmail,
+  }).catch((err) => console.error("[reservations] buyer email failed", err));
 }
 
 async function sendDetailsEmail(input: {

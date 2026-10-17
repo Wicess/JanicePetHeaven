@@ -4,68 +4,91 @@ import type { Metadata } from "next";
 import { ArrowRight, Heart, Stethoscope, Users } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
+import { KENNEL } from "@/lib/kennel";
+import { db } from "@/lib/db";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About our French Bulldog, Cavapoo & Poodle breeding program",
   description:
-    "How we breed, what we test for, and why every claim on this site links to the body that issued it.",
+    "How we raise French Bulldog, Cavapoo and Poodle puppies at home: the health tests every parent passes, our guarantees, and nationwide delivery.",
+  alternates: { canonical: "/about" },
 };
 
 const VALUES = [
   {
-    icon: Heart,
-    title: "Match before paperwork",
-    body: "We start every adoption with a real conversation, not a 14-page form. The form comes later, and it's short.",
+    icon: Stethoscope,
+    title: "Tested before every mating",
+    body: "Every parent is health tested for the problems its breed is known for — heart, eyes, knees, hips, and a full DNA panel — and results come from the testing body, not from us.",
   },
   {
-    icon: Stethoscope,
-    title: "Medical first, always",
-    body: "Every dog gets a full vet visit, vaccines, sterilization, and a microchip before placement. No surprise bills, no surprise diagnoses.",
+    icon: Heart,
+    title: "The downsides, up front",
+    body: "Each breed page lists what that breed will need from you, including the parts other listings leave out. We would rather lose a sale than surprise a family.",
   },
   {
     icon: Users,
-    title: "Foster-led",
-    body: "Most of our dogs live in foster homes — not kennels. The notes you read on a profile come from someone who's slept next to that dog.",
+    title: "For the dog's whole life",
+    body: "A 10-day health guarantee, a 2-year genetic guarantee, and a lifetime take-back: if you can ever no longer keep the dog, they come back to us at no fee.",
   },
 ];
 
-export default function AboutPage() {
+// Dynamic like the other pages that read the DB, so builds never need it.
+export const dynamic = "force-dynamic";
+
+// The stock photo this page used showed a cat, on a dog breeder's About page.
+const FALLBACK_PHOTO =
+  "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1600&q=90";
+
+export default async function AboutPage() {
+  // One of our own puppies, not a stock image.
+  const photo = await db.petMedia.findFirst({
+    where: { type: "PHOTO", isPrimary: true, pet: { status: "AVAILABLE" } },
+    orderBy: { pet: { createdAt: "desc" } },
+    select: { url: true, pet: { select: { name: true, breedPrimary: true } } },
+  });
+
   return (
     <main className="grain flex-1">
       <PageHero
-        eyebrow="Our story"
-        title="A kinder way to find"
-        accent="your dog."
-        description="We run four small breed programs from our home. Every parent is health tested before a mating, every puppy leaves with a written guarantee, and we would rather lose a sale than place a dog in a home that was never told the truth."
+        eyebrow="About us"
+        title="A small, licensed breeder of French Bulldogs, Cavapoos and"
+        accent="Poodles."
+        description="We raise three breeds in our home, health test every parent before a mating, and deliver puppies to all 50 states. Every puppy leaves with a written guarantee, and we would rather lose a sale than place a dog in a home that was never told the truth."
       />
 
       <section className="container py-16 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-              How we got here
+              How we breed
             </span>
             <h2 className="mt-4 font-display text-4xl leading-tight tracking-tight md:text-5xl">
-              Three years of dogs, fosters, and {""}
-              <em className="italic text-terracotta">spreadsheets.</em>
+              Three breeds, raised at {""}
+              <em className="italic text-terracotta">home.</em>
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-ink-muted">
-              We started small — pulling dogs from overcrowded municipal
-              shelters in Central Texas and placing them in foster homes
-              while we found their people. We&apos;re still small. But the
-              system around it has gotten better, faster, and a lot less
-              paper.
+              Our French Bulldog, Cavapoo and Poodle puppies are born and raised
+              in our home in {KENNEL.postal.addressLocality},{" "}
+              {KENNEL.postal.addressRegion}, not a kennel block. We keep the
+              list to three breeds on purpose: testing every parent properly
+              before a mating is not something you can do across a dozen.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-              Today we serve adopters across the U.S., partner with rescues
-              and municipal shelters, and provide medical care for dogs no
-              shelter could afford to keep alive.
+              We hold USDA Class A licence #{KENNEL.usdaLicence} and{" "}
+              {KENNEL.statePermit}. Puppies go home to all 50 states — driven
+              to the door by one of us, or flown in the cabin with a flight
+              nanny — and never as cargo.
             </p>
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-cream-200 shadow-[0_30px_60px_-30px_rgba(17,17,15,0.25)]">
             <Image
-              src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1600&q=90"
-              alt="Foster home with two dogs"
+              src={photo?.url ?? FALLBACK_PHOTO}
+              alt={
+                photo
+                  ? `${photo.pet.name}, one of our ${photo.pet.breedPrimary ?? ""} puppies`.replace("  ", " ")
+                  : "A puppy at home"
+              }
               fill
               sizes="(max-width: 1024px) 100vw, 45vw"
               className="object-cover"
@@ -100,48 +123,33 @@ export default function AboutPage() {
 
       <section className="border-t border-ink/10">
         <div className="container py-16 md:py-24">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-display text-4xl tracking-tight md:text-5xl">
-              Want to help?
-            </h2>
-          </div>
+          <h2 className="font-display text-4xl tracking-tight md:text-5xl">
+            Looking for a puppy?
+          </h2>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                href: "/foster",
-                title: "Become a foster",
-                body: "Open your home for a few weeks at a time. We cover food and vet care.",
-              },
-              {
-                href: "/volunteer",
-                title: "Volunteer",
-                body: "Walking, transport, photography, events, admin. Two hours or twenty.",
-              },
-              {
-                href: "/donate",
-                title: "Donate",
-                body: "Every dollar covers vaccines, surgery, or a few extra days of foster care.",
-              },
-            ].map((card) => (
-              <li key={card.href}>
+            {BREED_PROGRAMS.map((b) => (
+              <li key={b.slug}>
                 <Link
-                  href={card.href}
+                  href={`/breeds/${b.slug}`}
                   className="group flex h-full flex-col rounded-3xl border border-ink/10 bg-cream-50 p-7 transition hover:-translate-y-0.5 hover:border-ink/30"
                 >
                   <h3 className="font-display text-2xl tracking-tight">
-                    {card.title}
+                    {b.breed} puppies
                   </h3>
-                  <p className="mt-2 flex-1 text-ink-muted">{card.body}</p>
+                  <p className="mt-2 flex-1 text-ink-muted">{b.tagline}</p>
                   <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium underline-offset-4 group-hover:underline">
-                    Learn more <ArrowRight className="h-4 w-4" />
+                    Health testing, size &amp; costs <ArrowRight className="h-4 w-4" />
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-12 text-center">
+          <div className="mt-12 flex flex-wrap justify-center gap-3">
+            <Link href="/adopt">
+              <Button size="lg">See available puppies</Button>
+            </Link>
             <Link href="/contact">
-              <Button size="lg">Get in touch</Button>
+              <Button size="lg" variant="outline">Get in touch</Button>
             </Link>
           </div>
         </div>

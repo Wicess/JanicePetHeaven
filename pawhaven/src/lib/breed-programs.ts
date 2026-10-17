@@ -1,5 +1,5 @@
 /**
- * The four breed programs we run.
+ * The breed programs we run: French Bulldog, Cavapoo and Poodle.
  *
  * This is the single source of truth for breed-level copy — the category strip
  * on /adopt, the breed hub pages, and the honest "before you reserve" block on
@@ -40,7 +40,7 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
     goodWithKids: "YES",
     goodWithDogs: "YES",
     goodWithCats: "YES",
-    priceRangeCents: [320000, 395000],
+    priceRangeCents: [440000, 717500],
     parentHealthTests: [
       "OFA cardiac",
       "OFA patella",
@@ -59,7 +59,7 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
       },
       {
         title: "Flying",
-        body: "No airline will carry a Frenchie in cargo and most refuse the cabin. Plan for ground transport if you relocate.",
+        body: "A Frenchie must never fly cargo — the breed is banned from it for good reason. Ours travel by road or in the cabin with a flight nanny, and the same rule applies if you relocate later.",
       },
       {
         title: "Water",
@@ -75,6 +75,104 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
       },
     ],
   },
+  {
+    slug: "cavapoo",
+    breed: "Cavapoo",
+    label: "Cavapoo",
+    tagline: "Cavalier King Charles × Poodle — soft, people-obsessed, and high-maintenance in the coat.",
+    size: "SMALL",
+    energyLevel: "MEDIUM",
+    goodWithKids: "YES",
+    goodWithDogs: "YES",
+    goodWithCats: "YES",
+    priceRangeCents: [245000, 450000],
+    parentHealthTests: [
+      "OFA cardiac (echocardiogram)",
+      "OFA eyes (CAER)",
+      "OFA patella",
+      "OFA hips",
+      "Embark DNA panel incl. Episodic Falling, Curly Coat/Dry Eye and PRA-prcd",
+    ],
+    realityCheck: [
+      {
+        title: "Hearts",
+        body: "The Cavalier side carries mitral valve disease, the breed's leading cause of death. We echo-test Cavalier parents every year, but no breeder can rule it out — budget for annual heart checks from age five.",
+      },
+      {
+        title: "Not hypoallergenic",
+        body: "No dog is. F1B puppies (75% Poodle) usually shed least, F1s vary within the same litter. If allergies are the deciding factor, meet the puppy before you commit.",
+      },
+      {
+        title: "Grooming",
+        body: "A professional groom every 6–8 weeks ($70–$120 each) plus brushing several times a week. Skip it and the coat mats to the skin.",
+      },
+      {
+        title: "Being alone",
+        body: "Bred as companions on both sides, Cavapoos struggle with long days alone. If the house is empty 9–5, plan for a dog walker or daycare.",
+      },
+      {
+        title: "Size varies",
+        body: "\"Toy\" and \"mini\" are estimates from the parents' weights. An adult Cavapoo can land anywhere from 8 to 25 lb.",
+      },
+      {
+        title: "Lifetime cost",
+        body: "Budget $1,500–$2,600 a year after purchase, with grooming the largest single line.",
+      },
+    ],
+  },
+  {
+    slug: "poodle",
+    breed: "Poodle",
+    label: "Poodle",
+    tagline: "Toy and Miniature Poodles — sharp, athletic, and nothing like the show-ring cliché.",
+    size: "SMALL",
+    energyLevel: "HIGH",
+    goodWithKids: "WITH_TRAINING",
+    goodWithDogs: "YES",
+    goodWithCats: "YES",
+    priceRangeCents: [350000, 480000],
+    parentHealthTests: [
+      "OFA patella",
+      "OFA eyes (CAER)",
+      "OFA Legg-Calvé-Perthes",
+      "OFA hips",
+      "Embark DNA panel incl. PRA-prcd",
+    ],
+    realityCheck: [
+      {
+        title: "Brains need work",
+        body: "Poodles rank among the most trainable breeds, and a bored one invents its own jobs — barking, chewing, escaping. Plan on training and puzzle work every day, not just walks.",
+      },
+      {
+        title: "Grooming",
+        body: "The coat grows continuously. A professional clip every 4–6 weeks ($65–$110) and daily brushing if you keep it long.",
+      },
+      {
+        title: "Toys are fragile",
+        body: "A Toy Poodle under 6 lb can break a leg jumping off a sofa or being dropped by a child. With children under six we usually recommend a Miniature.",
+      },
+      {
+        title: "Teeth",
+        body: "Small Poodles crowd their teeth. Daily brushing and a professional cleaning every year or two are normal, not optional.",
+      },
+      {
+        title: "Long-lived",
+        body: "Toy and Miniature Poodles commonly live 14–17 years. That is a commitment well past most puppy plans.",
+      },
+      {
+        title: "Lifetime cost",
+        body: "Budget $1,400–$2,400 a year after purchase, mostly grooming and dental care.",
+      },
+    ],
+  },
+];
+
+/**
+ * Programs we no longer run. Off the public site — no hub, no nav entry, no
+ * schema — but kept so the seed scripts that build their demo litters still
+ * resolve. Their old /breeds URLs 308 to /breeds (see next.config.ts).
+ */
+export const RETIRED_BREED_PROGRAMS: BreedProgramMeta[] = [
   {
     slug: "labrador-retriever",
     breed: "Labrador Retriever",

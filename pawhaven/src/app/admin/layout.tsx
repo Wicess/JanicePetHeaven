@@ -6,7 +6,7 @@ import { AdminDrawer } from "@/components/admin/admin-drawer";
 import { DatastoreUnavailable } from "@/components/admin/datastore-unavailable";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · PawHaven Admin" },
+  title: { default: "Admin", template: "%s · PetBuddHub Admin" },
   robots: { index: false, follow: false },
 };
 
