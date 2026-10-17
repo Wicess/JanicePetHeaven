@@ -5,7 +5,7 @@ import { KENNEL } from "@/lib/kennel";
 export const metadata: Metadata = {
   title: "Accessibility statement",
   description:
-    "PetBuddHub's commitment to building a website that works for everyone.",
+    "PetBuddyHub's commitment to building a website that works for everyone.",
   alternates: { canonical: "/accessibility" },
 };
 

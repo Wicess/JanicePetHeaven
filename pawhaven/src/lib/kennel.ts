@@ -18,7 +18,7 @@
  * email and PDF picks up an edit without a deploy.
  */
 export const KENNEL_DEFAULTS = {
-  legalName: "PetBuddHub LLC",
+  legalName: "PetBuddyHub LLC",
   usdaLicence: "43-A-0912",
   statePermit: "NC kennel permit #NC-1188",
   phone: "(704) 555-0188",
@@ -67,12 +67,12 @@ export function applyKennelSettings(
 }
 
 export const KENNEL = {
-  name: "PetBuddHub",
+  name: "PetBuddyHub",
   get legalName() {
     return live.legalName;
   },
-  domain: "petbuddhub.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://petbuddhub.com",
+  domain: "petbuddyhub.com",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://petbuddyhub.com",
 
   get address() {
     const p = live.postal;
@@ -135,9 +135,9 @@ export const KENNEL = {
   publishPrices: true,
 
   // Enquiries land here; the buyer is copied on their own pack.
-  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "puppies@petbuddhub.com",
-  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddHub <puppies@petbuddhub.com>",
-  fraudEmail: "fraud@petbuddhub.com",
+  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "puppies@petbuddyhub.com",
+  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <puppies@petbuddyhub.com>",
+  fraudEmail: "fraud@petbuddyhub.com",
 
   /**
    * Profiles that are genuinely ours — Google Business Profile, Instagram,
@@ -160,7 +160,7 @@ export const KENNEL = {
    * to a typeset wordmark, which is why no placeholder is set here — a dark
    * logo on a dark band reads as a broken document.
    */
-  logoFile: "petbuddhub-logo-light.png",
+  logoFile: "petbuddyhub-logo-light.png",
 };
 
 /**

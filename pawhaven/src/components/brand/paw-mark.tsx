@@ -1,9 +1,9 @@
 /**
- * The PetBuddHub mark: a paw on a teal tile, its main pad drawn as a heart.
+ * The PetBuddyHub mark: a paw on a teal tile, its main pad drawn as a heart.
  *
  * Plain SVG with no hooks or classes so the same artwork renders in the
  * header (React), the favicon/app icon and the share cards (next/og's
- * ImageResponse), and as public/brand/petbuddhub-mark.svg.
+ * ImageResponse), and as public/brand/petbuddyhub-mark.svg.
  */
 export const BRAND_COLORS = {
   tile: "#1F6A78", // teal

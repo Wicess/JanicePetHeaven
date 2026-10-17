@@ -71,14 +71,14 @@ export default async function BlogPostPage({ params }: PageProps) {
     dateModified: post.updatedAt.toISOString(),
     author: {
       "@type": post.author ? "Person" : "Organization",
-      name: post.author?.name ?? "PetBuddHub",
+      name: post.author?.name ?? "PetBuddyHub",
     },
     // Points at the site-wide Organization node so engines join the article
     // to the same entity (with its logo, address and licence).
     publisher: {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "PetBuddHub",
+      name: "PetBuddyHub",
       logo: { "@type": "ImageObject", url: `${siteUrl}/icon` },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,

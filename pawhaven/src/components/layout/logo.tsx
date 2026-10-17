@@ -4,7 +4,7 @@ import { KENNEL } from "@/lib/kennel";
 import { PawMark } from "@/components/brand/paw-mark";
 
 /**
- * PetBuddHub logo: the paw mark plus the wordmark set in the site's display
+ * PetBuddyHub logo: the paw mark plus the wordmark set in the site's display
  * font (live text, not an image — crisp at any size and in the brand face,
  * which an <img> SVG cannot load).
  */
@@ -46,7 +46,7 @@ export function Wordmark({
         className,
       )}
     >
-      PetBudd<span className="text-terracotta">Hub</span>
+      PetBuddy<span className="text-terracotta">Hub</span>
     </span>
   );
 }

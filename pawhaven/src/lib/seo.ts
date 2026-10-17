@@ -8,7 +8,7 @@ import { BREED_PROGRAMS } from "@/lib/breed-programs";
  * This used to be a second, contradictory business: "AdoptSphere, Inc." of
  * Austin, TX, described as a rescue network. It fed every <title>, Open Graph
  * tag and Organization JSON-LD on the site, while every page a human read said
- * PetBuddHub of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
+ * PetBuddyHub of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
  * entity from exactly those signals, so we were telling them the wrong name,
  * the wrong business model and the wrong state. With proximity worth roughly
  * 55% of local ranking weight, being geo-located 1,100 miles from the premises
