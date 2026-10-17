@@ -79,7 +79,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
       name: "PetBuddyHub",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/icon` },
+      logo: { "@type": "ImageObject", url: `${siteUrl}/apple-icon` },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };

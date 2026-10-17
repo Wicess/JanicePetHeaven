@@ -341,7 +341,7 @@ export async function buildPuppyPackPdf(
   const balance = Math.max(0, pet.adoptionFeeCents - deposit);
   const rows: [string, string][] = [
     ["Reservation deposit — refundable for 14 days", formatCurrency(deposit)],
-    ["Balance, due at pickup and held in escrow", formatCurrency(balance)],
+    ["Balance, due at handover", formatCurrency(balance)],
     ["Vet exam, vaccinations, microchip, deworming", "Included"],
     ["Ground delivery to your door (optional)", "+$450"],
   ];
@@ -396,8 +396,8 @@ export async function buildPuppyPackPdf(
   y2 = drawSectionHeading(p2, "How reserving works", y2, fonts);
   const steps: [string, string][] = [
     [
-      "1. Apply",
-      "Free, about eight minutes. No card details and nothing is charged.",
+      "1. This information pack",
+      "Free. Read it at your own pace — nothing here asks you for money.",
     ],
     [
       "2. Video call",
@@ -405,15 +405,15 @@ export async function buildPuppyPackPdf(
     ],
     [
       "3. Reserve",
-      "You e-sign the contract, then pay a $500 deposit by card or bank. It is held in escrow and refundable for 14 days.",
+      "Deposit details come from our own email address and we confirm them with you by phone. Pay the $500 deposit by bank transfer, Zelle or cheque. It is refundable for 14 days.",
     ],
     [
-      "4. Vet & handover",
-      "An independent vet examines the puppy 72 hours before pickup, and you get that report before the balance is due.",
+      "4. Handover",
+      "Collect in person, or we deliver by road or with an in-cabin flight nanny — never cargo. The balance is due at handover and the microchip transfers to you.",
     ],
     [
       "5. After homecoming",
-      "We check in at 3 days, 3 weeks and 3 months, and we are reachable for the rest of the dog's life.",
+      "See your own vet within ten days to start the health guarantee. The 2-year genetic guarantee and lifetime take-back are in your contract.",
     ],
   ];
   for (const [title, body] of steps) {

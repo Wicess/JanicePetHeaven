@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { ProductCard } from "@/components/marketing/product-card";
 
 export const metadata: Metadata = {
-  title: "Shop",
+  title: "Puppy Supplies Shop",
   description:
     "Puppy supplies we use and recommend — collars, leashes, beds, bowls, toys and go-home starter kits for your new French Bulldog, Cavapoo or Poodle.",
   alternates: { canonical: "/shop" },

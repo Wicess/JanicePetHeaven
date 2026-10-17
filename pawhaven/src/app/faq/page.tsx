@@ -8,7 +8,7 @@ import { getBreedStats } from "@/lib/breed-stats";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Puppy buying FAQ — prices, health guarantee, delivery",
+  title: "Puppy FAQ: Prices, Health Guarantee, Delivery",
   description:
     "Before you buy a puppy: what the price includes, the health guarantee, refundable deposits, delivery to your state, and how to verify a breeder.",
   alternates: { canonical: "/faq" },

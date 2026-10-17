@@ -13,8 +13,10 @@ import { KENNEL } from "@/lib/kennel";
 export function VerificationBar() {
   const claims = [
     `USDA Class A licensed · Lic. #${KENNEL.usdaLicence}`,
-    "Identity-verified breeder",
-    "Payments held in escrow until pickup",
+    // Only claims that are true and checkable (an earlier version said
+    // payments were "held in escrow", which they are not).
+    "Delivered to all 50 states · never cargo",
+    "Refundable deposit · balance at handover",
   ];
 
   return (

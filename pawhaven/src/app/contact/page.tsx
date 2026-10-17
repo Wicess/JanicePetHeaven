@@ -5,7 +5,7 @@ import { ContactForm } from "@/app/contact/contact-form";
 import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
-  title: "Contact a French Bulldog, Cavapoo & Poodle breeder",
+  title: "Contact Us: Puppy Questions & Visits",
   description:
     "Ask about a puppy, book a visit or a live video call with the parents, or get a delivery quote to your state. Real people answer within one working day.",
   alternates: { canonical: "/contact" },

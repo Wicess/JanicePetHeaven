@@ -12,6 +12,12 @@ import { PetGallery } from "@/components/marketing/pet-gallery";
 import { PetCard } from "@/components/marketing/pet-card";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { PuppyReserveRail } from "@/components/marketing/puppy-reserve-rail";
+import { PuppyBreedFacts } from "@/components/marketing/puppy-breed-facts";
+import { PuppyTrustCards } from "@/components/marketing/puppy-trust-cards";
+import { PuppyVerification } from "@/components/marketing/puppy-verification";
+import { ReservationProcess } from "@/components/marketing/reservation-process";
+import { faqsForBreed } from "@/lib/breed-faqs";
+import { getBreedStats } from "@/lib/breed-stats";
 
 export const dynamic = "force-dynamic";
 
@@ -44,10 +50,18 @@ export async function generateMetadata({
   const sex = pet.sex === "FEMALE" ? "female" : pet.sex === "MALE" ? "male" : "";
   const age = pet.ageMonths != null ? formatPetAge(pet.ageMonths) : "";
   const traits = [sex, age && `${age} old`].filter(Boolean).join(", ");
+  // Title variant kept under ~60 chars: "Harmony — French Bulldog Puppy for
+  // Sale (Female, 2 mo)". The description carries the full wording.
+  const shortTraits = [
+    sex && sex[0].toUpperCase() + sex.slice(1),
+    pet.ageMonths != null ? `${pet.ageMonths} mo` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   const sold = pet.status === "ADOPTED";
   const title = sold
-    ? `${pet.name} — ${breed} puppy (homed)`
-    : `${pet.name} — ${breed} puppy for sale${traits ? ` (${traits})` : ""}`;
+    ? `${pet.name} — ${breed} Puppy (Homed)`
+    : `${pet.name} — ${breed} Puppy for Sale${shortTraits ? ` (${shortTraits})` : ""}`;
   const lead = [pet.color, traits].filter(Boolean).join(" · ");
   const description = (
     `${breed} puppy for sale: ${pet.name}${lead ? `, ${lead}` : ""}. Health-tested parents, vet records, ` +
@@ -153,6 +167,8 @@ export default async function PetProfilePage({ params }: PageProps) {
 
   const siteUrl = SITE.url;
   const program = programForBreed(pet.breedPrimary);
+  // For the price answer in the breed questions (prices are published).
+  const breedStats = await getBreedStats();
   const crumbsLd = breadcrumbJsonLd([
     { name: "Home", url: siteUrl },
     program
@@ -277,6 +293,26 @@ export default async function PetProfilePage({ params }: PageProps) {
               }}
             />
           </div>
+        </div>
+      </section>
+
+      {program ? (
+        <PuppyBreedFacts
+          petName={pet.name}
+          program={program}
+          faqs={faqsForBreed(program, breedStats.get(program.breed)).slice(0, 5)}
+        />
+      ) : null}
+
+      <section className="border-t border-ink/10 bg-cream-100">
+        <div className="container space-y-10 py-14 md:py-20">
+          <PuppyTrustCards petName={pet.name} />
+          <ReservationProcess petName={pet.name} />
+          <PuppyVerification
+            petName={pet.name}
+            microchipId={pet.microchipId}
+            program={program ?? undefined}
+          />
         </div>
       </section>
 

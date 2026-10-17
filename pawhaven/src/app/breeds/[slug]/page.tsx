@@ -36,7 +36,8 @@ export async function generateMetadata({
   if (!program) return {};
 
   // Nationwide delivery, so the title targets the breed query, not one state.
-  const title = `${program.breed} Puppies for Sale — Health-Tested, Delivered Nationwide`;
+  // ≤60 chars for the longest breed name, so results do not truncate it.
+  const title = `${program.breed} Puppies for Sale | Health-Tested, Nationwide`;
   const description =
     `${program.breed} puppies for sale from a USDA-licensed breeder: health-tested parents, vet records, ` +
     `written guarantee. Delivered to all 50 states, never as cargo.`;

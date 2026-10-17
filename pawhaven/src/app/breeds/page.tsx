@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 // A function, not a constant: the location is admin-editable.
 export function generateMetadata(): Metadata {
   return {
-    title: { absolute: "French Bulldog, Cavapoo & Poodle Breeder — Our Breed Programs" },
+    title: { absolute: "French Bulldog, Cavapoo & Poodle Breeder | Our Breeds" },
     description:
       `French Bulldogs, Cavapoos and Toy & Miniature Poodles, raised at home in ` +
       `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}. Every parent health tested; delivered to all 50 states.`,

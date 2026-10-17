@@ -14,7 +14,7 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "How buying a puppy works — reserve, deposit & delivery",
+  title: "How Buying a Puppy Works: Deposit & Delivery",
   description:
     "Every step of buying a puppy from us, from enquiry and live video call to deposit, vet checks and delivery to your state by ground or flight nanny.",
   alternates: { canonical: "/adoption-process" },
@@ -46,7 +46,7 @@ const STEPS = [
     n: "04",
     icon: FileSignature,
     title: "Reserve with a refundable deposit",
-    body: "E-sign the contract and pay the deposit. Change your mind within two weeks and it comes back in full.",
+    body: "Sign the contract and pay the deposit by bank transfer, Zelle or cheque. Change your mind within two weeks and it comes back in full.",
   },
   {
     n: "05",

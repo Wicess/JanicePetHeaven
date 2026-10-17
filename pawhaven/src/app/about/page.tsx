@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 
 export const metadata: Metadata = {
-  title: "About our French Bulldog, Cavapoo & Poodle breeding program",
+  title: "About Our Frenchie, Cavapoo & Poodle Program",
   description:
     "How we raise French Bulldog, Cavapoo and Poodle puppies at home: the health tests every parent passes, our guarantees, and nationwide delivery.",
   alternates: { canonical: "/about" },

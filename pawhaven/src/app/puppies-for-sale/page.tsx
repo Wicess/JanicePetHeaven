@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/puppies-for-sale" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/puppies-for-sale", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/puppies-for-sale", type: "website", images: ["/opengraph-image"] },
 };
 
 /** Census regions — a familiar way to scan 51 links. */

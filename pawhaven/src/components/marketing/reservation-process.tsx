@@ -9,35 +9,38 @@ import { DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
  * for exactly this — a seller who does not want money on first contact.
  */
 export function ReservationProcess({ petName }: { petName: string }) {
+  // The real sequence (FAQ, /apply, the admin reservation pipeline). An
+  // earlier version promised card payments in escrow, e-signing and a 72-hour
+  // independent vet exam — none of which exist.
   const steps = [
     {
       n: "01",
-      title: "Apply",
-      body: "Two minutes, free. Home setup, hours alone, other pets. No card required and nothing is charged.",
+      title: "Information pack",
+      body: `Free, by email in minutes: ${petName}'s price, both parents' health results, vet record and the contract.`,
       badge: "Free",
     },
     {
       n: "02",
       title: "Video call",
-      body: `A twenty-minute call where you meet ${petName} and their mother live. We ask you questions too — this goes both ways.`,
+      body: `Meet ${petName} and their mother live. We ask you questions too — this goes both ways.`,
       badge: "Free",
     },
     {
       n: "03",
       title: "Reserve",
-      body: `You e-sign the contract, then pay the reservation deposit by card or bank. It sits in escrow and is refundable for ${DEPOSIT_REFUND_DAYS} days.`,
-      badge: "Deposit · escrow",
+      body: `Deposit details come from our own email address and we confirm them with you by phone. Pay by bank transfer, Zelle or cheque — refundable for ${DEPOSIT_REFUND_DAYS} days.`,
+      badge: "Refundable deposit",
     },
     {
       n: "04",
-      title: "Vet & handover",
-      body: `Independent vet exam 72 hours before pickup. Collect in person, or we hand-deliver by road. The microchip transfers to you.`,
+      title: "Handover",
+      body: "Collect in person, or we deliver by road or with an in-cabin flight nanny — never cargo. The balance is due at handover and the microchip transfers to you.",
       badge: "Balance due",
     },
     {
       n: "05",
       title: "After homecoming",
-      body: "Check-ins at 3 days, 3 weeks and 3 months. 10-day health guarantee, 2-year genetic guarantee, lifetime take-back.",
+      body: "See your own vet within ten days to start the health guarantee. 2-year genetic guarantee and lifetime take-back.",
       badge: "Lifetime",
     },
   ];

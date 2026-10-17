@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   // The repo root (one level up) has its own package-lock.json, so Next
   // guessed that as the workspace root. Pin it to this app.
   outputFileTracingRoot: path.join(__dirname),
+  // Put <title>, description and canonical in <head> for every visitor, not
+  // just the bots Next recognises. Its default list misses AI crawlers
+  // (GPTBot, ClaudeBot, PerplexityBot…), which then got the title streamed
+  // into <body> after the page content — or not read at all.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

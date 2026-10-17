@@ -49,9 +49,9 @@ export function PuppyTrustCards({ petName }: { petName: string }) {
         </ul>
 
         <p className="mt-6 border-t border-ink/10 pt-5 text-sm leading-relaxed text-ink-muted">
-          {petName}&rsquo;s price, the deposit and every optional cost are set
-          out in full in the information pack — request it and it reaches your
-          inbox in a couple of minutes. Nothing is added later.
+          The price shown above is the price — {petName}&rsquo;s information
+          pack confirms it with the deposit and the delivery quote for your
+          address. Nothing is added later.
         </p>
       </div>
 

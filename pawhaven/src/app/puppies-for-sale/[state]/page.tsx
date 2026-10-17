@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Under ~155 characters so it is not truncated in results.
   const description =
     `Health-tested French Bulldog, Cavapoo & Poodle puppies for sale in ${state.name}` +
-    `${city2 ? ` — ${city1}, ${city2} & statewide` : ""}. ${method[0].toUpperCase()}${method.slice(1)}, never cargo.`;
+    `${city2 ? ` — ${city1}, ${city2} & more` : ""}. ${method[0].toUpperCase()}${method.slice(1)}, never cargo.`;
   const url = `/puppies-for-sale/${state.slug}`;
 
   return {

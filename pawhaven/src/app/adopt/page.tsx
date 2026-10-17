@@ -44,6 +44,8 @@ export async function generateMetadata({
     description: ADOPT_DESCRIPTION,
     url: "/adopt",
     type: "website",
+    // Own openGraph block drops the inherited site card; restore it.
+    images: ["/opengraph-image"],
   },
   };
 }
