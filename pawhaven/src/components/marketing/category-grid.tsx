@@ -116,6 +116,7 @@ export function CategoryGrid() {
 
         {/* Grid — staggered reveal on scroll-in */}
         <RevealStagger
+          as="ul"
           delay={0.07}
           amount={0.2}
           className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3"

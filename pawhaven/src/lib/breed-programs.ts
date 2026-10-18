@@ -9,6 +9,21 @@
 
 export type RealityCheck = { title: string; body: string };
 
+/**
+ * At-a-glance breed facts for the /breeds index. Ranges come from the AKC
+ * breed standards (height/weight limits) and published veterinary sources
+ * (lifespan) — see BREED_SOURCES. They describe the breed, not a promise
+ * about any one puppy.
+ */
+export type BreedProfile = {
+  origin: string;
+  height: string;
+  weight: string;
+  lifespan: string;
+  coat: string;
+  temperament: string[];
+};
+
 export type BreedProgramMeta = {
   slug: string;
   /** Exact value stored in Pet.breedPrimary — used for filtering. */
@@ -27,6 +42,7 @@ export type BreedProgramMeta = {
   parentHealthTests: string[];
   /** What a buyer must know before reserving. Deliberately unflattering. */
   realityCheck: RealityCheck[];
+  profile?: BreedProfile;
 };
 
 export const BREED_PROGRAMS: BreedProgramMeta[] = [
@@ -35,6 +51,14 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
     breed: "French Bulldog",
     label: "French Bulldog",
     tagline: "Small, funny, and far more delicate than the internet admits.",
+    profile: {
+      origin: "Paris, mid-1800s — toy bulldogs from England crossed with local ratters",
+      height: "11–13 in",
+      weight: "Under 28 lb (AKC limit)",
+      lifespan: "10–12 years",
+      coat: "Short and smooth; moderate seasonal shedding",
+      temperament: ["Playful", "Alert", "Adaptable"],
+    },
     size: "SMALL",
     energyLevel: "MEDIUM",
     goodWithKids: "YES",
@@ -80,6 +104,14 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
     breed: "Cavapoo",
     label: "Cavapoo",
     tagline: "Cavalier King Charles × Poodle — soft, people-obsessed, and high-maintenance in the coat.",
+    profile: {
+      origin: "Cavalier King Charles Spaniel × Poodle; popularised in Australia in the 1990s as the Cavoodle",
+      height: "10–15 in",
+      weight: "8–25 lb, set by the Poodle parent's size",
+      lifespan: "12–15 years",
+      coat: "Soft, wavy to curly; shedding varies by generation",
+      temperament: ["Affectionate", "Gentle", "People-focused"],
+    },
     size: "SMALL",
     energyLevel: "MEDIUM",
     goodWithKids: "YES",
@@ -125,6 +157,14 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
     breed: "Poodle",
     label: "Poodle",
     tagline: "Toy and Miniature Poodles — sharp, athletic, and nothing like the show-ring cliché.",
+    profile: {
+      origin: "Germany, as a water retriever; refined in France",
+      height: "Toy up to 10\u00a0in · Miniature 10–15\u00a0in",
+      weight: "Toy 4–6\u00a0lb · Miniature 10–15\u00a0lb",
+      lifespan: "Around 14 years, often longer",
+      coat: "Dense, curly single coat; very low shedding",
+      temperament: ["Intelligent", "Eager to learn", "Active"],
+    },
     size: "SMALL",
     energyLevel: "HIGH",
     goodWithKids: "WITH_TRAINING",
@@ -157,7 +197,7 @@ export const BREED_PROGRAMS: BreedProgramMeta[] = [
       },
       {
         title: "Long-lived",
-        body: "Toy and Miniature Poodles commonly live 14–17 years. That is a commitment well past most puppy plans.",
+        body: "Toy and Miniature Poodles typically live around 14 years and many go well beyond. That is a commitment well past most puppy plans.",
       },
       {
         title: "Lifetime cost",
@@ -322,3 +362,10 @@ export function programForBreed(
   if (!breedPrimary) return undefined;
   return BREED_PROGRAMS.find((b) => b.breed === breedPrimary);
 }
+
+/** Where the BreedProfile figures come from, shown under the /breeds index. */
+export const BREED_SOURCES: { label: string; url: string }[] = [
+  { label: "AKC breed standard: French Bulldog", url: "https://www.akc.org/dog-breeds/french-bulldog/" },
+  { label: "Poodle Club of America: AKC breed standard", url: "https://poodleclubofamerica.org/akc-breed-standard/" },
+  { label: "VetCompass: longevity of UK dog breeds", url: "https://www.rvc.ac.uk/vetcompass" },
+];

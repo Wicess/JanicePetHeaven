@@ -50,16 +50,20 @@ export function SavePetButton({
       aria-pressed={saved}
       aria-label={saved ? `Unsave ${petName}` : `Save ${petName}`}
       className={cn(
-        "grid h-10 w-10 place-items-center rounded-full bg-cream-50/85 backdrop-blur transition",
-        "hover:bg-cream-50",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+        "grid h-9 w-9 place-items-center rounded-full bg-cream-50 text-ink",
+        "shadow-[0_1px_2px_rgba(17,17,15,0.12)] transition-[transform,background-color] duration-200 ease-out",
+        "hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100",
+        // 44px touch target around a 36px control.
+        "relative before:absolute before:-inset-1 before:content-['']",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50",
+        "disabled:opacity-70",
         className,
       )}
     >
       <Heart
         className={cn(
-          "h-4 w-4 transition",
-          saved ? "fill-terracotta text-terracotta" : "text-ink",
+          "h-[17px] w-[17px] transition-colors duration-200",
+          saved ? "fill-terracotta text-terracotta" : "text-ink/80",
         )}
       />
     </button>

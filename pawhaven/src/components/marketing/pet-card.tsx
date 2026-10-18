@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Play } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { HoverVideo } from "@/components/marketing/hover-video";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
 import { cn, formatPetAge } from "@/lib/utils";
@@ -25,11 +24,16 @@ export interface PetCardData {
   isSaved?: boolean;
 }
 
-const statusBadge: Record<string, { label: string; className: string }> = {
-  AVAILABLE: { label: "Available", className: "bg-sage text-ink" },
-  PENDING: { label: "Reserved", className: "bg-cream-200 text-ink" },
-  ADOPTED: { label: "Homed", className: "bg-ink text-cream-50" },
+/* One quiet pill for every status; the dot carries the meaning, so the
+   label stays legible ink-on-cream over any photo. */
+const statusBadge: Record<string, { label: string; dot: string }> = {
+  AVAILABLE: { label: "Available", dot: "bg-teal" },
+  PENDING: { label: "Reserved", dot: "bg-terracotta" },
+  ADOPTED: { label: "Homed", dot: "bg-ink/50" },
 };
+
+const pill =
+  "inline-flex h-6 items-center gap-1.5 rounded-full bg-cream-50 px-2.5 text-[11px] font-semibold tracking-[0.01em] text-ink shadow-[0_1px_2px_rgba(17,17,15,0.12)]";
 
 const sizeLabel: Record<string, string> = {
   TOY: "Toy",
@@ -71,9 +75,11 @@ export function PetCard({
       // Hovering anywhere on the card drives the video preview — see HoverVideo.
       data-hover-root
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-cream-50 sm:rounded-[1.75rem]",
-        "border border-ink/5 transition-[transform,box-shadow,border-color]",
-        "active:scale-[0.99] hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.2)]",
+        "group flex h-full flex-col overflow-hidden rounded-2xl bg-cream-50",
+        "ring-1 ring-ink/[0.06] transition-[transform,box-shadow] duration-300 ease-out",
+        "hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-6px_rgba(17,17,15,0.18)] active:translate-y-0",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
+        "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className,
       )}
     >
@@ -91,7 +97,7 @@ export function PetCard({
             fill
             quality={90}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="grid h-full place-items-center text-ink-muted">
@@ -103,18 +109,15 @@ export function PetCard({
 
         <div className="absolute left-3 top-3 z-20 flex flex-wrap gap-1.5">
           {pet.status && statusBadge[pet.status] ? (
-            <Badge
-              variant="default"
-              className={statusBadge[pet.status].className}
-            >
+            <span className={pill}>
+              <span
+                aria-hidden
+                className={cn("h-1.5 w-1.5 rounded-full", statusBadge[pet.status].dot)}
+              />
               {statusBadge[pet.status].label}
-            </Badge>
+            </span>
           ) : null}
-          {pet.isHouseTrained ? (
-            <Badge variant="default" className="bg-cream-50 text-ink">
-              House-trained
-            </Badge>
-          ) : null}
+          {pet.isHouseTrained ? <span className={pill}>House-trained</span> : null}
         </div>
 
         {/* Tells the user there is more to see before they commit to a click. */}

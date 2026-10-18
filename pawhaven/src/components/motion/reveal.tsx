@@ -61,15 +61,19 @@ export function RevealStagger({
   className,
   amount = 0.2,
   once = true,
+  as = "div",
 }: {
   delay?: number;
   children: React.ReactNode;
   className?: string;
   amount?: number;
   once?: boolean;
+  /** "ul" when the children are <motion.li> — a div parent leaves them as stray bullets. */
+  as?: "div" | "ul";
 }) {
+  const Tag = as === "ul" ? motion.ul : motion.div;
   return (
-    <motion.div
+    <Tag
       initial="hidden"
       whileInView="show"
       viewport={{ once, amount }}
@@ -80,7 +84,7 @@ export function RevealStagger({
       className={className}
     >
       {children}
-    </motion.div>
+    </Tag>
   );
 }
 
