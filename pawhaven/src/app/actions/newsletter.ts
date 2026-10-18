@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardFormSubmission } from "@/lib/security";
+import { notify, maskEmail } from "@/lib/notify";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -35,7 +36,13 @@ export async function subscribeNewsletter(
   }
   const { email, source } = parsed.data;
 
+  let isNew = false;
   try {
+    const existing = await db.subscriber.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { unsubscribedAt: true },
+    });
+    isNew = !existing || existing.unsubscribedAt !== null;
     await db.subscriber.upsert({
       where: { email: email.toLowerCase() },
       update: {
@@ -51,6 +58,16 @@ export async function subscribeNewsletter(
   } catch {
     // Don't leak DB errors to anonymous users.
     return { ok: false, error: "Could not subscribe — please try again." };
+  }
+
+  if (isNew) {
+    notify({
+      title: "New newsletter subscriber",
+      message: `${maskEmail(email)}${source ? ` · from ${source}` : ""}`,
+      tags: ["envelope_with_arrow"],
+      priority: 2,
+      path: "/admin",
+    });
   }
 
   return { ok: true };

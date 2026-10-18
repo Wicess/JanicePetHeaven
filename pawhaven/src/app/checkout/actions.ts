@@ -6,6 +6,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { loadCart, clearCartCookie } from "@/lib/cart";
+import { notify, firstName } from "@/lib/notify";
+import { formatCurrency } from "@/lib/utils";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -117,6 +119,17 @@ export async function placeOrder(
       entityId: order.id,
       metadata: { number: order.number, totalCents: order.totalCents },
     },
+  });
+
+  const units = cart.items.reduce((n, i) => n + i.quantity, 0);
+  notify({
+    title: `New order ${order.number} — ${formatCurrency(order.totalCents)}`,
+    message: `${firstName(data.name)} in ${data.city}, ${data.state.toUpperCase()} · ${units} item${units === 1 ? "" : "s"}\n${cart.items
+      .map((i) => `${i.quantity}× ${i.productName}${i.variantName ? ` (${i.variantName})` : ""}`)
+      .join("\n")}`,
+    tags: ["package", "moneybag"],
+    priority: 4,
+    path: "/admin/shop",
   });
 
   await clearCartCookie();

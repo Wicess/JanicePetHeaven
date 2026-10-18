@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { notify, firstName } from "@/lib/notify";
 import { KENNEL } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
@@ -148,6 +149,16 @@ export async function requestPuppyPack(
     // have the enquiry when neither the database nor an inbox holds it.
     console.error("[puppy-pack] could not record enquiry", err);
   }
+
+  notify({
+    title: `New puppy enquiry — ${pet.name} (${pet.breedPrimary ?? "puppy"})`,
+    message: `${firstName(values.fullName)} · timeline: ${values.timeline}${
+      enquiryId ? "" : "\n⚠ NOT saved to the database — check the kennel inbox"
+    }`,
+    tags: ["dog"],
+    priority: enquiryId ? 4 : 5,
+    path: "/admin/enquiries",
+  });
 
   // Built after the lead is saved: a PDF failure used to return before the
   // write, losing the enquiry entirely. Now the lead is kept and the kennel
