@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin, can } from "@/lib/admin";
 import { petSchema, type PetValues } from "@/lib/pet-schema";
-import { destroyByUrl, destroyMany } from "@/lib/cloudinary";
+import { destroyByUrl, destroyMany } from "@/lib/storage";
 
 export type PetActionResult =
   | { ok: true; petId: string }
@@ -244,12 +244,12 @@ export async function deletePhoto(photoId: string) {
 
   await db.petMedia.delete({ where: { id: photoId } });
 
-  /* Drop the asset from Cloudinary too, otherwise deleting from the admin
-     leaves orphaned files accruing storage forever. Never throws — a failed
-     remote delete must not strand the row. */
-  const destroyed = await destroyByUrl(photo.url, photo.type);
-  if (!destroyed.deleted && destroyed.reason && destroyed.reason !== "not a Cloudinary URL") {
-    console.warn(`[cloudinary] ${photo.url} not removed: ${destroyed.reason}`);
+  /* Drop the file from R2 too, otherwise deleting from the admin leaves
+     orphaned files accruing storage forever. Never throws — a failed remote
+     delete must not strand the row. */
+  const destroyed = await destroyByUrl(photo.url);
+  if (!destroyed.deleted && destroyed.reason && destroyed.reason !== "not a storage URL") {
+    console.warn(`[storage] ${photo.url} not removed: ${destroyed.reason}`);
   }
 
   if (photo.isPrimary) {

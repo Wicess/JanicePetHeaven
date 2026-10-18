@@ -12,7 +12,7 @@ import { writeFileSync } from "node:fs";
 
 const prisma = new PrismaClient();
 const OUT = process.argv[2];
-const HOSTED = "res.cloudinary.com";
+const HOSTED = new URL(process.env.R2_PUBLIC_URL!).host;
 
 async function main() {
   const rows = await prisma.petMedia.findMany({
@@ -24,7 +24,7 @@ async function main() {
   const local = rows.filter((r) => !r.url.includes(HOSTED));
 
   console.log(`PetMedia rows  : ${rows.length}`);
-  console.log(`  on Cloudinary: ${hosted.length}`);
+  console.log(`  on R2        : ${hosted.length}`);
   console.log(`  still local  : ${local.length}`);
   local.slice(0, 40).forEach((r) => console.log(`   LOCAL  ${r.pet?.slug ?? "?"}  ${r.type}  ${r.url}`));
   if (local.length > 40) console.log(`   … and ${local.length - 40} more`);

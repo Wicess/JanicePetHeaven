@@ -54,7 +54,7 @@ async function main() {
 
     for (const m of excess) {
       const f = path.join(PUBLIC, m.url);
-      if (!m.url.includes("res.cloudinary.com") && existsSync(f)) {
+      if (!/^https?:\/\//.test(m.url) && existsSync(f)) {
         freed += (await stat(f)).size;
         await unlink(f).catch(() => {});
       }
