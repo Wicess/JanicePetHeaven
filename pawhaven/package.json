@@ -22,7 +22,8 @@
     "seed:poodles": "tsx --env-file=.env scripts/seed-poodles.ts",
     "seed:poms": "tsx --env-file=.env scripts/seed-poms.ts",
     "seed:cavapoos": "tsx --env-file=.env scripts/seed-cavapoos.ts",
-    "media:r2": "tsx --env-file=.env scripts/media-to-r2.ts"
+    "media:r2": "tsx --env-file=.env scripts/media-to-r2.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",
@@ -46,6 +47,7 @@
     "remark-gfm": "^4.0.1",
     "resend": "^6.18.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.34.5",
     "tailwind-merge": "^2.5.5",
     "ws": "^8.18.0",
     "zod": "^3.24.1"

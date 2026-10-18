@@ -1,6 +1,23 @@
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+import path from "node:path";
 import type { NextConfig } from "next";
 
+/* The image optimizer fetches every pet photo from the R2 bucket
+   server-side. Node tries each resolved address for only 250ms before moving
+   on; on a network with dead IPv6 and an IPv4 handshake slower than that,
+   every attempt is abandoned, /_next/image returns 500 and only photos already
+   in .next/cache/images appear. A second is still quick to fail over. */
+setDefaultAutoSelectFamilyAttemptTimeout(1000);
+
 const nextConfig: NextConfig = {
+  // The repo root (one level up) has its own package-lock.json, so Next
+  // guessed that as the workspace root. Pin it to this app.
+  outputFileTracingRoot: path.join(__dirname),
+  // Put <title>, description and canonical in <head> for every visitor, not
+  // just the bots Next recognises. Its default list misses AI crawlers
+  // (GPTBot, ClaudeBot, PerplexityBot…), which then got the title streamed
+  // into <body> after the page content — or not read at all.
+  htmlLimitedBots: /.*/,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
@@ -16,6 +33,43 @@ const nextConfig: NextConfig = {
     // but visibly sharper for hero photos and product shots.
     qualities: [75, 85, 90, 95],
     formats: ["image/avif", "image/webp"],
+  },
+  /* Retired breed programs. Their hubs may already be indexed or linked;
+     permanent redirects pass that equity to the breeds index instead of
+     leaving a 404. */
+  async redirects() {
+    return [
+      ...["labrador-retriever", "golden-retriever", "german-shepherd"].map(
+        (slug) => ({
+          source: `/breeds/${slug}`,
+          destination: "/breeds",
+          permanent: true,
+        }),
+      ),
+      // The old per-puppy application form led to no deposit step; every
+      // purchase now starts with the information-pack request.
+      {
+        source: "/apply/:slug",
+        destination: "/adopt/:slug/request",
+        permanent: true,
+      },
+      {
+        source: "/apply/:slug/:rest*",
+        destination: "/adopt/:slug/request",
+        permanent: true,
+      },
+      // Rescue-era sections, deleted: send old links and bookmarks somewhere
+      // useful instead of a 404.
+      ...["donate", "foster", "volunteer", "events"].flatMap((section) => [
+        { source: `/${section}`, destination: "/adopt", permanent: true },
+        { source: `/${section}/:path*`, destination: "/adopt", permanent: true },
+      ]),
+      ...["fosters", "volunteers", "events"].map((section) => ({
+        source: `/admin/${section}/:path*`,
+        destination: "/admin",
+        permanent: false,
+      })),
+    ];
   },
   experimental: {
     serverActions: {

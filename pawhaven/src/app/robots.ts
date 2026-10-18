@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/seo";
 
 /**
  * Crawlers that read the site to answer questions, rather than to build a
@@ -10,9 +11,9 @@ import type { MetadataRoute } from "next";
  * channel that traditional SEO cannot win back. Named explicitly rather than
  * left to the "*" rule so the decision is visible and easy to reverse.
  *
- * `llms.txt` is deliberately NOT used: Google has said on the record it does
- * not support it, ClaudeBot effectively ignores it, and OpenAI points to
- * robots.txt for crawler control.
+ * /llms.txt exists but is not relied on: Google has said it does not use it,
+ * and robots.txt is what crawlers actually obey. It is a free, consistent
+ * summary for the assistants and agents that do read it.
  */
 const AI_AGENTS = [
   "GPTBot",          // OpenAI, training + retrieval
@@ -42,14 +43,13 @@ const PRIVATE_PATHS = [
   "/cart",
   "/orders/",
   "/apply/",
-  "/donate/thanks",
+  "/design-system",
   // The enquiry form is a conversion step, not a landing page.
   "/adopt/*/request",
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = SITE.url;
 
   return {
     rules: [

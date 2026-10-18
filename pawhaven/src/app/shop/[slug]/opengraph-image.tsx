@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
-import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
+import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { formatCurrency } from "@/lib/utils";
 
-export const alt = "PawHaven product";
+export const alt = "PetBuddyHub product";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -20,15 +20,15 @@ export default async function ProductOgImage({ params }: Props) {
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow={`Shop · ${product?.category?.name ?? "PawHaven"}`}
-        title={product?.name ?? "PawHaven Shop"}
+        eyebrow={`Shop · ${product?.category?.name ?? "PetBuddyHub"}`}
+        title={product?.name ?? "PetBuddyHub Shop"}
         badge={
           product
             ? `From ${formatCurrency(product.basePriceCents)}`
             : undefined
         }
         metaLine={product?.shortDescription ?? undefined}
-        imageUrl={product?.images[0] ?? null}
+        imageUrl={await ogPhoto(product?.images[0])}
       />
     ),
     size,

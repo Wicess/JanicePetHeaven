@@ -13,18 +13,22 @@ import { KENNEL } from "@/lib/kennel";
 export function VerificationBar() {
   const claims = [
     `USDA Class A licensed · Lic. #${KENNEL.usdaLicence}`,
-    "Identity-verified breeder",
-    "Payments held in escrow until pickup",
+    // Only claims that are true and checkable (an earlier version said
+    // payments were "held in escrow", which they are not).
+    "Delivered to all 50 states · never cargo",
+    "Refundable deposit · balance at handover",
   ];
 
   return (
     <div className="bg-ink text-cream-50">
-      <div className="container flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
-        <ul className="flex flex-wrap items-center gap-x-7 gap-y-1">
+      {/* Below md it is one swipeable line rather than four stacked ones —
+          it was pushing every page's content ~120px down on a phone. */}
+      <div className="container flex items-center gap-x-8 gap-y-2 overflow-x-auto py-2.5 [scrollbar-width:none] md:flex-wrap md:justify-between md:overflow-visible md:py-3 [&::-webkit-scrollbar]:hidden">
+        <ul className="flex shrink-0 items-center gap-x-5 gap-y-1 md:flex-wrap md:gap-x-7">
           {claims.map((claim) => (
             <li
               key={claim}
-              className="flex items-center gap-1.5 text-[13px] font-medium tracking-wide"
+              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium tracking-wide md:text-[13px]"
             >
               <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0 text-sage" />
               {claim}
@@ -33,7 +37,7 @@ export function VerificationBar() {
         </ul>
         <Link
           href="/contact?topic=fraud"
-          className="text-[13px] font-semibold text-terracotta-light underline-offset-4 hover:underline"
+          className="shrink-0 whitespace-nowrap text-xs font-semibold text-terracotta-light md:text-[13px] underline-offset-4 hover:underline"
         >
           Report a suspicious listing →
         </Link>

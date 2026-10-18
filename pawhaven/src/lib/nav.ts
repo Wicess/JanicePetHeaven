@@ -18,7 +18,7 @@ export const primaryNav: NavGroup[] = [
     label: "Our breeds",
     href: "/breeds",
     featured: {
-      title: "Four breed programs",
+      title: "Three breed programs",
       description:
         "Health testing, honest downsides, and what each breed actually costs to keep.",
       href: "/breeds",
@@ -42,34 +42,24 @@ export const primaryNav: NavGroup[] = [
     },
     items: [
       {
-        label: "Available puppies",
+        label: "Puppies for sale",
         href: "/adopt",
-        description: "Every puppy ready for a new home.",
+        description: "Every puppy available right now.",
       },
       {
-        label: "Adoption process",
+        label: "Puppies by state",
+        href: "/puppies-for-sale",
+        description: "Delivered to all 50 states — driven or flight nanny.",
+      },
+      {
+        label: "How buying works",
         href: "/adoption-process",
-        description: "Eight clear steps from first click to first day home.",
+        description: "Video call, reserve, vet check, delivery.",
       },
       {
-        label: "Apply to adopt",
+        label: "Reserve a puppy",
         href: "/apply",
-        description: "Multi-step application with autosave.",
-      },
-      {
-        label: "Become a foster",
-        href: "/foster",
-        description: "Open your home for a few weeks at a time.",
-      },
-      {
-        label: "Volunteer",
-        href: "/volunteer",
-        description: "Walking, transport, photography, events.",
-      },
-      {
-        label: "Events",
-        href: "/events",
-        description: "Adoption fairs and meet-and-greets near you.",
+        description: "Two minutes; the full information pack comes by email.",
       },
     ],
   },
@@ -106,10 +96,6 @@ export const primaryNav: NavGroup[] = [
       },
       { label: "Puppy care", href: "/blog/category/puppy-care" },
       { label: "Training", href: "/blog/category/training" },
-      {
-        label: "Rescue stories",
-        href: "/blog/category/rescue-stories",
-      },
       { label: "FAQ", href: "/faq" },
     ],
   },
@@ -124,41 +110,47 @@ export const primaryNav: NavGroup[] = [
   },
 ];
 
+/* Every page carries the footer, so these are the site's strongest internal
+   links: keyword-anchored, pointed at the pages built to rank. Rescue-era
+   links (Foster, Volunteer, Donate, Events) and empty shop categories were
+   spending that weight on pages no puppy buyer is looking for. */
 export const footerNav: { title: string; items: NavItem[] }[] = [
   {
-    title: "Adopt",
+    title: "Puppies for sale",
     items: [
-      { label: "Find a dog", href: "/adopt" },
-      { label: "Adoption process", href: "/adoption-process" },
-      { label: "Apply to adopt", href: "/apply" },
-      { label: "Foster", href: "/foster" },
-      { label: "Volunteer", href: "/volunteer" },
-      { label: "Events", href: "/events" },
+      ...BREED_PROGRAMS.map((b) => ({
+        label: `${b.breed} puppies`,
+        href: `/breeds/${b.slug}`,
+      })),
+      { label: "All available puppies", href: "/adopt" },
+      { label: "Puppies by state", href: "/puppies-for-sale" },
     ],
   },
   {
-    title: "Shop",
+    title: "Delivery",
     items: [
-      { label: "All products", href: "/shop" },
-      { label: "Collars & leashes", href: "/shop/category/collars-leashes" },
-      { label: "Beds & blankets", href: "/shop/category/beds-blankets" },
-      { label: "Toys & chews", href: "/shop/category/toys-chews" },
-      { label: "Starter kits", href: "/shop/category/starter-kits" },
+      { label: "Texas", href: "/puppies-for-sale/texas" },
+      { label: "Florida", href: "/puppies-for-sale/florida" },
+      { label: "California", href: "/puppies-for-sale/california" },
+      { label: "New York", href: "/puppies-for-sale/new-york" },
+      { label: "North Carolina", href: "/puppies-for-sale/north-carolina" },
+      { label: "All 50 states", href: "/puppies-for-sale" },
     ],
   },
   {
-    title: "Resources",
+    title: "Buying a puppy",
     items: [
-      { label: "Blog", href: "/blog" },
-      { label: "FAQ", href: "/faq" },
-      { label: "Donate", href: "/donate" },
+      { label: "How it works", href: "/adoption-process" },
+      { label: "Reserve a puppy", href: "/apply" },
+      { label: "FAQ & health guarantee", href: "/faq" },
+      { label: "Puppy guides", href: "/guides" },
+      { label: "Cost guides", href: "/guides#costs" },
     ],
   },
   {
-    title: "Organization",
+    title: "Company",
     items: [
       { label: "About us", href: "/about" },
-      { label: "Meet the team", href: "/team" },
       { label: "Contact", href: "/contact" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
@@ -168,12 +160,11 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
 ];
 
 export const commandSuggestions: NavItem[] = [
-  { label: "Find a dog", href: "/adopt" },
-  { label: "Apply to adopt", href: "/apply" },
-  { label: "Adoption process", href: "/adoption-process" },
-  { label: "Foster a dog", href: "/foster" },
-  { label: "Shop", href: "/shop" },
-  { label: "Donate", href: "/donate" },
+  { label: "Puppies for sale", href: "/adopt" },
+  { label: "Puppies by state", href: "/puppies-for-sale" },
+  { label: "Reserve a puppy", href: "/apply" },
+  { label: "How buying works", href: "/adoption-process" },
+  { label: "Puppy guides", href: "/guides" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];

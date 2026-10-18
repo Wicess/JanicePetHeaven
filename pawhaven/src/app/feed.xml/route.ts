@@ -24,7 +24,7 @@ function escapeXml(unsafe: string): string {
 
 export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "PawHaven";
+  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "PetBuddyHub";
 
   const posts = await db.blogPost.findMany({
     where: { status: "PUBLISHED" },
@@ -54,7 +54,7 @@ export async function GET() {
   <channel>
     <title>${escapeXml(siteName)} Journal</title>
     <link>${siteUrl}/blog</link>
-    <description>Adoption tips, puppy care, training, and rescue stories from ${escapeXml(siteName)}.</description>
+    <description>Puppy care, training, health and buying guides from ${escapeXml(siteName)}.</description>
     <language>en-us</language>
     <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />
     ${items}

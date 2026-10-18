@@ -1,12 +1,9 @@
 /**
  * Money constants for a puppy reservation.
  *
- * These figures are deliberately NOT rendered on any public page. The price,
- * the deposit and the optional extras are disclosed in the information pack
- * the visitor requests by email, so the enquiry form is what gates them.
- * Consequently the only places allowed to import these are the PDF builder and
- * the confirmation email — if you find yourself importing them into a page
- * component, that is the bug.
+ * Prices are public (KENNEL.publishPrices): each puppy page shows its price
+ * and this deposit. Delivery is still quoted per puppy in the information
+ * pack, because it depends on the buyer's address.
  */
 
 /** Refundable reservation deposit, in cents. */

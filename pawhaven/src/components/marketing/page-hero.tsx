@@ -31,7 +31,8 @@ export function PageHero({
         ) : null}
         <h1
           className={cn(
-            "mt-6 font-display text-5xl leading-[0.95] tracking-tight md:text-7xl",
+            // Fluid on phones: a flat 48px ran long titles to 7 lines at 360px.
+            "mt-6 font-display text-[clamp(2.25rem,10vw,3rem)] leading-[0.98] tracking-tight sm:text-5xl sm:leading-[0.95] md:text-7xl",
             align === "center" ? "mx-auto max-w-4xl" : "max-w-4xl",
           )}
         >

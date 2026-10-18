@@ -150,12 +150,41 @@ export default async function RequestPackPage({ params }: PageProps) {
           </aside>
 
           <div>
-            <PuppyPackForm
-              petSlug={pet.slug}
-              petName={pet.name}
-              breed={pet.breedPrimary ?? "dog"}
-              realityCheck={program?.realityCheck}
-            />
+            {/* A reserved or sold puppy cannot start a new sale. The action
+                refuses it too; this just says so before the visitor types. */}
+            {pet.status === "AVAILABLE" ? (
+              <PuppyPackForm
+                petSlug={pet.slug}
+                petName={pet.name}
+                breed={pet.breedPrimary ?? "dog"}
+                realityCheck={program?.realityCheck}
+              />
+            ) : (
+              <div className="rounded-3xl border border-ink/10 bg-cream-50 p-6 text-center sm:p-8">
+                <p className="font-display text-2xl tracking-tight">
+                  {pet.name} has been reserved.
+                </p>
+                <p className="mt-2 text-sm text-ink-muted">
+                  Another family has a deposit on {pet.name}. Have a look at
+                  the puppies available now, or join the waitlist for the next
+                  litter.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <Link
+                    href="/adopt"
+                    className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-cream-50 transition hover:bg-ink-soft"
+                  >
+                    See available puppies
+                  </Link>
+                  <Link
+                    href={`/contact?subject=${encodeURIComponent(`Waitlist — ${pet.breedPrimary ?? "puppy"}`)}`}
+                    className="inline-flex h-11 items-center rounded-full border border-ink/15 px-5 text-sm font-medium transition hover:border-ink/40"
+                  >
+                    Join the waitlist
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

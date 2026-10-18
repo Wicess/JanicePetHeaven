@@ -1,71 +1,61 @@
 import Link from "next/link";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { KENNEL } from "@/lib/kennel";
+import { PawMark } from "@/components/brand/paw-mark";
 
-const FULL = "/brand/pawhaven-logo.png";
-const MARK = "/brand/pawhaven-mark.png";
-
-const FULL_W = 674;
-const FULL_H = 462;
-const MARK_W = 265;
-const MARK_H = 448;
-
+/**
+ * PetBuddyHub logo: the paw mark plus the wordmark set in the site's display
+ * font (live text, not an image — crisp at any size and in the brand face,
+ * which an <img> SVG cannot load).
+ */
 export function Logo({
   className,
   short,
+  tone = "dark",
 }: {
   className?: string;
   /** When true, renders only the icon mark (no wordmark). */
   short?: boolean;
+  /** "light" for use on dark backgrounds (the footer). */
+  tone?: "dark" | "light";
 }) {
-  if (short) {
-    return (
-      <Link
-        href="/"
-        aria-label="PawHaven home"
-        className={cn("inline-flex items-center", className)}
-      >
-        <Image
-          src={MARK}
-          alt="PawHaven"
-          width={MARK_W}
-          height={MARK_H}
-          priority
-          className="h-9 w-auto"
-        />
-      </Link>
-    );
-  }
-
   return (
     <Link
       href="/"
-      aria-label="PawHaven home"
-      className={cn("inline-flex items-center", className)}
+      aria-label={`${KENNEL.name} home`}
+      className={cn("inline-flex min-h-10 items-center gap-2.5", className)}
     >
-      <Image
-        src={FULL}
-        alt="PawHaven"
-        width={FULL_W}
-        height={FULL_H}
-        priority
-        className="h-9 w-auto md:h-10"
-      />
+      <PawMark size={36} />
+      {short ? null : <Wordmark tone={tone} />}
     </Link>
   );
 }
 
-/**
- * Standalone mark, useful for badges, social, and OG cards.
- */
+export function Wordmark({
+  tone = "dark",
+  className,
+}: {
+  tone?: "dark" | "light";
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "font-display text-[1.35rem] font-semibold leading-none tracking-tight md:text-2xl",
+        tone === "light" ? "text-cream-50" : "text-ink",
+        className,
+      )}
+    >
+      PetBuddy<span className="text-terracotta">Hub</span>
+    </span>
+  );
+}
+
+/** Standalone mark, useful for badges and small placements. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <Image
-      src={MARK}
-      alt="PawHaven"
-      width={MARK_W}
-      height={MARK_H}
-      className={cn("h-9 w-auto", className)}
-    />
+    <span className={cn("inline-flex", className)}>
+      <PawMark size={36} title={KENNEL.name} />
+    </span>
   );
 }

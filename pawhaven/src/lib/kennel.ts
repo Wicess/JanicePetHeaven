@@ -10,14 +10,77 @@
  * launch. Publishing a licence number you do not hold is a federal problem,
  * not a cosmetic one.
  */
-export const KENNEL = {
-  name: "PawHaven",
-  legalName: "PawHaven Kennels LLC",
-  domain: "pawhaven.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://pawhaven.com",
-
-  address: "1140 Ridge Hollow Road, Waxhaw, NC 28173",
+/**
+ * The details an admin can change in /admin/settings (stored in the
+ * KennelSettings table). These are the fallbacks used until a value is saved
+ * there. `live` holds the current values: lib/kennel-settings.ts refreshes it
+ * from the database, and the getters on KENNEL below read it, so every page,
+ * email and PDF picks up an edit without a deploy.
+ */
+export const KENNEL_DEFAULTS = {
+  legalName: "PetBuddyHub LLC",
+  usdaLicence: "43-A-0912",
+  statePermit: "NC kennel permit #NC-1188",
   phone: "(704) 555-0188",
+  postal: {
+    streetAddress: "1140 Ridge Hollow Road",
+    addressLocality: "Waxhaw",
+    addressRegion: "NC",
+    postalCode: "28173",
+    addressCountry: "US",
+  },
+};
+
+type EditableKennel = typeof KENNEL_DEFAULTS;
+
+let live: EditableKennel = KENNEL_DEFAULTS;
+
+/** Called by lib/kennel-settings.ts with the saved row (nulls = default). */
+export function applyKennelSettings(
+  row: {
+    legalName?: string | null;
+    usdaLicence?: string | null;
+    statePermit?: string | null;
+    phone?: string | null;
+    streetAddress?: string | null;
+    addressLocality?: string | null;
+    addressRegion?: string | null;
+    postalCode?: string | null;
+  } | null,
+) {
+  const d = KENNEL_DEFAULTS;
+  const pick = (v: string | null | undefined, fallback: string) =>
+    v && v.trim() ? v.trim() : fallback;
+  live = {
+    legalName: pick(row?.legalName, d.legalName),
+    usdaLicence: pick(row?.usdaLicence, d.usdaLicence),
+    statePermit: pick(row?.statePermit, d.statePermit),
+    phone: pick(row?.phone, d.phone),
+    postal: {
+      streetAddress: pick(row?.streetAddress, d.postal.streetAddress),
+      addressLocality: pick(row?.addressLocality, d.postal.addressLocality),
+      addressRegion: pick(row?.addressRegion, d.postal.addressRegion),
+      postalCode: pick(row?.postalCode, d.postal.postalCode),
+      addressCountry: "US",
+    },
+  };
+}
+
+export const KENNEL = {
+  name: "PetBuddyHub",
+  get legalName() {
+    return live.legalName;
+  },
+  domain: "petbuddyhub.com",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://petbuddyhub.com",
+
+  get address() {
+    const p = live.postal;
+    return `${p.streetAddress}, ${p.addressLocality}, ${p.addressRegion} ${p.postalCode}`;
+  },
+  get phone() {
+    return live.phone;
+  },
 
   /**
    * Structured address + coordinates for LocalBusiness schema.
@@ -26,32 +89,70 @@ export const KENNEL = {
    * real premises — not an approximation and not a different state. Get the
    * coordinates by dropping a pin on Google Maps at the actual address.
    */
-  postal: {
-    streetAddress: "1140 Ridge Hollow Road",
-    addressLocality: "Waxhaw",
-    addressRegion: "NC",
-    postalCode: "28173",
-    addressCountry: "US",
+  get postal() {
+    return live.postal;
   },
   // PLACEHOLDER — approximate centre of Waxhaw, NC, not the premises.
   geo: { latitude: 34.9246, longitude: -80.7434 },
 
-  /** Where we will actually hand over or deliver a puppy. */
-  serviceArea: [
-    "North Carolina",
-    "South Carolina",
-    "Virginia",
-    "Georgia",
-    "Tennessee",
-  ],
+  /**
+   * Where we deliver: all 50 states and DC. The state pages under
+   * /puppies-for-sale/[state] are generated from src/lib/locations.ts and must
+   * only ever list places we genuinely ship to — narrowing delivery means
+   * removing states there, not just editing this sentence.
+   */
+  serviceArea: ["United States"],
+
+  /**
+   * How a puppy reaches a buyer. Read by the breed FAQs, the state pages and
+   * the LocalBusiness schema, so the delivery promise is stated once.
+   * Fees are quoted per puppy in the information pack, never on the site,
+   * because they move with fuel and airfare.
+   */
+  delivery: {
+    /** Straight-line miles under which we drive the puppy ourselves. */
+    groundMaxMiles: 600,
+    methods: {
+      pickup: "Collection in person at our home, by appointment",
+      ground:
+        "Accompanied ground delivery — a staff member drives the puppy to your door, with stops every 2–3 hours",
+      flightNanny:
+        "Flight nanny — a person flies with the puppy in the cabin, under the seat in front, and hands over at your nearest major airport",
+    },
+    /** Never cargo: it is the riskiest way to move a puppy and brachycephalic breeds die in it. */
+    neverCargo: true,
+  },
+
+  /**
+   * Whether prices appear in public pages and structured data.
+   *
+   * Off: each puppy's price goes out only in the emailed information pack (the
+   * enquiry funnel this site was built around). On: breed FAQs state the live
+   * price range and each puppy's Product schema carries its price — which is
+   * what AI answers to "how much does a Cavapoo cost" quote, and what Google
+   * requires for product rich results. A business decision, so one switch.
+   */
+  publishPrices: true,
 
   // Enquiries land here; the buyer is copied on their own pack.
-  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "puppies@pawhaven.com",
-  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PawHaven <puppies@pawhaven.com>",
-  fraudEmail: "fraud@pawhaven.com",
+  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "puppies@petbuddyhub.com",
+  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <puppies@petbuddyhub.com>",
+  fraudEmail: "fraud@petbuddyhub.com",
 
-  usdaLicence: "43-A-0912",
-  statePermit: "NC kennel permit #NC-1188",
+  /**
+   * Profiles that are genuinely ours — Google Business Profile, Instagram,
+   * Facebook, TikTok, AKC Marketplace, Good Dog. Empty until confirmed: each
+   * one strengthens the entity search and AI engines resolve, but a wrong one
+   * merges us with someone else.
+   */
+  sameAs: [] as string[],
+
+  get usdaLicence() {
+    return live.usdaLicence;
+  },
+  get statePermit() {
+    return live.statePermit;
+  },
 
   /**
    * Relative to /public/brand/. The PDF header is near-black, so this must be
@@ -59,8 +160,8 @@ export const KENNEL = {
    * to a typeset wordmark, which is why no placeholder is set here — a dark
    * logo on a dark band reads as a broken document.
    */
-  logoFile: "pawhaven-logo-light.png",
-} as const;
+  logoFile: "petbuddyhub-logo-light.png",
+};
 
 /**
  * Placeholder details that must not reach production.
@@ -81,6 +182,6 @@ const PLACEHOLDERS: [string, string][] = [
 
 export function unreplacedKennelPlaceholders(): string[] {
   return PLACEHOLDERS.filter(
-    ([key, value]) => (KENNEL as Record<string, unknown>)[key] === value,
+    ([key, value]) => (KENNEL as unknown as Record<string, unknown>)[key] === value,
   ).map(([key]) => key);
 }

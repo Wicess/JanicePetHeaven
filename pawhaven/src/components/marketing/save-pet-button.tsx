@@ -50,7 +50,7 @@ export function SavePetButton({
       aria-pressed={saved}
       aria-label={saved ? `Unsave ${petName}` : `Save ${petName}`}
       className={cn(
-        "grid h-9 w-9 place-items-center rounded-full bg-cream-50/85 backdrop-blur transition",
+        "grid h-10 w-10 place-items-center rounded-full bg-cream-50/85 backdrop-blur transition",
         "hover:bg-cream-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
         className,

@@ -979,3 +979,20 @@ model Reservation {
   @@index([refundDeadlineAt])
   @@index([buyerEmail])
 }
+
+/// The business's registration and contact details, editable in
+/// /admin/settings. One row (id "default"). Any field left null falls back to
+/// the value in src/lib/kennel.ts, so the site works before it is filled in.
+model KennelSettings {
+  id              String   @id @default("default")
+  legalName       String?
+  usdaLicence     String?
+  statePermit     String?
+  phone           String?
+  streetAddress   String?
+  addressLocality String?
+  addressRegion   String?
+  postalCode      String?
+  updatedById     String?
+  updatedAt       DateTime @updatedAt
+}

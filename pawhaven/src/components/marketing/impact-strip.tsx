@@ -49,7 +49,7 @@ export function ImpactStrip({ stats }: { stats: Stat[] }) {
       <div className="container relative py-8 md:py-10">
         <RevealStagger
           delay={0.08}
-          className="grid grid-cols-2 gap-x-6 gap-y-7 sm:gap-x-8 lg:grid-cols-4 lg:divide-x lg:divide-cream-50/15"
+          className="grid grid-cols-2 gap-x-6 gap-y-7 sm:gap-x-8 md:grid-cols-4 md:gap-x-0 md:divide-x md:divide-cream-50/15"
         >
           {stats.map((s, i) => {
             const Icon = ICONS[i] ?? Sparkles;
@@ -60,7 +60,8 @@ export function ImpactStrip({ stats }: { stats: Stat[] }) {
                 variants={revealItem}
                 className={
                   "relative flex flex-col gap-2 sm:gap-2.5" +
-                  (i > 0 ? " lg:pl-8 xl:pl-10" : "")
+                  (i > 0 ? " md:pl-5 lg:pl-8 xl:pl-10" : "") +
+                  (i < stats.length - 1 ? " md:pr-5 lg:pr-0" : "")
                 }
               >
                 {/* Icon + index row */}
@@ -79,7 +80,7 @@ export function ImpactStrip({ stats }: { stats: Stat[] }) {
                 </span>
 
                 {/* Big animated number */}
-                <span className="font-sans text-3xl font-extrabold leading-[1] tracking-tight text-cream-50 sm:text-4xl md:text-5xl">
+                <span className="font-sans text-3xl font-extrabold leading-[1] tracking-tight text-cream-50 sm:text-4xl lg:text-5xl">
                   {parsed ? (
                     <CountUp
                       to={parsed.num}

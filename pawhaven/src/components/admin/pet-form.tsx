@@ -287,23 +287,40 @@ export function PetForm({ pet }: { pet?: PetInitial }) {
 
       <Section title="Operations">
         <div className="grid gap-5 md:grid-cols-3">
+          {/* Typed in dollars, stored in cents. Prices are public now, and
+              "2500" meaning $25 was an easy way to list a puppy for $25. */}
           <Field
-            label="Adoption fee (cents)"
-            htmlFor="adoptionFeeCents"
-            hint="$25.00 = 2500"
+            label="Price (USD)"
+            htmlFor="priceDollars"
+            hint="Shown on the puppy page, e.g. 2500 = $2,500"
             error={merged("adoptionFeeCents", e.adoptionFeeCents?.message)}
           >
             <Input
-              id="adoptionFeeCents"
+              id="priceDollars"
               type="number"
-              inputMode="numeric"
-              {...register("adoptionFeeCents")}
+              inputMode="decimal"
+              min={0}
+              step="1"
+              defaultValue={
+                form.getValues("adoptionFeeCents")
+                  ? Number(form.getValues("adoptionFeeCents")) / 100
+                  : ""
+              }
+              onChange={(ev) => {
+                const dollars = Number.parseFloat(ev.target.value);
+                form.setValue(
+                  "adoptionFeeCents",
+                  Number.isFinite(dollars) ? Math.round(dollars * 100) : 0,
+                  { shouldDirty: true, shouldValidate: true },
+                );
+              }}
             />
+            <input type="hidden" {...register("adoptionFeeCents")} />
           </Field>
           <Field label="Microchip ID" htmlFor="microchipId">
             <Input id="microchipId" {...register("microchipId")} />
           </Field>
-          <Field label="Shelter city" htmlFor="shelterCity">
+          <Field label="City" htmlFor="shelterCity">
             <Input id="shelterCity" {...register("shelterCity")} />
           </Field>
         </div>

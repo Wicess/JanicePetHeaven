@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
-import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
+import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { programBySlug } from "@/lib/breed-programs";
 import { KENNEL } from "@/lib/kennel";
 
@@ -54,9 +54,9 @@ export default async function BreedOgImage({ params }: Props) {
         metaLine={
           program
             ? `Both parents: ${program.parentHealthTests.slice(0, 3).join(" · ")}`
-            : "Four breed programs"
+            : "French Bulldog · Cavapoo · Poodle"
         }
-        imageUrl={photo?.url ?? null}
+        imageUrl={await ogPhoto(photo?.url)}
       />
     ),
     size,

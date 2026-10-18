@@ -71,7 +71,7 @@ export function PetCard({
       // Hovering anywhere on the card drives the video preview — see HoverVideo.
       data-hover-root
       className={cn(
-        "group flex h-full flex-col rounded-[1.5rem] bg-cream-50 p-2 sm:rounded-[1.75rem] sm:p-3",
+        "group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-cream-50 sm:rounded-[1.75rem]",
         "border border-ink/5 transition-[transform,box-shadow,border-color]",
         "active:scale-[0.99] hover:-translate-y-1 hover:border-ink/10 hover:shadow-[0_30px_60px_-30px_rgba(17,17,15,0.2)]",
         className,
@@ -79,7 +79,8 @@ export function PetCard({
     >
       <div
         className={cn(
-          "relative aspect-[4/5] overflow-hidden rounded-[1rem] sm:rounded-[1.25rem]",
+          // Edge to edge: the card's overflow-hidden supplies the rounded top corners.
+          "relative aspect-[4/5] overflow-hidden",
           backdrop,
         )}
       >
@@ -141,7 +142,7 @@ export function PetCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 px-1 pb-1 pt-3 sm:gap-3 sm:px-2 sm:pb-2 sm:pt-4">
+      <div className="flex flex-1 flex-col gap-2.5 px-3 pb-3 pt-3 sm:gap-3 sm:px-4 sm:pb-4 sm:pt-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate font-display text-lg leading-tight tracking-tight sm:text-xl md:text-2xl">

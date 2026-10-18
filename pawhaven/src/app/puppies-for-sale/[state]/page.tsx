@@ -1,0 +1,418 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { Car, MapPin, Plane, ShieldCheck } from "lucide-react";
+import { db } from "@/lib/db";
+import { KENNEL } from "@/lib/kennel";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { faqJsonLd, type Faq } from "@/lib/breed-faqs";
+import { getBreedStats } from "@/lib/breed-stats";
+import {
+  CLIMATE_NOTES,
+  DELIVERY_STATES,
+  deliveryMethodFor,
+  milesFromKennel,
+  nearbyStates,
+  stateBySlug,
+  type DeliveryState,
+} from "@/lib/locations";
+import { toPetCardData } from "@/lib/pet-card-data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { PetCard } from "@/components/marketing/pet-card";
+import { VerificationBar } from "@/components/marketing/verification-bar";
+import { Button } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
+// Unknown slugs are a real 404, not a 200 "not found" page.
+export const dynamicParams = false;
+
+interface PageProps {
+  params: Promise<{ state: string }>;
+}
+
+export function generateStaticParams() {
+  return DELIVERY_STATES.map((s) => ({ state: s.slug }));
+}
+
+const BREED_LIST = "French Bulldog, Cavapoo & Poodle";
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { state: slug } = await params;
+  const state = stateBySlug(slug);
+  if (!state) return {};
+
+  const [city1, city2] = state.cities;
+  const method = deliveryMethodFor(state) === "ground" ? "driven to your door" : "flown in-cabin by flight nanny";
+  // Absolute: the query is "<breed> puppies for sale <state>", not our name.
+  const title = `${BREED_LIST} Puppies for Sale in ${state.name}`;
+  // Under ~155 characters so it is not truncated in results.
+  const description =
+    `Health-tested French Bulldog, Cavapoo & Poodle puppies for sale in ${state.name}` +
+    `${city2 ? ` — ${city1}, ${city2} & more` : ""}. ${method[0].toUpperCase()}${method.slice(1)}, never cargo.`;
+  const url = `/puppies-for-sale/${state.slug}`;
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website" },
+    twitter: { title, description },
+    other: {
+      "geo.region": `US-${state.abbr}`,
+      "geo.placename": state.name,
+    },
+  };
+}
+
+function stateFaqs(state: DeliveryState, method: "ground" | "flight", miles: number): Faq[] {
+  const { pickup, ground, flightNanny } = KENNEL.delivery.methods;
+  const airport = state.airports[0];
+  const city = state.cities[0];
+  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+
+  return [
+    {
+      question: `Do you sell puppies in ${state.name}?`,
+      answer:
+        `Yes. We deliver French Bulldog, Cavapoo and Poodle puppies anywhere in ${state.name}, including ` +
+        `${state.cities.join(", ")}. Every puppy is raised in our home in ${base}, comes from health-tested parents, ` +
+        `and leaves with a full vet record and a written health guarantee.`,
+    },
+    {
+      question: `How does a puppy get to ${city}?`,
+      answer:
+        method === "ground"
+          ? `${city} is about ${miles} miles from us in a straight line, so we drive. ${ground}. ` +
+            `If you would rather fly the last stretch or collect, either is possible.`
+          : `${city} is about ${miles} miles from us in a straight line, so the puppy flies. ${flightNanny} — ` +
+            `for ${state.name} that is usually ${airport.name} (${airport.code}). We never ship a puppy as air cargo.`,
+    },
+    {
+      question: `How much is puppy delivery to ${state.name}?`,
+      answer:
+        `The delivery fee depends on the method and the exact address, so we quote it per puppy in the information ` +
+        `pack you can request from any puppy's page — before you pay anything. ${pickup} is free.`,
+    },
+    ...(state.note
+      ? [{ question: `Is there anything special about getting a puppy to ${state.name}?`, answer: state.note }]
+      : []),
+    {
+      question: `Can I pick up my puppy instead of having it delivered to ${state.name}?`,
+      answer:
+        `Yes. ${pickup}, at our home in ${base}. Many buyers combine collection with meeting the parents; ` +
+        `we would rather you came if you can.`,
+    },
+    {
+      question: `Is it safe to buy a puppy online in ${state.name}?`,
+      answer:
+        `Only from a breeder you can verify. Ask for a live video call with the puppy and its mother, a licence number ` +
+        `you can look up, and payment details that come from the breeder's own domain and are confirmed by phone before ` +
+        `you send anything. We hold USDA licence #${KENNEL.usdaLicence}; our payment details only ever come from an ` +
+        `@${KENNEL.domain} address, and we confirm them on ${KENNEL.phone}.`,
+    },
+  ];
+}
+
+export default async function StatePage({ params }: PageProps) {
+  const { state: slug } = await params;
+  const state = stateBySlug(slug);
+  if (!state) notFound();
+
+  const [pets, stats] = await Promise.all([
+    db.pet.findMany({
+      where: { status: "AVAILABLE" },
+      include: { media: { orderBy: { sortOrder: "asc" } } },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+    getBreedStats(),
+  ]);
+
+  const miles = milesFromKennel(state);
+  const method = deliveryMethodFor(state);
+  const climate = CLIMATE_NOTES[state.climate];
+  const faqs = stateFaqs(state, method, miles);
+  const nearby = nearbyStates(state);
+  const totalAvailable = [...stats.values()].reduce((n, s) => n + s.count, 0);
+  const url = `${SITE.url}/puppies-for-sale/${state.slug}`;
+  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const [city1, ...otherCities] = state.cities;
+
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: `Puppy delivery to ${state.name}`,
+    serviceType: "Puppy sales and delivery",
+    description: `Health-tested French Bulldog, Cavapoo and Poodle puppies delivered to ${state.name}.`,
+    provider: { "@id": `${SITE.url}/#organization` },
+    areaServed: {
+      "@type": "State",
+      name: state.name,
+      containedInPlace: { "@type": "Country", name: "United States" },
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `Puppies for sale in ${state.name}`,
+      itemListElement: BREED_PROGRAMS.map((b) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Product",
+          name: `${b.breed} puppy`,
+          url: `${SITE.url}/breeds/${b.slug}`,
+        },
+      })),
+    },
+  };
+
+  return (
+    <main className="grain flex-1">
+      <JsonLd
+        id="state"
+        data={[
+          serviceLd,
+          faqJsonLd(faqs),
+          breadcrumbJsonLd([
+            { name: "Home", url: SITE.url },
+            { name: "Puppies for sale by state", url: `${SITE.url}/puppies-for-sale` },
+            { name: state.name, url },
+          ]),
+        ]}
+      />
+
+      <VerificationBar />
+
+      {/* The answer to "can I get one of these puppies in <state>" sits in the
+          first paragraph: answer engines weight a page's opening heavily. */}
+      <header className="border-b border-ink/10">
+        <div className="container py-10 md:py-16">
+          <nav aria-label="Breadcrumb" className="text-sm text-ink-muted">
+            <Link href="/" className="hover:text-ink">Home</Link>
+            <span className="mx-2" aria-hidden>/</span>
+            <Link href="/puppies-for-sale" className="hover:text-ink">By state</Link>
+            <span className="mx-2" aria-hidden>/</span>
+            <span>{state.name}</span>
+          </nav>
+
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2rem,6vw,4.5rem)] leading-[0.98] tracking-tight">
+            Puppies for sale in {state.name}
+          </h1>
+          <p className="mt-3 font-display text-xl tracking-tight text-terracotta-dark md:text-2xl">
+            French Bulldogs, Cavapoos &amp; Poodles, delivered to {city1}
+            {otherCities.length ? ` and across ${state.name}` : ""}
+          </p>
+
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft">
+            Yes — we deliver health-tested French Bulldog, Cavapoo and Poodle
+            puppies to {state.name}
+            {otherCities.length ? `, including ${state.cities.join(", ")}` : ""}.{" "}
+            {method === "ground"
+              ? `${city1} is about ${miles} miles from our home in ${base}, close enough that we drive your puppy to your door ourselves.`
+              : `${city1} is about ${miles} miles from our home in ${base}, so your puppy flies in the cabin with a flight nanny and is handed to you at ${state.airports[0].name} (${state.airports[0].code}).`}{" "}
+            Every puppy comes from OFA- and DNA-tested parents, with a full vet
+            record and a written health guarantee.
+          </p>
+
+          {state.note ? (
+            <p className="mt-5 max-w-3xl rounded-2xl border border-terracotta/30 bg-terracotta/[0.06] px-5 py-4 text-sm leading-relaxed text-ink-soft">
+              <strong className="font-semibold text-ink">Before you buy for {state.name}: </strong>
+              {state.note}
+            </p>
+          ) : null}
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/adopt">
+              <Button size="lg">See all {totalAvailable} available puppies</Button>
+            </Link>
+            <a href="#delivery">
+              <Button variant="outline" size="lg">How delivery works</Button>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* Facts as a table — extractable by crawlers and scannable by people. */}
+      <section className="border-b border-ink/10 bg-cream-50">
+        <div className="container py-12 md:py-16">
+          <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+            Delivery to {state.name} at a glance
+          </h2>
+          {/* Stacks label over value on phones (a forced min-width used to
+              cut the values off mid-word); a real table from sm up. */}
+          <div className="mt-8">
+            <table className="w-full border-collapse text-left">
+              <tbody className="text-sm md:text-base">
+                {[
+                  ["Distance", `About ${miles} miles from ${base} to ${city1} (straight line)`],
+                  ["How your puppy travels", method === "ground" ? "Driven by our staff, door to door" : "In the cabin with a flight nanny — never cargo"],
+                  ["Handover", method === "ground" ? `Your home, anywhere in ${state.name}` : state.airports.map((a) => `${a.name} (${a.code})`).join(" · ")],
+                  ["Cities we deliver to", `${state.cities.join(", ")} and everywhere else in ${state.name}`],
+                  ["Breeds available", BREED_PROGRAMS.map((b) => `${b.breed} (${stats.get(b.breed)?.count ?? 0})`).join(", ")],
+                  ["Climate to plan for", climate.label],
+                  ["Collect in person instead", `Yes, at our home in ${base}, by appointment`],
+                ].map(([label, value]) => (
+                  <tr key={label} className="block border-b border-cream-300 py-3 sm:table-row sm:py-0">
+                    <th scope="row" className="block text-xs font-medium uppercase tracking-wide text-ink-muted sm:table-cell sm:w-56 sm:py-3.5 sm:pr-6 sm:align-top sm:text-sm sm:normal-case sm:tracking-normal md:text-base">
+                      {label}
+                    </th>
+                    <td className="mt-1 block sm:mt-0 sm:table-cell sm:py-3.5 sm:align-top">{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {pets.length > 0 ? (
+        <section className="border-b border-ink/10">
+          <div className="container py-12 md:py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+                Puppies available for {state.name} now
+              </h2>
+              <Link href="/adopt" className="text-sm font-medium text-terracotta-dark underline-offset-4 hover:underline">
+                See all →
+              </Link>
+            </div>
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-6">
+              {pets.map((pet) => (
+                <li key={pet.slug}>
+                  <PetCard pet={toPetCardData(pet)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Breed-by-breed, with care notes for this state's climate — the
+          part of the page that is genuinely different in every state. */}
+      <section className="border-b border-ink/10 bg-cream-50">
+        <div className="container py-12 md:py-16">
+          <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+            Which breed suits {state.name}?
+          </h2>
+          <p className="mt-3 max-w-2xl text-ink-soft">
+            {climate.label} shape what each breed needs from you. What owners
+            in {state.name} should plan for:
+          </p>
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {BREED_PROGRAMS.map((b) => (
+              <li key={b.slug} className="flex flex-col rounded-3xl border border-ink/10 bg-cream-100 p-6 md:p-7">
+                <h3 className="font-display text-2xl tracking-tight">
+                  {b.breed} puppies in {state.name}
+                </h3>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {stats.get(b.breed)?.count ?? 0} available now
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+                  {climate.byBreed[b.slug]}
+                </p>
+                <Link
+                  href={`/breeds/${b.slug}`}
+                  className="mt-auto pt-5 text-sm font-medium text-terracotta-dark underline-offset-4 hover:underline"
+                >
+                  {b.breed} health testing, size &amp; costs →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="delivery" className="scroll-mt-24 border-b border-ink/10">
+        <div className="container py-12 md:py-16">
+          <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+            How we get your puppy to {state.name}
+          </h2>
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { icon: Car, title: "Ground delivery", body: KENNEL.delivery.methods.ground, on: method === "ground" },
+              { icon: Plane, title: "Flight nanny", body: KENNEL.delivery.methods.flightNanny, on: method === "flight" },
+              { icon: MapPin, title: "Collect in person", body: KENNEL.delivery.methods.pickup, on: false },
+            ].map(({ icon: Icon, title, body, on }) => (
+              <li
+                key={title}
+                className={
+                  "rounded-3xl border p-6 md:p-7 " +
+                  (on ? "border-ink bg-cream-50" : "border-ink/10")
+                }
+              >
+                <Icon className="h-5 w-5 text-teal-dark" aria-hidden />
+                <h3 className="mt-3 font-display text-xl tracking-tight">
+                  {title}
+                  {on ? (
+                    <span className="ml-2 align-middle font-mono text-[10px] uppercase tracking-[0.18em] text-teal-dark">
+                      Usual for {state.abbr}
+                    </span>
+                  ) : null}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{body}.</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 flex items-start gap-2 text-sm text-ink-muted">
+            <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-sage-dark" aria-hidden />
+            We never ship puppies as air cargo. Delivery fees are quoted per
+            puppy in the information pack, before you pay anything.
+          </p>
+          <p className="mt-3 text-sm">
+            <Link href="/guides/how-flight-nanny-puppy-delivery-works" className="font-medium text-terracotta-dark underline-offset-4 hover:underline">
+              How flight nanny delivery works
+            </Link>
+            <span className="mx-2 text-ink-muted" aria-hidden>·</span>
+            <Link href="/guides/how-to-avoid-puppy-scams" className="font-medium text-terracotta-dark underline-offset-4 hover:underline">
+              How to avoid puppy scams
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section id="faq" className="scroll-mt-24 border-b border-ink/10">
+        <div className="container py-12 md:py-16">
+          <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+            Buying a puppy in {state.name}: questions, answered
+          </h2>
+          <dl className="mt-8 max-w-4xl divide-y divide-cream-300 border-y border-cream-300">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="py-6">
+                <dt className="font-display text-xl tracking-tight md:text-2xl">{faq.question}</dt>
+                <dd className="mt-3 leading-relaxed text-ink-soft">{faq.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="bg-cream-50">
+        <div className="container py-12 md:py-16">
+          <h2 className="font-display text-2xl tracking-tight md:text-3xl">
+            Nearby states we deliver to
+          </h2>
+          <ul className="mt-6 flex flex-wrap gap-3">
+            {nearby.map((s) => (
+              <li key={s.slug}>
+                <Link
+                  href={`/puppies-for-sale/${s.slug}`}
+                  className="inline-flex rounded-full border border-ink/15 px-5 py-2.5 text-sm font-medium transition hover:border-ink"
+                >
+                  Puppies for sale in {s.name}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/puppies-for-sale"
+                className="inline-flex rounded-full px-5 py-2.5 text-sm font-medium text-terracotta-dark underline-offset-4 hover:underline"
+              >
+                All 50 states →
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  );
+}

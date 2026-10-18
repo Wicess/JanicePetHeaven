@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
-  Calendar,
-  HandHeart,
+  ClipboardList,
   Heart,
   PawPrint,
-  ShoppingBag,
-  Users,
+  Plane,
+  ShieldCheck,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { ArrowRight } from "lucide-react";
@@ -23,58 +23,61 @@ interface CategoryCard {
   accent: string;
 }
 
+/* Buyer paths, each a keyword-anchored link to a page built to rank for it.
+   The grid used to offer Foster, Volunteer, Donate and Events — a rescue's
+   menu on a breeder's homepage, and nothing a puppy buyer was looking for. */
 const CATEGORIES: CategoryCard[] = [
   {
-    href: "/adopt",
-    label: "Adopt a dog",
-    blurb: "Browse every dog in our U.S. network.",
-    cta: "Find a match",
+    href: "/breeds/french-bulldog",
+    label: "French Bulldog puppies",
+    blurb: "Smooth and fluffy coats, BOAS-graded parents.",
+    cta: "See Frenchies",
     icon: PawPrint,
     iconBg: "bg-terracotta/15",
     accent: "text-terracotta-dark",
   },
   {
-    href: "/foster",
-    label: "Foster a dog",
-    blurb: "Open your home for a few weeks.",
-    cta: "Become a foster",
-    icon: HandHeart,
+    href: "/breeds/cavapoo",
+    label: "Cavapoo puppies",
+    blurb: "Toy and mini, F1 and F1B, heart-tested lines.",
+    cta: "See Cavapoos",
+    icon: Heart,
     iconBg: "bg-teal/15",
     accent: "text-teal-dark",
   },
   {
-    href: "/volunteer",
-    label: "Volunteer",
-    blurb: "Walking, transport, photography, events.",
-    cta: "Sign up",
-    icon: Users,
+    href: "/breeds/poodle",
+    label: "Poodle puppies",
+    blurb: "Toy and Miniature, DNA-tested parents.",
+    cta: "See Poodles",
+    icon: Sparkles,
     iconBg: "bg-sage/40",
     accent: "text-sage-dark",
   },
   {
-    href: "/shop",
-    label: "Shop supplies",
-    blurb: "Curated gear that funds rescue.",
-    cta: "Visit the shop",
-    icon: ShoppingBag,
+    href: "/puppies-for-sale",
+    label: "Delivery to your state",
+    blurb: "Driven to your door or flown with a flight nanny.",
+    cta: "Find your state",
+    icon: Plane,
     iconBg: "bg-cream-200",
     accent: "text-ink",
   },
   {
-    href: "/donate",
-    label: "Donate",
-    blurb: "Cover vaccines, surgery, foster care.",
-    cta: "Give today",
-    icon: Heart,
+    href: "/adoption-process",
+    label: "How buying works",
+    blurb: "Video call, reserve, vet check, delivery.",
+    cta: "See the steps",
+    icon: ClipboardList,
     iconBg: "bg-terracotta-light/40",
     accent: "text-terracotta-dark",
   },
   {
-    href: "/events",
-    label: "Events",
-    blurb: "Adoption fairs, fundraisers, meet-ups.",
-    cta: "See upcoming",
-    icon: Calendar,
+    href: "/faq",
+    label: "Health guarantee & FAQ",
+    blurb: "What's included, deposits, and guarantees.",
+    cta: "Read the answers",
+    icon: ShieldCheck,
     iconBg: "bg-teal-soft",
     accent: "text-teal-dark",
   },
@@ -98,28 +101,29 @@ export function CategoryGrid() {
               Where to start
             </span>
             <h2 className="mt-2 font-display text-2xl leading-[1.05] tracking-tight sm:text-3xl md:text-4xl">
-              How can we help?
+              Find your puppy
             </h2>
           </div>
           <p className="max-w-md text-[13px] leading-relaxed text-ink-muted md:justify-self-end md:text-right">
-            Whether you&apos;re ready to adopt today or curious about
-            fostering, pick a path. We&apos;ll take it from there.
+            Start with a breed, check delivery to your state, or read how
+            buying a puppy from us works — from first video call to handover.
           </p>
         </div>
 
-        {/* Grid */}
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Grid — two up even on phones: six full-width cards stacked to
+            over a thousand pixels of scrolling before the first dog. */}
+        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3">
           {CATEGORIES.map((c, i) => (
             <li key={c.href}>
               <Link
                 href={c.href}
                 className={cn(
-                  "group relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-ink/10 bg-cream-50 p-4 transition",
+                  "group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-xl border border-ink/10 bg-cream-50 p-3.5 transition sm:gap-3 sm:p-4",
                   "hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-[0_22px_50px_-30px_rgba(17,17,15,0.22)] active:scale-[0.99]",
                 )}
               >
                 {/* Step index — top-right, mono */}
-                <span className="absolute right-3.5 top-3.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ink-muted/70">
+                <span className="absolute right-3 top-3 font-mono sm:right-3.5 sm:top-3.5 text-[9px] uppercase tracking-[0.2em] text-ink-muted/70">
                   {String(i + 1).padStart(2, "0")}
                 </span>
 
@@ -135,17 +139,17 @@ export function CategoryGrid() {
                 </span>
 
                 <div>
-                  <h3 className="font-display text-lg leading-tight tracking-tight">
+                  <h3 className="font-display text-[15px] leading-tight tracking-tight min-[400px]:text-base sm:text-lg">
                     {c.label}
                   </h3>
-                  <p className="mt-1 text-[13px] leading-snug text-ink-muted">
+                  <p className="mt-1 text-xs leading-snug text-ink-muted sm:text-[13px]">
                     {c.blurb}
                   </p>
                 </div>
 
                 <span
                   className={cn(
-                    "mt-auto inline-flex items-center gap-1 text-[13px] font-medium",
+                    "mt-auto inline-flex items-center gap-1 text-xs font-medium sm:text-[13px]",
                     c.accent,
                   )}
                 >

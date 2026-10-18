@@ -13,9 +13,10 @@ import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
 
 const NAV_LINKS = [
-  { label: "Adopt", href: "/adopt" },
-  { label: "Shop", href: "/shop" },
-  { label: "Stories", href: "/blog" },
+  { label: "Puppies for sale", href: "/adopt" },
+  { label: "Breeds", href: "/breeds" },
+  { label: "Delivery", href: "/puppies-for-sale" },
+  { label: "Guides", href: "/guides" },
   { label: "About", href: "/about" },
 ] as const;
 
@@ -61,7 +62,9 @@ export function SiteHeader({
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 transition-[background-color,backdrop-filter,border-color,box-shadow] duration-300",
+          // Safe-area padding keeps the bar clear of the phone's status bar
+          // (clock, battery, Wi-Fi), since the viewport uses viewport-fit=cover.
+          "sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,backdrop-filter,border-color,box-shadow] duration-300",
           scrolled
             ? "border-b border-ink/10 bg-cream-100/85 backdrop-blur-md"
             : "border-b border-transparent",
@@ -145,10 +148,10 @@ export function SiteHeader({
               ) : null}
             </Link>
 
-            <Link href="/donate" className="hidden md:inline-flex">
+            <Link href="/apply" className="hidden md:inline-flex">
               <Button variant="terracotta" size="sm" className="ml-2">
                 <Heart className="h-4 w-4" />
-                Donate
+                Reserve a puppy
               </Button>
             </Link>
 

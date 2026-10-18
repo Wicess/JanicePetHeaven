@@ -1,20 +1,38 @@
 import { ImageResponse } from "next/og";
-import { OgTemplate, OG_SIZE } from "@/components/seo/og-template";
-import { KENNEL } from "@/lib/kennel";
+import { db } from "@/lib/db";
+import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 
-export const alt = `${KENNEL.name} — health-tested puppies from a licensed breeder`;
+export const alt =
+  "Home buddies, very lovely — French Bulldog, Cavapoo & Poodle puppies for sale, delivered to all 50 states";
 export const size = OG_SIZE;
 export const contentType = "image/png";
+// Re-rendered hourly so the photo is always a puppy that is actually for sale.
+export const revalidate = 3600;
 
+/**
+ * Site-wide share card (homepage and any page without its own).
+ *
+ * The photo is one of our own puppies from the catalogue rather than stock:
+ * a share card is often the first image of the business someone sees, and a
+ * stock dog is exactly what a scam listing uses.
+ */
 export default async function OpengraphImage() {
+  const photo = await db.petMedia
+    .findFirst({
+      where: { type: "PHOTO", isPrimary: true, pet: { status: "AVAILABLE" } },
+      orderBy: { pet: { createdAt: "desc" } },
+      select: { url: true },
+    })
+    .catch(() => null);
+
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow="Adopt · Foster · Donate · United States"
-        title="A kinder way to find your dog."
-        badge="Find your match"
-        metaLine="Adoption made simple, across the U.S."
-        imageUrl="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1200&q=85"
+        eyebrow="French Bulldog · Cavapoo · Poodle"
+        title="Home buddies, very lovely."
+        badge="Puppies for sale"
+        metaLine="Health-tested parents · Delivered to all 50 states, never cargo"
+        imageUrl={await ogPhoto(photo?.url)}
       />
     ),
     size,

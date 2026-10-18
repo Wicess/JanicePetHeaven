@@ -5,8 +5,10 @@ import { ContactForm } from "@/app/contact/contact-form";
 import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Questions, feedback, or want to get involved? Drop us a line.",
+  title: "Contact Us: Puppy Questions & Visits",
+  description:
+    "Ask about a puppy, book a visit or a live video call with the parents, or get a delivery quote to your state. Real people answer within one working day.",
+  alternates: { canonical: "/contact" },
 };
 
 interface PageProps {
@@ -77,7 +79,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
 
             <div className="rounded-3xl border border-ink/10 bg-cream-50 p-6 text-sm text-ink-muted">
               <p className="font-display text-base tracking-tight text-ink">
-                Adoption questions?
+                Questions about a puppy?
               </p>
               <p className="mt-2">
                 Browsing our{" "}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { KENNEL } from "@/lib/kennel";
 import { getSession } from "@/lib/auth";
 import { Hero } from "@/components/marketing/hero";
 import { CategoryGrid } from "@/components/marketing/category-grid";
@@ -7,20 +8,24 @@ import { FeaturedPets } from "@/components/marketing/featured-pets";
 import { ImpactStrip } from "@/components/marketing/impact-strip";
 import { ShopGrid } from "@/components/marketing/shop-grid";
 import { EditorialGrid } from "@/components/marketing/editorial-grid";
-import { DonateCta } from "@/components/marketing/donate-cta";
-import { KENNEL } from "@/lib/kennel";
+import { DeliveryCta } from "@/components/marketing/delivery-cta";
+import { HomeFaq } from "@/components/marketing/home-faq";
 
 export const dynamic = "force-dynamic";
 
+/* Written for the query, not the brand: nobody searches our name yet, they
+   search the breed plus "puppies for sale". */
+const HOME_TITLE = "French Bulldog, Cavapoo & Poodle Puppies for Sale";
+const HOME_DESCRIPTION =
+  "Health-tested French Bulldog, Cavapoo & Poodle puppies from a licensed breeder. Delivered to all 50 states, never as cargo. Written health guarantee.";
+
 export const metadata: Metadata = {
-  title: "Adopt a dog in the United States",
-  description:
-    "A licensed breeder of French Bulldogs, Golden Retrievers, Labrador Retrievers and German Shepherds. Every parent health tested, every claim on this site verifiable, and the honest downsides of each breed published before you ever pay a deposit.",
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
-    title: `${KENNEL.name} — health-tested puppies from a licensed ${KENNEL.postal.addressRegion} breeder`,
-    description:
-      "Four health-tested breed programs. Meet any puppy on video before you commit, and read the parts other sites leave out.",
+    title: `${HOME_TITLE} — health-tested, delivered nationwide`,
+    description: HOME_DESCRIPTION,
     url: "/",
     type: "website",
     locale: "en_US",
@@ -128,22 +133,33 @@ export default async function Home() {
       : null,
   }));
 
+  /* True numbers only. The previous figures ("1,284 adoptions", "176 active
+     fosters across Texas") were invented for a rescue that does not exist. */
   const stats = [
-    { value: "1,284", label: "Adoptions", hint: "since 2021" },
-    { value: "92%", label: "Stay rate", hint: "after one year" },
-    { value: "176", label: "Active fosters", hint: "across Texas" },
-    { value: "$0", label: "Returns fee", hint: "always" },
+    { value: String(petCount), label: "Puppies available", hint: "right now" },
+    { value: "3", label: "Breeds", hint: "French Bulldog · Cavapoo · Poodle" },
+    { value: "50", label: "States we deliver to", hint: "by ground or flight nanny" },
+    { value: "2 yr", label: "Genetic guarantee", hint: "plus lifetime take-back" },
   ];
 
   return (
     <main className="flex-1">
-      <Hero petCount={petCount} deckPets={heroDeck} />
+      <Hero
+        petCount={petCount}
+        deckPets={heroDeck}
+        railPets={allPetCards}
+        location={{
+          city: KENNEL.postal.addressLocality,
+          region: KENNEL.postal.addressRegion,
+        }}
+      />
       <CategoryGrid />
       <FeaturedPets pets={petCards} />
       <ImpactStrip stats={stats} />
       <ShopGrid products={productCards} />
       <EditorialGrid posts={editorialPosts} />
-      <DonateCta />
+      <HomeFaq />
+      <DeliveryCta />
     </main>
   );
 }

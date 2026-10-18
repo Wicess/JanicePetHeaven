@@ -1,18 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Phone, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Phone } from "lucide-react";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
+import { ShareButton } from "@/components/marketing/share-button";
 import { CompatibilityGrid } from "@/components/marketing/compatibility-grid";
 import { KENNEL } from "@/lib/kennel";
-import { cn, formatPetAge } from "@/lib/utils";
+import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
+import { DEPOSIT_CENTS } from "@/lib/pricing";
 
 const statusMeta: Record<string, { label: string; live: boolean }> = {
   AVAILABLE: { label: "Available", live: true },
   PENDING: { label: "Reserved", live: false },
   ADOPTED: { label: "Already homed", live: false },
-  MEDICAL_HOLD: { label: "Medical hold", live: false },
-  FOSTERED: { label: "In foster home", live: false },
-  INTAKE: { label: "Just arrived", live: false },
+  // Historical enum names (the schema began as a rescue's); breeder labels.
+  MEDICAL_HOLD: { label: "Not ready yet", live: false },
+  FOSTERED: { label: "Reserved", live: false },
+  INTAKE: { label: "Coming soon", live: false },
 };
 
 export type ReserveRailPet = {
@@ -30,14 +32,16 @@ export type ReserveRailPet = {
   goodWithCats: string;
   status: string;
   microchipId: string | null;
+  priceCents: number;
   isSaved: boolean;
 };
 
 /**
  * Identity, the remaining attributes, and the calls to action.
  *
- * No figures appear here. Pricing is disclosed in the information pack the
- * visitor requests by email, so the enquiry form is the gate.
+ * The price shows when KENNEL.publishPrices is on. The button opens the
+ * information-pack request, which is where every sale starts: it records the
+ * lead the admin turns into a reservation and deposit.
  */
 export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
   const status = statusMeta[pet.status] ?? statusMeta.AVAILABLE;
@@ -92,8 +96,15 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
           ) : null}
         </p>
 
-        <h1 className="mt-5 font-display text-[clamp(3.5rem,8vw,6rem)] leading-[0.86] tracking-tight">
-          {pet.name}
+        {/* The name is the design; the line under it is what people search
+            ("cavapoo puppy for sale"). Both belong to the one H1. */}
+        <h1 className="mt-5">
+          <span className="block font-display text-[clamp(3.5rem,8vw,6rem)] leading-[0.86] tracking-tight">
+            {pet.name}
+          </span>
+          <span className="mt-3 block font-display text-xl tracking-tight text-ink-muted md:text-2xl">
+            {pet.breedPrimary ?? "Puppy"} puppy for sale
+          </span>
         </h1>
 
         {/*
@@ -135,7 +146,7 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
         >
           {specs.map((spec) => (
             <div key={spec.label} className="bg-cream-50 px-4 py-3.5">
-              <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted">
+              <dt className="font-mono text-[10px] uppercase sm:text-[11px] tracking-[0.18em] text-ink-muted">
                 {spec.label}
               </dt>
               <dd className="mt-1 truncate font-display text-lg tracking-tight">
@@ -154,17 +165,35 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
       </div>
 
       <div className="flex flex-col gap-3">
+        {KENNEL.publishPrices && pet.priceCents > 0 ? (
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 rounded-2xl border border-ink/10 bg-cream-50 px-5 py-4">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted sm:text-[11px]">
+                Price
+              </p>
+              <p className="mt-1 font-display text-3xl tracking-tight">
+                {formatCurrency(pet.priceCents)}
+              </p>
+            </div>
+            <p className="text-sm text-ink-muted">
+              {formatCurrency(DEPOSIT_CENTS)} refundable deposit · balance at
+              handover
+            </p>
+          </div>
+        ) : null}
+
         {available ? (
           /*
-           * One button, named after this puppy, pointing at /apply/[slug]
-           * because that is where adopting actually starts.
+           * One button, named after this puppy. It opens the information-pack
+           * request — the only path that creates a lead an admin can turn
+           * into a reservation (the old /apply form led nowhere).
            *
            * It is a styled Link rather than a <Button> inside one: a <button>
            * nested in an <a> is invalid HTML and gives the row two focus stops
            * for a single action.
            */
           <Link
-            href={`/apply/${pet.slug}`}
+            href={`/adopt/${pet.slug}/request`}
             className={cn(
               "group relative flex h-14 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full",
               "bg-ink font-medium text-cream-50",
@@ -187,21 +216,40 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
               aria-hidden
               className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-cream-50/10 transition-[left] duration-700 ease-out group-hover:left-[150%] motion-reduce:hidden"
             />
-            <span className="text-base tracking-tight">Adopt {pet.name}</span>
+            <span className="text-base tracking-tight">Reserve {pet.name}</span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none" />
           </Link>
+        ) : null}
+        {available ? (
+          <p className="text-center text-xs leading-relaxed text-ink-muted">
+            Step one is {pet.name}&rsquo;s free information pack — health
+            records, contract and how the deposit works, by email. Nothing to
+            pay yet.
+          </p>
         ) : (
           <div className="rounded-3xl bg-cream-200 p-6 text-center">
             <p className="font-medium">
               {pet.name} is {status.label.toLowerCase()}.
             </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Join the waitlist and we&rsquo;ll email you 48 hours before a
-              matching litter goes public.
+              Join the waitlist and we&rsquo;ll tell you when a matching litter
+              is ready.
             </p>
-            <Link href="/adopt" className="mt-4 inline-block">
-              <Button variant="outline">See available puppies</Button>
-            </Link>
+            {/* Styled links, not <Button> inside <Link> (invalid HTML). */}
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link
+                href={`/contact?subject=${encodeURIComponent(`Waitlist — ${pet.breedPrimary ?? "puppy"}`)}`}
+                className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-cream-50 transition hover:bg-ink-soft"
+              >
+                Join the waitlist
+              </Link>
+              <Link
+                href="/adopt"
+                className="inline-flex h-11 items-center rounded-full border border-ink/15 px-5 text-sm font-medium transition hover:border-ink/40"
+              >
+                See available puppies
+              </Link>
+            </div>
           </div>
         )}
 
@@ -216,9 +264,10 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
             />
             Save {pet.name}
           </span>
-          <span className="flex items-center gap-1.5 text-ink-soft">
-            <Share2 className="h-4 w-4" /> Share
-          </span>
+          <ShareButton
+            title={`${pet.name} — ${pet.breedPrimary ?? "puppy"} for sale`}
+            path={`/adopt/${pet.slug}`}
+          />
           <a
             href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
             className="flex items-center gap-1.5 text-ink-soft underline-offset-4 hover:underline"

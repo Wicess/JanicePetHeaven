@@ -42,7 +42,9 @@ export function NewsletterForm({ source }: { source?: string }) {
           placeholder="you@home.com"
           aria-label="Email address"
           autoComplete="email"
-          className="flex-1"
+          // sm:flex-1 only: in the stacked (column) layout flex-1 sets a zero
+          // height basis and squashed the field to 23px.
+          className="sm:flex-1"
           invalid={errored}
         />
         <Button type="submit" loading={pending}>

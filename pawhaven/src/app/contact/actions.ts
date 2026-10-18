@@ -3,6 +3,13 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardFormSubmission } from "@/lib/security";
+import { sendEmail } from "@/lib/email";
+import { KENNEL } from "@/lib/kennel";
+import { refreshKennelSettings } from "@/lib/kennel-settings";
+import {
+  contactAcknowledgementEmail,
+  contactNotificationEmail,
+} from "@/lib/emails/contact-enquiry";
 
 const schema = z.object({
   name: z.string().min(2, "Required"),
@@ -20,6 +27,7 @@ export async function submitContact(
   _prev: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
+  await refreshKennelSettings();
   const guard = await guardFormSubmission(formData, {
     scope: "contact",
     limit: { max: 5, window: "10m" },
@@ -41,15 +49,52 @@ export async function submitContact(
   }
   const data = parsed.data;
 
+  const email = data.email.toLowerCase();
+
   await db.contactMessage.create({
     data: {
       name: data.name,
-      email: data.email.toLowerCase(),
+      email,
       phone: data.phone || null,
       subject: data.subject || null,
       body: data.body,
     },
   });
+
+  /* The message is stored above, so the send is best-effort from here on. A
+     missing API key or a provider outage must not turn a message we already
+     hold into an error screen that makes the sender type it out again —
+     sendEmail reports failures rather than throwing, and the try/catch is the
+     belt to that braces. */
+  const enquiry = {
+    name: data.name,
+    email,
+    phone: data.phone || null,
+    subject: data.subject || null,
+    body: data.body,
+  };
+
+  try {
+    // Our copy — the lead. replyTo is the sender, so reply answers them.
+    await sendEmail({
+      to: KENNEL.inboxEmail,
+      subject: data.subject
+        ? `Contact form — ${data.subject} — ${data.name}`
+        : `Contact form — ${data.name}`,
+      ...contactNotificationEmail(enquiry),
+      replyTo: email,
+    });
+
+    // Their receipt. Replies come back to the shared inbox.
+    await sendEmail({
+      to: email,
+      subject: `We have your message — ${KENNEL.name}`,
+      ...contactAcknowledgementEmail(enquiry),
+      replyTo: KENNEL.inboxEmail,
+    });
+  } catch (err) {
+    console.error("[contact] email send failed", err);
+  }
 
   return { ok: true };
 }

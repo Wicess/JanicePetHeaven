@@ -3,16 +3,22 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Avatar } from "@/components/ui/avatar";
 
 export const metadata: Metadata = {
-  title: "Meet the team",
+  title: "Meet the breeders",
   description:
-    "The people who actually do this work. Foster coordinators, vets, drivers, photographers, and the occasional spreadsheet enthusiast.",
+    "The people who raise, test and deliver our French Bulldog, Cavapoo and Poodle puppies.",
+  alternates: { canonical: "/team" },
+  // Kept out of the index until it lists the real people who raise the
+  // puppies. Named staff (a vet above all) are trust signals search and AI
+  // engines weigh heavily, and the roster here came from the rescue-era
+  // template — publishing it as fact would be a liability, not a signal.
+  robots: { index: false, follow: true },
 };
 
 const TEAM = [
   {
     name: "Marisol Vega",
     role: "Founder & adoption director",
-    bio: "Started PawHaven in her living room in 2021. Believes a phone call beats a 14-page application.",
+    bio: "Started PetBuddyHub in her living room in 2021. Believes a phone call beats a 14-page application.",
   },
   {
     name: "Dr. Theo Carter",

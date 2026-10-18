@@ -3,6 +3,35 @@
 // background colors, padding, fontSize, and color — that's what next/og supports.
 
 import * as React from "react";
+import { KENNEL } from "@/lib/kennel";
+import { PawMark } from "@/components/brand/paw-mark";
+
+/**
+ * next/og cannot decode WebP, and every catalogue photo is a WebP in R2.
+ * Fetch it and re-encode as a JPEG cropped to the card's photo panel, inlined
+ * as a data URI. Returns null on any failure so the card still renders,
+ * just without the photo.
+ */
+export async function ogPhoto(url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const sharp = (await import("sharp")).default;
+    const jpeg = await sharp(Buffer.from(await res.arrayBuffer()))
+      .resize(1080, 1260, { fit: "cover", position: "attention" })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+/** The brand mark as inline SVG — next/og renders <svg> natively. */
+export function OgBrandMark({ size = 64 }: { size?: number }) {
+  return <PawMark size={size} />;
+}
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
@@ -56,7 +85,10 @@ export function OgTemplate({
               top: 0,
               bottom: 0,
               width: 200,
-              background: "linear-gradient(to right, #FAF7F2, transparent)",
+              // rgba, not "transparent": the renderer interpolates through
+              // transparent black and paints a grey band.
+              background:
+                "linear-gradient(to right, #FAF7F2, rgba(250,247,242,0))",
             }}
           />
         </div>
@@ -72,7 +104,8 @@ export function OgTemplate({
           position: "relative",
         }}
       >
-        {/* Logo wordmark */}
+        {/* Brand: the PetBuddyHub paw mark (inlined from
+            components/brand/paw-mark.tsx) and the name set in type. */}
         <div
           style={{
             display: "flex",
@@ -80,95 +113,17 @@ export function OgTemplate({
             gap: 14,
           }}
         >
-          <div
-            style={{
-              width: 78,
-              height: 56,
-              display: "flex",
-              position: "relative",
-            }}
-          >
-            {/* Wolf head outline ring */}
-            <div
-              style={{
-                position: "absolute",
-                top: 8,
-                left: 22,
-                width: 36,
-                height: 28,
-                borderRadius: "50% 50% 45% 45%",
-                background: "transparent",
-                border: "3px solid #0E4B57",
-                display: "flex",
-              }}
-            />
-            {/* Left ear */}
-            <div
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 22,
-                width: 11,
-                height: 16,
-                background: "#0E4B57",
-                borderRadius: "50% 30% 40% 40%",
-                transform: "rotate(-14deg)",
-                display: "flex",
-              }}
-            />
-            {/* Right ear */}
-            <div
-              style={{
-                position: "absolute",
-                top: 0,
-                right: 22,
-                width: 11,
-                height: 16,
-                background: "#0E4B57",
-                borderRadius: "30% 50% 40% 40%",
-                transform: "rotate(14deg)",
-                display: "flex",
-              }}
-            />
-            {/* Terracotta swoosh */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: 14,
-                left: 4,
-                width: 70,
-                height: 7,
-                background: "#E2725B",
-                borderRadius: 999,
-                transform: "rotate(-6deg)",
-                display: "flex",
-              }}
-            />
-            {/* Teal swoosh */}
-            <div
-              style={{
-                position: "absolute",
-                bottom: 2,
-                left: 0,
-                width: 76,
-                height: 10,
-                background: "#0E4B57",
-                borderRadius: 999,
-                transform: "rotate(-8deg)",
-                display: "flex",
-              }}
-            />
-          </div>
+          <OgBrandMark size={64} />
           <div
             style={{
               fontSize: 36,
               fontWeight: 700,
               letterSpacing: -0.5,
               display: "flex",
+              color: "#0E4B57",
             }}
           >
-            <span style={{ color: "#0E4B57" }}>Adopt</span>
-            <span style={{ color: "#E2725B" }}>Sphere</span>
+            {KENNEL.name}
           </div>
         </div>
 
@@ -237,6 +192,8 @@ export function OgTemplate({
                 padding: "8px 18px",
                 borderRadius: 999,
                 letterSpacing: 0.5,
+                flexShrink: 0,
+                whiteSpace: "nowrap",
               }}
             >
               {badge}

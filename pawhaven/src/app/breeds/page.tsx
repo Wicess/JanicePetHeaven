@@ -5,22 +5,24 @@ import { db } from "@/lib/db";
 import { KENNEL } from "@/lib/kennel";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { VerificationBar } from "@/components/marketing/verification-bar";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-const region = KENNEL.postal.addressRegion;
-
-export const metadata: Metadata = {
-  title: `Our four breed programs · ${region} dog breeder`,
-  description:
-    `We breed French Bulldogs, Golden Retrievers, Labrador Retrievers and German Shepherds in ` +
-    `${KENNEL.postal.addressLocality}, ${region}. Every parent health tested, every puppy documented, ` +
-    `and each breed's genuine downsides published before you pay anything.`,
-  alternates: { canonical: "/breeds" },
-};
+// A function, not a constant: the location is admin-editable.
+export function generateMetadata(): Metadata {
+  return {
+    title: { absolute: "French Bulldog, Cavapoo & Poodle Breeder | Our Breeds" },
+    description:
+      `French Bulldogs, Cavapoos and Toy & Miniature Poodles, raised at home in ` +
+      `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}. Every parent health tested; delivered to all 50 states.`,
+    alternates: { canonical: "/breeds" },
+  };
+}
 
 export default async function BreedsIndexPage() {
-  // One grouped count instead of four queries.
+  // One grouped count instead of a query per breed.
   const counts = await db.pet.groupBy({
     by: ["breedPrimary"],
     where: { status: "AVAILABLE" },
@@ -29,8 +31,32 @@ export default async function BreedsIndexPage() {
   const availableFor = (breed: string) =>
     counts.find((c) => c.breedPrimary === breed)?._count._all ?? 0;
 
+  // The three breed hubs as one list, so engines see the programs as a set.
+  const breedsLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Breed programs",
+    numberOfItems: BREED_PROGRAMS.length,
+    itemListElement: BREED_PROGRAMS.map((b, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE.url}/breeds/${b.slug}`,
+      name: `${b.breed} puppies for sale`,
+    })),
+  };
+
   return (
     <main className="grain flex-1">
+      <JsonLd
+        id="breeds"
+        data={[
+          breedsLd,
+          breadcrumbJsonLd([
+            { name: "Home", url: SITE.url },
+            { name: "Breeds", url: `${SITE.url}/breeds` },
+          ]),
+        ]}
+      />
       <VerificationBar />
 
       <header className="border-b border-ink/10">
@@ -39,11 +65,11 @@ export default async function BreedsIndexPage() {
             Our programs
           </span>
           <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.98] tracking-tight">
-            Four breeds. One kennel. Nothing hidden.
+            French Bulldogs, Cavapoos &amp; Poodles. Nothing hidden.
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft md:text-xl">
-            We run four small programs from our home in{" "}
-            {KENNEL.postal.addressLocality}, {region}, under USDA licence #
+            We run three small breeding programs from our home in{" "}
+            {KENNEL.postal.addressLocality}, {KENNEL.postal.addressRegion}, under USDA licence #
             {KENNEL.usdaLicence}. We keep the list short deliberately — every
             parent is health tested before a mating, and that is not something
             you can do properly across a dozen breeds.

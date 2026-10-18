@@ -5,11 +5,19 @@ import { ArrowRight, Rss } from "lucide-react";
 import { db } from "@/lib/db";
 import { BlogPostCard } from "@/components/marketing/blog-post-card";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Puppy care, training, breed-specific health, and what to ask any breeder before you buy.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  /* An empty journal is a thin page; it stays out of the index until the
+     first post is published, then indexes itself. The evergreen buyer
+     guides live at /guides. */
+  const published = await db.blogPost.count({ where: { status: "PUBLISHED" } });
+  return {
+    title: "Journal: French Bulldog, Cavapoo & Poodle news and stories",
+    description:
+      "News, litter announcements and stories from our French Bulldog, Cavapoo and Poodle breeding program. For buying advice, see our puppy guides.",
+    alternates: { canonical: "/blog" },
+    ...(published === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -46,8 +54,8 @@ export default async function BlogIndexPage() {
                 <em className="italic text-terracotta">home.</em>
               </h1>
               <p className="mt-5 max-w-2xl text-ink-muted">
-                Practical guides, training notes, and the occasional rescue
-                story. Written by the people who actually do this work.
+                Practical guides, training notes and puppy-care advice.
+                Written by the people who raise our puppies.
               </p>
             </div>
             <Link

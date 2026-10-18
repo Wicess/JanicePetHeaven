@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Truck, RefreshCcw, HandHeart } from "lucide-react";
+import { ChevronLeft, Truck, RefreshCcw, BadgeCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { ProductPurchase } from "@/components/marketing/product-purchase";
 import { ProductCard } from "@/components/marketing/product-card";
@@ -26,7 +26,7 @@ export async function generateMetadata({
   return {
     title: product.name,
     description:
-      product.shortDescription ?? `${product.name} — PawHaven shop`,
+      product.shortDescription ?? `${product.name} — PetBuddyHub shop`,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: {
       title: product.name,
@@ -159,8 +159,8 @@ export default async function ProductPage({ params }: PageProps) {
                 30-day returns on unused items
               </li>
               <li className="flex items-center gap-3 text-ink-muted">
-                <HandHeart className="h-4 w-4" />
-                Every purchase funds medical care for dogs still waiting
+                <BadgeCheck className="h-4 w-4" />
+                Used and recommended by our own kennel
               </li>
             </ul>
           </div>
