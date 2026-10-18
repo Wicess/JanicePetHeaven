@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -116,20 +115,6 @@ export default async function ShopPage({ searchParams }: PageProps) {
             ))}
           </ul>
         )}
-      </section>
-
-      {/* Closing banner — wide landscape image, rounded */}
-      <section className="container pb-12 md:pb-16">
-        <div className="relative aspect-[16/6] w-full overflow-hidden rounded-[1.75rem] bg-cream-200 shadow-[0_30px_70px_-40px_rgba(17,17,15,0.3)] md:aspect-[16/5]">
-          <Image
-            src="/images/shop-bg.jpg"
-            alt="Curated pet supplies — collars, leashes, beds, bowls, toys"
-            fill
-            quality={90}
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover"
-          />
-        </div>
       </section>
 
       {/* Our Partners — text-style wordmark strip */}

@@ -19,7 +19,7 @@ export function PageHero({
     <header className="border-b border-ink/10">
       <div
         className={cn(
-          "container py-14 md:py-20",
+          "container py-10 md:py-14",
           align === "center" ? "text-center" : "",
         )}
       >

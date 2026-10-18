@@ -16,7 +16,7 @@ export function BlogTeaser({ posts }: { posts: BlogTeaserItem[] }) {
   const [hero, ...rest] = posts;
   return (
     <section className="border-t border-ink/10 bg-cream-50/60">
-      <div className="container py-20 md:py-28">
+      <div className="container py-12 md:py-16">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">

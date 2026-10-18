@@ -318,7 +318,7 @@ export default async function PetProfilePage({ params }: PageProps) {
 
       {relatedCards.length > 0 ? (
         <section className="border-t border-ink/10 bg-cream-50">
-          <div className="container py-16 md:py-20">
+          <div className="container py-10 md:py-14">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 className="font-display text-3xl tracking-tight md:text-4xl">
                 {pet.name}&rsquo;s littermates

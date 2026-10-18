@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { label: "Delivery", href: "/puppies-for-sale" },
   { label: "Guides", href: "/guides" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export function SiteHeader({

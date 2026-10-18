@@ -40,7 +40,7 @@ const PHOTOS = [
 export function PhotoBento() {
   return (
     <section className="relative isolate overflow-hidden border-t border-ink/10 bg-cream-100">
-      <div className="container py-20 md:py-28">
+      <div className="container py-12 md:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_2fr] lg:items-end">
           <Reveal as="div">
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">

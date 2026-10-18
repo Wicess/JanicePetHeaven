@@ -579,11 +579,13 @@ function DeckCard({
   position,
   featured,
 }: {
-  pet: DeckPet;
+  pet: DeckPet | undefined;
   index: number;
   position: "front" | "left" | "right";
   featured?: boolean;
 }) {
+  if (!pet) return null;
+
   const placement = {
     /* Centred with inset-x-0 + mx-auto, not left-1/2 + -translate-x-1/2:
        framer-motion writes its own inline `transform` for y/rotate, which

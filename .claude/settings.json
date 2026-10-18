@@ -26,7 +26,25 @@
       "Bash(identify \"/home/wice2/Desktop/projects/Pet Website/pawhaven/public/images/shop-bg.jpg\")",
       "Bash(python3 -c \"from PIL import Image; im=Image.open\\('/home/wice2/Desktop/projects/Pet Website/pawhaven/public/images/shop-bg.jpg'\\); print\\(im.size, im.mode\\)\")",
       "Bash(curl -sS -o /tmp/shop-page.html -w \"shop page → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/shop -m 60)",
-      "Bash(curl -sS http://localhost:3000/shop -m 30)"
+      "Bash(curl -sS http://localhost:3000/shop -m 30)",
+      "Bash(curl -sS -o /tmp/shop4.html -w \"homepage → %{http_code} \\(%{time_total}s\\)\\\\n\" http://localhost:3000/ -m 60)",
+      "Bash(python3 -c ' *)",
+      "Bash(grep -n \"Heart\\\\|Save \\\\${\\\\|aria-label.*Save\" \"/home/wice2/Desktop/projects/Pet Website/pawhaven/src/components/marketing/shop-grid.tsx\")",
+      "WebFetch(domain:elevaremarket.com)",
+      "Bash(npx eslint *)",
+      "Bash(rm -f /tmp/pawhaven-dev.log)",
+      "Bash(npm run *)",
+      "Bash(echo \"started pid=$!\")",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code} from %{url_effective}\\\\n\" http://localhost:3001/)",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(pkill -f \"next-server\")",
+      "Bash(curl -sSL -o about-hero.jpg \"https://images.unsplash.com/photo-1444212477490-ca407925329e?auto=format&fit=crop&w=2880&q=90\")",
+      "Bash(identify about-hero.jpg)",
+      "Bash(identify -format \"%wx%h\\\\n\" about-hero.jpg)",
+      "Bash(curl -sS -o /dev/null -w \"%{http_code}\" http://localhost:3000/about)",
+      "Bash(curl -sS --max-time 60 -o /dev/null -w \"%{http_code}\" \"http://localhost:3000/blog\")",
+      "Bash(curl -sS --max-time 60 -o /dev/null -w \"%{http_code}\" \"http://localhost:3000/\")",
+      "Bash(curl -sS --max-time 90 -o /dev/null -w \"%{http_code}\" \"http://localhost:3000/\")"
     ],
     "additionalDirectories": [
       "/home/wice2/Downloads/Pics"

@@ -240,7 +240,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
                   ))}
                 </ul>
 
-                <div className="mt-12">
+                <div className="mt-8">
                   <Pagination
                     page={filters.page}
                     totalPages={totalPages}
@@ -327,17 +327,19 @@ function BreedCategoryStrip({
 
 function EmptyState() {
   return (
-    <div className="mt-10 rounded-3xl border border-dashed border-ink/15 bg-cream-50 p-10 text-center md:p-16">
-      <p className="font-display text-3xl tracking-tight md:text-4xl">
+    <div className="mt-6 rounded-2xl border border-dashed border-ink/15 bg-cream-50 p-7 text-center md:p-10">
+      <p className="font-display text-2xl tracking-tight md:text-3xl">
         No dogs match those filters yet.
       </p>
-      <p className="mt-3 text-ink-muted">
+      <p className="mt-2 text-sm text-ink-muted">
         Try clearing a couple, or save the search and we&apos;ll email you when
         a new dog fits.
       </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Link href="/adopt">
-          <Button variant="outline">Clear all filters</Button>
+          <Button variant="outline" size="sm">
+            Clear all filters
+          </Button>
         </Link>
         {/* No match today: capture the buyer for the next litter instead of
             sending them to a rescue-era foster page. */}

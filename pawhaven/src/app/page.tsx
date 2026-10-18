@@ -10,6 +10,7 @@ import { ShopGrid } from "@/components/marketing/shop-grid";
 import { EditorialGrid } from "@/components/marketing/editorial-grid";
 import { DeliveryCta } from "@/components/marketing/delivery-cta";
 import { HomeFaq } from "@/components/marketing/home-faq";
+import { Reveal } from "@/components/motion/reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const user = await getSession();
-  const [pets, petCount, posts, products] = await Promise.all([
+  const [pets, petCount, posts, products, productCount] = await Promise.all([
     db.pet.findMany({
       where: { status: "AVAILABLE" },
       // All media, not just the primary photo — the card needs the hover video
@@ -55,8 +56,9 @@ export default async function Home() {
       where: { isActive: true },
       include: { category: true },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 4,
+      take: 12,
     }),
+    db.product.count({ where: { isActive: true } }),
   ]);
 
   const savedIds = user
@@ -153,13 +155,27 @@ export default async function Home() {
           region: KENNEL.postal.addressRegion,
         }}
       />
-      <CategoryGrid />
-      <FeaturedPets pets={petCards} />
-      <ImpactStrip stats={stats} />
-      <ShopGrid products={productCards} />
-      <EditorialGrid posts={editorialPosts} />
-      <HomeFaq />
-      <DeliveryCta />
+      <Reveal y={32} amount={0.15}>
+        <CategoryGrid />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <FeaturedPets pets={petCards} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <ImpactStrip stats={stats} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <ShopGrid products={productCards} totalCount={productCount} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <EditorialGrid posts={editorialPosts} />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <HomeFaq />
+      </Reveal>
+      <Reveal y={32} amount={0.15}>
+        <DeliveryCta />
+      </Reveal>
     </main>
   );
 }

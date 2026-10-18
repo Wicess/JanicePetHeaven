@@ -171,7 +171,7 @@ export default async function ProductPage({ params }: PageProps) {
 
       {related.length > 0 ? (
         <section className="border-t border-ink/10 bg-cream-50/60">
-          <div className="container py-16 md:py-20">
+          <div className="container py-10 md:py-14">
             <h2 className="font-display text-3xl tracking-tight">
               You might also like
             </h2>
