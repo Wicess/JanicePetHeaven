@@ -25,6 +25,10 @@ export function generateMetadata(): Metadata {
 
 type Photo = { url: string; alt: string };
 
+/* This page runs wider than the site's 1400px container: on large screens
+   the breed photos should fill the width, not float in cream margins. */
+const WIDE = "mx-auto w-full max-w-[1760px] px-5 md:px-8 lg:px-12";
+
 /** Our own puppies, newest first — never stock photography. */
 async function photosFor(breed: string, take: number): Promise<Photo[]> {
   const rows = await db.petMedia.findMany({
@@ -97,19 +101,15 @@ export default async function BreedsIndexPage() {
       />
       <VerificationBar />
 
-      {/* ───────────── Header: centred title over the three breeds ───────────── */}
-      <header className="relative isolate overflow-hidden border-b border-ink/10">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-teal/[0.06] blur-3xl"
-        />
-        <div className="container flex flex-col items-center pb-14 pt-14 text-center md:pb-20 md:pt-20">
+      {/* ───────────── Header: centred title, then the three breeds full-bleed ───────────── */}
+      <header className="border-b border-ink/10">
+        <div className={cn(WIDE, "flex flex-col items-center pb-10 pt-14 text-center md:pb-14 md:pt-20")}>
           <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream-50 px-3.5 py-1.5 text-xs font-medium text-ink-soft">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal" />
-            Three breeds · USDA licence #{KENNEL.usdaLicence}
+            Three breeds · Every parent health tested
           </p>
 
-          <h1 className="mt-6 max-w-4xl text-balance font-display text-[clamp(2.4rem,6.2vw,5rem)] leading-[1.02] tracking-[-0.025em]">
+          <h1 className="mt-6 max-w-[22ch] text-balance font-display text-[clamp(2.6rem,5.4vw,6rem)] leading-[1] tracking-[-0.03em]">
             French Bulldogs, Cavapoos &amp; Poodles.{" "}
             <em className="font-serif font-normal italic text-terracotta">
               Nothing hidden.
@@ -122,48 +122,68 @@ export default async function BreedsIndexPage() {
             the list short on purpose: testing every parent properly before a
             mating isn&apos;t something you can do across a dozen breeds.
           </p>
+        </div>
 
-          {/* One real puppy per breed, each a jump link to its section. */}
-          <nav aria-label="Jump to a breed" className="mt-12 w-full max-w-3xl">
-            <ul className="grid grid-cols-3 gap-3 sm:gap-5">
-              {programs.map(({ program, photos, available }, i) => (
-                <li key={program.slug}>
-                  <a
-                    href={`#${program.slug}`}
-                    className={cn(
-                      "group block focus-visible:outline-none",
-                      // A gentle stagger so the trio reads as a set, not a grid.
-                      i === 1 ? "sm:-translate-y-4" : "sm:translate-y-2",
-                    )}
-                  >
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-2xl bg-cream-200 ring-1 ring-ink/[0.06] transition-shadow duration-300 group-hover:shadow-[0_8px_18px_-8px_rgba(17,17,15,0.25)] group-focus-visible:ring-2 group-focus-visible:ring-ink">
-                      {photos[0] ? (
-                        <Image
-                          src={photos[0].url}
-                          alt={photos[0].alt}
-                          fill
-                          priority
-                          sizes="(max-width: 640px) 30vw, 240px"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+        {/* Three tall panels across the full width. On desktop the hovered
+            panel widens; on phones they become a swipeable row. */}
+        <nav aria-label="Jump to a breed" className={cn(WIDE, "pb-10 md:pb-14")}>
+          <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
+            {programs.map(({ program, photos, available }) => (
+              <li
+                key={program.slug}
+                className="w-[82vw] flex-none snap-center md:w-auto md:flex-1 md:transition-[flex-grow] md:duration-700 md:ease-[cubic-bezier(0.16,1,0.3,1)] md:hover:flex-[1.55] motion-reduce:transition-none"
+              >
+                <a
+                  href={`#${program.slug}`}
+                  className="group relative block h-[460px] overflow-hidden rounded-2xl bg-cream-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100 md:h-[clamp(440px,52vh,640px)]"
+                >
+                  {photos[0] ? (
+                    <Image
+                      src={photos[0].url}
+                      alt={photos[0].alt}
+                      fill
+                      priority
+                      quality={85}
+                      sizes="(max-width: 768px) 82vw, 40vw"
+                      className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
+                    />
+                  ) : null}
+
+                  {/* Solid label card — readable on any photo without a scrim. */}
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-4 rounded-xl bg-cream-50 p-4 shadow-[0_2px_8px_-2px_rgba(17,17,15,0.18)] md:inset-x-4 md:bottom-4 md:p-5">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                        <span
+                          aria-hidden
+                          className={cn("h-1.5 w-1.5 rounded-full", available > 0 ? "bg-teal" : "bg-terracotta")}
                         />
+                        {available > 0 ? `${available} available now` : "Waitlist open"}
+                      </p>
+                      <p className="mt-1 font-display text-2xl leading-tight tracking-[-0.02em] md:text-3xl">
+                        {program.breed}
+                      </p>
+                      {program.profile ? (
+                        <p className="mt-1 truncate text-sm text-ink-muted">
+                          {program.profile.temperament.join(" · ")}
+                        </p>
                       ) : null}
                     </div>
-                    <p className="mt-3 font-display text-base tracking-tight sm:text-lg">
-                      {program.breed}
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      {available > 0 ? `${available} available now` : "Join the waitlist"}
-                    </p>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 flex-none place-items-center rounded-full bg-ink text-cream-50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:rotate-[-45deg] motion-reduce:transition-none"
+                    >
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       {/* ───────────── One editorial row per breed ───────────── */}
-      <div className="container divide-y divide-ink/10">
+      <div className={cn(WIDE, "divide-y divide-ink/10")}>
         {programs.map(({ program, photos, available }, i) => {
           const p = program.profile;
           const flip = i % 2 === 1;
@@ -173,17 +193,20 @@ export default async function BreedsIndexPage() {
               key={program.slug}
               id={program.slug}
               aria-labelledby={`${program.slug}-title`}
-              className="grid scroll-mt-24 gap-10 py-16 md:py-24 lg:grid-cols-2 lg:items-center lg:gap-16"
+              className={cn(
+                "grid scroll-mt-24 gap-10 py-16 md:py-24 lg:items-center lg:gap-16 xl:gap-24",
+                flip ? "lg:grid-cols-[1fr_1.15fr]" : "lg:grid-cols-[1.15fr_1fr]",
+              )}
             >
               {/* Photos */}
               <div className={cn("grid gap-3", flip && "lg:order-2")}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream-200">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream-200 xl:aspect-[16/11]">
                   {lead ? (
                     <Image
                       src={lead.url}
                       alt={lead.alt}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      sizes="(max-width: 1024px) 100vw, 55vw"
                       className="object-cover"
                     />
                   ) : null}
@@ -306,7 +329,7 @@ export default async function BreedsIndexPage() {
 
       {/* ───────────── Sources ───────────── */}
       <aside className="border-t border-ink/10">
-        <div className="container max-w-3xl py-10 text-center text-xs leading-relaxed text-ink-muted">
+        <div className="mx-auto max-w-3xl px-5 py-10 text-center text-xs leading-relaxed text-ink-muted">
           Breed facts are typical ranges for each breed, not a promise about an
           individual puppy. Sources:{" "}
           {BREED_SOURCES.map((s, i) => (
