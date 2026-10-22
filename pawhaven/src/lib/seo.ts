@@ -91,6 +91,11 @@ export const SITE = {
 /** Common metadata applied to every public page. */
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
+  // Ownership proof for Google Search Console and Bing Webmaster Tools.
+  verification: {
+    google: "05rJ-9BJFI0bnMchyOdxBZW3_1BwKaZOd9weDS8_cDU",
+    other: { "msvalidate.01": "A8C9495020F192A25CD68B7F02D73D38" },
+  },
   title: {
     default: `${SITE.name} · ${SITE.tagline}`,
     template: `%s · ${SITE.name}`,

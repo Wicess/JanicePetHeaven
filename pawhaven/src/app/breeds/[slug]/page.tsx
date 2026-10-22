@@ -183,7 +183,7 @@ export default async function BreedHubPage({ params }: PageProps) {
             {program.breed} puppies for sale
           </h1>
 
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft md:text-xl">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
             We are a USDA-licensed breeder (licence #{KENNEL.usdaLicence}) in{" "}
             {KENNEL.postal.addressLocality}, {region}, running a small{" "}
             {program.breed} program from our home. Every parent is tested for{" "}

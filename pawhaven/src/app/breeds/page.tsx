@@ -116,7 +116,7 @@ export default async function BreedsIndexPage() {
             </em>
           </h1>
 
-          <p className="mt-6 max-w-[62ch] text-pretty text-lg leading-relaxed text-ink-soft md:text-xl">
+          <p className="mt-5 max-w-[62ch] text-pretty text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
             Three small breeding programs, raised in our home in{" "}
             {KENNEL.postal.addressLocality}, {KENNEL.postal.addressRegion}. We keep
             the list short on purpose: testing every parent properly before a
@@ -135,7 +135,7 @@ export default async function BreedsIndexPage() {
               >
                 <a
                   href={`#${program.slug}`}
-                  className="group relative block h-[460px] overflow-hidden rounded-2xl bg-cream-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100 md:h-[clamp(440px,52vh,640px)]"
+                  className="group relative block h-[400px] overflow-hidden rounded-2xl bg-cream-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100 md:h-[clamp(440px,52vh,640px)]"
                 >
                   {photos[0] ? (
                     <Image
@@ -194,19 +194,22 @@ export default async function BreedsIndexPage() {
               id={program.slug}
               aria-labelledby={`${program.slug}-title`}
               className={cn(
-                "grid scroll-mt-24 gap-10 py-16 md:py-24 lg:items-center lg:gap-16 xl:gap-24",
-                flip ? "lg:grid-cols-[1fr_1.15fr]" : "lg:grid-cols-[1.15fr_1fr]",
+                "grid scroll-mt-24 gap-8 py-12 md:gap-10 md:py-20 lg:items-center lg:gap-16 lg:py-24 xl:gap-24",
+                // Photos take the narrower column: the copy is what people read.
+                flip
+                  ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
+                  : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]",
               )}
             >
               {/* Photos */}
               <div className={cn("grid gap-3", flip && "lg:order-2")}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream-200 xl:aspect-[16/11]">
+                <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-cream-200">
                   {lead ? (
                     <Image
                       src={lead.url}
                       alt={lead.alt}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 55vw"
+                      sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover"
                     />
                   ) : null}
@@ -226,13 +229,13 @@ export default async function BreedsIndexPage() {
                     {rest.map((photo) => (
                       <div
                         key={photo.url}
-                        className="relative aspect-[4/3] overflow-hidden rounded-xl bg-cream-200"
+                        className="relative aspect-[3/2] overflow-hidden rounded-xl bg-cream-200"
                       >
                         <Image
                           src={photo.url}
                           alt={photo.alt}
                           fill
-                          sizes="(max-width: 1024px) 50vw, 25vw"
+                          sizes="(max-width: 1024px) 50vw, 21vw"
                           className="object-cover"
                         />
                       </div>
@@ -245,11 +248,11 @@ export default async function BreedsIndexPage() {
               <div className={cn(flip && "lg:order-1")}>
                 <h2
                   id={`${program.slug}-title`}
-                  className="text-balance font-display text-4xl leading-[1.05] tracking-[-0.02em] md:text-5xl"
+                  className="text-balance font-display text-3xl leading-[1.05] tracking-[-0.02em] md:text-5xl"
                 >
                   {program.breed}
                 </h2>
-                <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-ink-soft">
+                <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-ink-soft md:text-lg">
                   {program.tagline}
                 </p>
 

@@ -86,7 +86,7 @@ export function PetCard({
       <div
         className={cn(
           // Edge to edge: the card's overflow-hidden supplies the rounded top corners.
-          "relative aspect-[4/5] overflow-hidden",
+          "relative aspect-square overflow-hidden sm:aspect-[4/5]",
           backdrop,
         )}
       >
@@ -145,10 +145,10 @@ export function PetCard({
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2.5 px-3 pb-3 pt-3 sm:gap-3 sm:px-4 sm:pb-4 sm:pt-4">
+      <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-2.5 sm:gap-3 sm:px-4 sm:pb-4 sm:pt-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate font-display text-lg leading-tight tracking-tight sm:text-xl md:text-2xl">
+            <h3 className="truncate font-display text-base leading-tight tracking-tight sm:text-xl md:text-2xl">
               {pet.name}
             </h3>
             <p className="mt-0.5 truncate text-xs text-ink-muted">{breed}</p>
@@ -163,7 +163,8 @@ export function PetCard({
             {sizeLabel[pet.size] ?? pet.size}
           </span>
           {pet.shelterCity ? (
-            <span className="rounded-full bg-cream-100 px-2 py-0.5">
+            // Third chip wraps to its own row on a phone card; keep it for wider cards.
+            <span className="hidden rounded-full bg-cream-100 px-2 py-0.5 sm:inline">
               {pet.shelterCity}
               {pet.shelterState ? `, ${pet.shelterState}` : ""}
             </span>

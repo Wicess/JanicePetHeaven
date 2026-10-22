@@ -99,10 +99,10 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
         {/* The name is the design; the line under it is what people search
             ("cavapoo puppy for sale"). Both belong to the one H1. */}
         <h1 className="mt-5">
-          <span className="block font-display text-[clamp(3.5rem,8vw,6rem)] leading-[0.86] tracking-tight">
+          <span className="block font-display text-[clamp(2.25rem,7vw,5rem)] leading-[0.92] tracking-[-0.025em]">
             {pet.name}
           </span>
-          <span className="mt-3 block font-display text-xl tracking-tight text-ink-muted md:text-2xl">
+          <span className="mt-2 block font-display text-lg tracking-tight text-ink-muted md:mt-3 md:text-2xl">
             {pet.breedPrimary ?? "Puppy"} puppy for sale
           </span>
         </h1>
@@ -114,7 +114,7 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
           afterthought rather than the reason someone stays.
         */}
         {pet.bio ? (
-          <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-ink-soft md:text-xl">
+          <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
             {pet.bio}
           </p>
         ) : null}

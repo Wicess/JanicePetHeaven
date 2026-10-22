@@ -57,7 +57,7 @@ export default async function AboutPage() {
         description="We raise three breeds in our home, health test every parent before a mating, and deliver puppies to all 50 states. Every puppy leaves with a written guarantee, and we would rather lose a sale than place a dog in a home that was never told the truth."
       />
 
-      <section className="container py-16 md:py-24">
+      <section className="container py-12 md:py-20 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
           <div>
             <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
@@ -67,14 +67,14 @@ export default async function AboutPage() {
               Three breeds, raised at {""}
               <em className="italic text-terracotta">home.</em>
             </h2>
-            <p className="mt-6 text-lg leading-relaxed text-ink-muted">
+            <p className="mt-5 text-base leading-relaxed text-ink-muted md:mt-6 md:text-lg">
               Our French Bulldog, Cavapoo and Poodle puppies are born and raised
               in our home in {KENNEL.postal.addressLocality},{" "}
               {KENNEL.postal.addressRegion}, not a kennel block. We keep the
               list to three breeds on purpose: testing every parent properly
               before a mating is not something you can do across a dozen.
             </p>
-            <p className="mt-4 text-lg leading-relaxed text-ink-muted">
+            <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
               We hold USDA Class A licence #{KENNEL.usdaLicence} and{" "}
               {KENNEL.statePermit}. Puppies go home to all 50 states — driven
               to the door by one of us, or flown in the cabin with a flight
@@ -98,7 +98,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="border-t border-ink/10 bg-cream-50/60">
-        <div className="container py-16 md:py-24">
+        <div className="container py-12 md:py-20 lg:py-24">
           <h2 className="font-display text-4xl tracking-tight md:text-5xl">
             What we believe.
           </h2>
@@ -122,7 +122,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="border-t border-ink/10">
-        <div className="container py-16 md:py-24">
+        <div className="container py-12 md:py-20 lg:py-24">
           <h2 className="font-display text-4xl tracking-tight md:text-5xl">
             Looking for a puppy?
           </h2>

@@ -157,7 +157,10 @@ export default async function StoriesIndexPage() {
               </div>
             </div>
 
-            {/* RIGHT — 2×2 stat grid filling the empty space */}
+            {/* RIGHT — 2×2 stat grid. Hidden until there is a post: a row of
+                zeros (and a "Weekly" cadence nobody has kept yet) reads as a
+                dead journal, not an honest one. */}
+            {posts.length > 0 ? (
             <dl className="grid grid-cols-2 divide-ink/[0.08] overflow-hidden rounded-2xl border border-ink/[0.08] bg-cream-50 sm:divide-x">
               <Stat
                 icon={<Sparkles className="h-3.5 w-3.5" />}
@@ -182,6 +185,7 @@ export default async function StoriesIndexPage() {
                 topDivider
               />
             </dl>
+            ) : null}
           </div>
         </div>
       </section>

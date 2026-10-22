@@ -47,7 +47,7 @@ export function PageHero({
         {description ? (
           <p
             className={cn(
-              "mt-6 text-lg text-ink-muted md:text-xl",
+              "mt-4 text-base text-ink-muted md:mt-6 md:text-lg lg:text-xl",
               align === "center" ? "mx-auto max-w-2xl" : "max-w-2xl",
             )}
           >
