@@ -1,0 +1,177 @@
+# PetBuddyHub — URLs to submit for indexing (Google Search Console / Bing)
+# Generated: 2026-10-22T14:20:17.065Z
+# Site: https://petbuddyhub.com
+# Total URLs: 149
+# Regenerate any time with:  npm run urls
+#
+# Only indexable pages are listed. Admin, account, cart, checkout and the
+# information-pack form are blocked in robots.txt and must not be submitted.
+
+# ── FASTEST PATH: submit these once in GSC > Sitemaps and Bing > Sitemaps ──
+https://petbuddyhub.com/sitemap.xml
+https://petbuddyhub.com/urls.txt
+
+# ── Then request indexing page by page, top to bottom ──
+
+# ── Main pages (10) ──
+https://petbuddyhub.com
+https://petbuddyhub.com/adopt
+https://petbuddyhub.com/apply
+https://petbuddyhub.com/breeds
+https://petbuddyhub.com/puppies-for-sale
+https://petbuddyhub.com/guides
+https://petbuddyhub.com/adoption-process
+https://petbuddyhub.com/faq
+https://petbuddyhub.com/about
+https://petbuddyhub.com/contact
+
+# ── Breeds (3) ──
+https://petbuddyhub.com/breeds/french-bulldog
+https://petbuddyhub.com/breeds/cavapoo
+https://petbuddyhub.com/breeds/poodle
+
+# ── Puppies for sale (65) ──
+https://petbuddyhub.com/adopt/alfie
+https://petbuddyhub.com/adopt/aqua
+https://petbuddyhub.com/adopt/baxter
+https://petbuddyhub.com/adopt/belle
+https://petbuddyhub.com/adopt/blitz
+https://petbuddyhub.com/adopt/bunny
+https://petbuddyhub.com/adopt/burke
+https://petbuddyhub.com/adopt/carter
+https://petbuddyhub.com/adopt/cat-woman
+https://petbuddyhub.com/adopt/cecily
+https://petbuddyhub.com/adopt/cedric
+https://petbuddyhub.com/adopt/cherie
+https://petbuddyhub.com/adopt/cheyenne
+https://petbuddyhub.com/adopt/clark
+https://petbuddyhub.com/adopt/clayton
+https://petbuddyhub.com/adopt/clover
+https://petbuddyhub.com/adopt/colette
+https://petbuddyhub.com/adopt/coral
+https://petbuddyhub.com/adopt/cruz
+https://petbuddyhub.com/adopt/dallas
+https://petbuddyhub.com/adopt/danica
+https://petbuddyhub.com/adopt/diego
+https://petbuddyhub.com/adopt/easton
+https://petbuddyhub.com/adopt/ezra
+https://petbuddyhub.com/adopt/fred
+https://petbuddyhub.com/adopt/fred-poodle
+https://petbuddyhub.com/adopt/fresno
+https://petbuddyhub.com/adopt/gillian
+https://petbuddyhub.com/adopt/harmony
+https://petbuddyhub.com/adopt/hayden
+https://petbuddyhub.com/adopt/hilda
+https://petbuddyhub.com/adopt/jaycee
+https://petbuddyhub.com/adopt/jazz
+https://petbuddyhub.com/adopt/kaye
+https://petbuddyhub.com/adopt/keanu
+https://petbuddyhub.com/adopt/keegan
+https://petbuddyhub.com/adopt/lizzie
+https://petbuddyhub.com/adopt/louella
+https://petbuddyhub.com/adopt/lucius
+https://petbuddyhub.com/adopt/marissa
+https://petbuddyhub.com/adopt/melody
+https://petbuddyhub.com/adopt/miranda
+https://petbuddyhub.com/adopt/mitch
+https://petbuddyhub.com/adopt/niva
+https://petbuddyhub.com/adopt/novalee
+https://petbuddyhub.com/adopt/palmer
+https://petbuddyhub.com/adopt/peggy
+https://petbuddyhub.com/adopt/presley
+https://petbuddyhub.com/adopt/rainey
+https://petbuddyhub.com/adopt/romy
+https://petbuddyhub.com/adopt/sawyer
+https://petbuddyhub.com/adopt/saylor
+https://petbuddyhub.com/adopt/scotty
+https://petbuddyhub.com/adopt/scrappy
+https://petbuddyhub.com/adopt/shepherd
+https://petbuddyhub.com/adopt/solara
+https://petbuddyhub.com/adopt/sonnet
+https://petbuddyhub.com/adopt/tamago
+https://petbuddyhub.com/adopt/tanner
+https://petbuddyhub.com/adopt/tater
+https://petbuddyhub.com/adopt/tiger
+https://petbuddyhub.com/adopt/tony
+https://petbuddyhub.com/adopt/walker
+https://petbuddyhub.com/adopt/wiggles
+https://petbuddyhub.com/adopt/wrigley
+
+# ── Delivery by state (51) ──
+https://petbuddyhub.com/puppies-for-sale/alabama
+https://petbuddyhub.com/puppies-for-sale/alaska
+https://petbuddyhub.com/puppies-for-sale/arizona
+https://petbuddyhub.com/puppies-for-sale/arkansas
+https://petbuddyhub.com/puppies-for-sale/california
+https://petbuddyhub.com/puppies-for-sale/colorado
+https://petbuddyhub.com/puppies-for-sale/connecticut
+https://petbuddyhub.com/puppies-for-sale/delaware
+https://petbuddyhub.com/puppies-for-sale/washington-dc
+https://petbuddyhub.com/puppies-for-sale/florida
+https://petbuddyhub.com/puppies-for-sale/georgia
+https://petbuddyhub.com/puppies-for-sale/hawaii
+https://petbuddyhub.com/puppies-for-sale/idaho
+https://petbuddyhub.com/puppies-for-sale/illinois
+https://petbuddyhub.com/puppies-for-sale/indiana
+https://petbuddyhub.com/puppies-for-sale/iowa
+https://petbuddyhub.com/puppies-for-sale/kansas
+https://petbuddyhub.com/puppies-for-sale/kentucky
+https://petbuddyhub.com/puppies-for-sale/louisiana
+https://petbuddyhub.com/puppies-for-sale/maine
+https://petbuddyhub.com/puppies-for-sale/maryland
+https://petbuddyhub.com/puppies-for-sale/massachusetts
+https://petbuddyhub.com/puppies-for-sale/michigan
+https://petbuddyhub.com/puppies-for-sale/minnesota
+https://petbuddyhub.com/puppies-for-sale/mississippi
+https://petbuddyhub.com/puppies-for-sale/missouri
+https://petbuddyhub.com/puppies-for-sale/montana
+https://petbuddyhub.com/puppies-for-sale/nebraska
+https://petbuddyhub.com/puppies-for-sale/nevada
+https://petbuddyhub.com/puppies-for-sale/new-hampshire
+https://petbuddyhub.com/puppies-for-sale/new-jersey
+https://petbuddyhub.com/puppies-for-sale/new-mexico
+https://petbuddyhub.com/puppies-for-sale/new-york
+https://petbuddyhub.com/puppies-for-sale/north-carolina
+https://petbuddyhub.com/puppies-for-sale/north-dakota
+https://petbuddyhub.com/puppies-for-sale/ohio
+https://petbuddyhub.com/puppies-for-sale/oklahoma
+https://petbuddyhub.com/puppies-for-sale/oregon
+https://petbuddyhub.com/puppies-for-sale/pennsylvania
+https://petbuddyhub.com/puppies-for-sale/rhode-island
+https://petbuddyhub.com/puppies-for-sale/south-carolina
+https://petbuddyhub.com/puppies-for-sale/south-dakota
+https://petbuddyhub.com/puppies-for-sale/tennessee
+https://petbuddyhub.com/puppies-for-sale/texas
+https://petbuddyhub.com/puppies-for-sale/utah
+https://petbuddyhub.com/puppies-for-sale/vermont
+https://petbuddyhub.com/puppies-for-sale/virginia
+https://petbuddyhub.com/puppies-for-sale/washington
+https://petbuddyhub.com/puppies-for-sale/west-virginia
+https://petbuddyhub.com/puppies-for-sale/wisconsin
+https://petbuddyhub.com/puppies-for-sale/wyoming
+
+# ── Buyer guides (15) ──
+https://petbuddyhub.com/guides/how-much-does-a-cavapoo-cost
+https://petbuddyhub.com/guides/how-much-does-a-french-bulldog-cost
+https://petbuddyhub.com/guides/how-much-does-a-poodle-puppy-cost
+https://petbuddyhub.com/guides/cavapoo-vs-poodle
+https://petbuddyhub.com/guides/f1-vs-f1b-cavapoo
+https://petbuddyhub.com/guides/toy-vs-miniature-poodle
+https://petbuddyhub.com/guides/are-cavapoos-hypoallergenic
+https://petbuddyhub.com/guides/french-bulldog-breathing-problems-boas
+https://petbuddyhub.com/guides/fluffy-french-bulldog
+https://petbuddyhub.com/guides/what-health-tests-should-puppy-parents-have
+https://petbuddyhub.com/guides/how-to-avoid-puppy-scams
+https://petbuddyhub.com/guides/questions-to-ask-a-dog-breeder
+https://petbuddyhub.com/guides/puppy-health-guarantee-explained
+https://petbuddyhub.com/guides/how-flight-nanny-puppy-delivery-works
+https://petbuddyhub.com/guides/bringing-home-a-new-puppy-checklist
+
+# ── Shop (1) ──
+https://petbuddyhub.com/shop
+
+# ── Legal (4) ──
+https://petbuddyhub.com/terms
+https://petbuddyhub.com/privacy
+https://petbuddyhub.com/accessibility
+https://petbuddyhub.com/site-map
