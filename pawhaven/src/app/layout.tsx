@@ -15,6 +15,7 @@ import { getSession } from "@/lib/auth";
 import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { KENNEL } from "@/lib/kennel";
 
 const sans = Plus_Jakarta_Sans({
@@ -64,7 +65,7 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // Cheap (TTL-gated): keeps the admin-edited licence, phone and address
   // current on every render without each page having to ask.
-  await refreshKennelSettings();
+  await Promise.all([refreshKennelSettings(), refreshBreedPrograms()]);
   const [user, cartCount] = await Promise.all([
     getSession(),
     getCartItemCount(),

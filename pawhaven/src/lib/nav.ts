@@ -18,18 +18,23 @@ export const primaryNav: NavGroup[] = [
     label: "Our breeds",
     href: "/breeds",
     featured: {
-      title: "Three breed programs",
+      get title() {
+        return `${BREED_PROGRAMS.length} breed programs`;
+      },
       description:
         "Health testing, honest downsides, and what each breed actually costs to keep.",
       href: "/breeds",
     },
     // Breed hubs are the highest-intent landing pages on the site, so they get
     // a real navigation path rather than being reachable only from a filter.
-    items: BREED_PROGRAMS.map((b) => ({
-      label: b.breed,
-      href: `/breeds/${b.slug}`,
-      description: b.tagline,
-    })),
+    // A getter: BREED_PROGRAMS is refreshed from the database after import.
+    get items() {
+      return BREED_PROGRAMS.map((b) => ({
+        label: b.breed,
+        href: `/breeds/${b.slug}`,
+        description: b.tagline,
+      }));
+    },
   },
   {
     label: "Puppies",
@@ -117,14 +122,16 @@ export const primaryNav: NavGroup[] = [
 export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: "Puppies for sale",
-    items: [
-      ...BREED_PROGRAMS.map((b) => ({
-        label: `${b.breed} puppies`,
-        href: `/breeds/${b.slug}`,
-      })),
-      { label: "All available puppies", href: "/adopt" },
-      { label: "Puppies by state", href: "/puppies-for-sale" },
-    ],
+    get items() {
+      return [
+        ...BREED_PROGRAMS.map((b) => ({
+          label: `${b.breed} puppies`,
+          href: `/breeds/${b.slug}`,
+        })),
+        { label: "All available puppies", href: "/adopt" },
+        { label: "Puppies by state", href: "/puppies-for-sale" },
+      ];
+    },
   },
   {
     title: "Delivery",

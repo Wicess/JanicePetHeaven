@@ -36,8 +36,13 @@ export interface FaqGroup {
   questions: { q: string; a: string }[];
 }
 
-const breeds = BREED_PROGRAMS.map((b) => b.breed);
-const breedList = `${breeds.slice(0, -1).join(", ")} and ${breeds.at(-1)}`;
+/** "A, B and C" from the live (admin-editable) programs. */
+function breedList() {
+  const breeds = BREED_PROGRAMS.map((b) => b.breed);
+  return breeds.length > 1
+    ? `${breeds.slice(0, -1).join(", ")} and ${breeds.at(-1)}`
+    : (breeds[0] ?? "");
+}
 
 /* Buyer questions, answered answer-first: the opening sentence of each is
    what AI answers and featured snippets lift. Every fact here matches the
@@ -60,7 +65,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
       {
         q: "Which breeds do you sell?",
-        a: `${breedList} puppies, all raised in our home in ${base}. We keep the list short so every parent can be health tested properly before breeding.`,
+        a: `${breedList()} puppies, all raised in our home in ${base}. We keep the list short so every parent can be health tested properly before breeding.`,
       },
       {
         q: "Is the deposit refundable?",

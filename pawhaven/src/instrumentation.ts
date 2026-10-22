@@ -19,6 +19,8 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { refreshKennelSettings } = await import("@/lib/kennel-settings");
     await refreshKennelSettings(true);
+    const { refreshBreedPrograms } = await import("@/lib/breed-programs-store");
+    await refreshBreedPrograms(true);
   }
 
   const unreplaced = unreplacedKennelPlaceholders();

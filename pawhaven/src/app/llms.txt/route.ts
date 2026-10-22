@@ -1,5 +1,6 @@
 import { KENNEL } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { SITE } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { DELIVERY_STATES } from "@/lib/locations";
@@ -19,7 +20,7 @@ import { getFaq } from "@/lib/faq";
 export const revalidate = 3600;
 
 export async function GET() {
-  await refreshKennelSettings();
+  await Promise.all([refreshKennelSettings(), refreshBreedPrograms()]);
   const stats = await getBreedStats();
   const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
   const u = (path: string) => `${SITE.url}${path}`;

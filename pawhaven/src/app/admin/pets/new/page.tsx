@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { ChevronLeft } from "lucide-react";
 import { PetForm } from "@/components/admin/pet-form";
 
@@ -28,7 +29,7 @@ export default function NewPetPage() {
       </header>
 
       <div className="mt-10">
-        <PetForm />
+        <PetForm breedOptions={BREED_PROGRAMS.map((b) => b.breed)} />
       </div>
     </div>
   );

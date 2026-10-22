@@ -45,7 +45,11 @@ export type BreedProgramMeta = {
   profile?: BreedProfile;
 };
 
-export const BREED_PROGRAMS: BreedProgramMeta[] = [
+/**
+ * The built-in programs: what the BreedProgram table was seeded with, and the
+ * fallback whenever it is empty or unreachable. Seed scripts read this.
+ */
+export const DEFAULT_BREED_PROGRAMS: BreedProgramMeta[] = [
   {
     slug: "french-bulldog",
     breed: "French Bulldog",
@@ -348,14 +352,25 @@ export const RETIRED_BREED_PROGRAMS: BreedProgramMeta[] = [
   },
 ];
 
-export const BREED_BY_SLUG = new Map(BREED_PROGRAMS.map((b) => [b.slug, b]));
+/**
+ * The live list, edited in /admin/breeds. Read synchronously in ~20 places,
+ * so like KENNEL it is one shared array that breed-programs-store.ts refreshes
+ * in place from the database (on boot, at most every few minutes, and the
+ * moment an admin saves). Never reassign it — mutate via applyBreedPrograms.
+ * Code that runs at import time must not copy it; read it when rendering.
+ */
+export const BREED_PROGRAMS: BreedProgramMeta[] = [...DEFAULT_BREED_PROGRAMS];
 
-/** Look up a program from the value stored in `Pet.breedPrimary`. */
+export function applyBreedPrograms(programs: BreedProgramMeta[]) {
+  BREED_PROGRAMS.splice(0, BREED_PROGRAMS.length, ...programs);
+}
+
 /** Looks a program up by its URL slug, for the /breeds/[slug] hubs. */
 export function programBySlug(slug: string): BreedProgramMeta | undefined {
   return BREED_PROGRAMS.find((p) => p.slug === slug);
 }
 
+/** Look up a program from the value stored in `Pet.breedPrimary`. */
 export function programForBreed(
   breedPrimary: string | null | undefined,
 ): BreedProgramMeta | undefined {

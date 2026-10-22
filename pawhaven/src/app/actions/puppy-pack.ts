@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email";
 import { notify, firstName } from "@/lib/notify";
 import { KENNEL } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
 import {
   homeTypeLabel,
@@ -41,7 +42,7 @@ export async function requestPuppyPack(
   formData: FormData,
 ): Promise<PuppyPackState> {
   // The pack and both emails print the licence, phone and address.
-  await refreshKennelSettings();
+  await Promise.all([refreshKennelSettings(), refreshBreedPrograms()]);
   const raw = {
     petSlug: formData.get("petSlug"),
     fullName: formData.get("fullName"),

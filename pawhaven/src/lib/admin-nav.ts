@@ -1,4 +1,5 @@
 import {
+  Dog,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -56,6 +57,7 @@ export const NAV_GROUPS: AdminNavGroup[] = [
     title: "Puppy pipeline",
     items: [
       { href: "/admin/pets", label: "Puppies", icon: PawPrint },
+      { href: "/admin/breeds", label: "Breeds", icon: Dog, description: "Breed programs and their pages" },
       { href: "/admin/enquiries", label: "Leads", icon: Inbox },
       { href: "/admin/reservations", label: "Reservations", icon: Wallet },
       { href: "/admin/applications", label: "Applications", icon: Mail },

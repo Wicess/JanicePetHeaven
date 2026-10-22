@@ -54,7 +54,14 @@ const DEFAULTS: PetValues = {
   holdUntil: "",
 };
 
-export function PetForm({ pet }: { pet?: PetInitial }) {
+export function PetForm({
+  pet,
+  breedOptions = [],
+}: {
+  pet?: PetInitial;
+  /** Breed program names, suggested so a typo cannot drop a puppy out of its breed. */
+  breedOptions?: string[];
+}) {
   const router = useRouter();
   const isEdit = Boolean(pet?.id);
 
@@ -157,7 +164,12 @@ export function PetForm({ pet }: { pet?: PetInitial }) {
       <Section title="Description">
         <div className="grid gap-5 md:grid-cols-3">
           <Field label="Primary breed" htmlFor="breedPrimary">
-            <Input id="breedPrimary" {...register("breedPrimary")} />
+            <Input id="breedPrimary" list="breed-options" autoComplete="off" {...register("breedPrimary")} />
+            <datalist id="breed-options">
+              {breedOptions.map((b) => (
+                <option key={b} value={b} />
+              ))}
+            </datalist>
           </Field>
           <Field label="Secondary / mix" htmlFor="breedSecondary">
             <Input id="breedSecondary" {...register("breedSecondary")} />

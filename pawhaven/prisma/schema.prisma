@@ -50,21 +50,21 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  applications         Application[]
-  reviewedApplications Application[]  @relation("ApplicationReviewer")
-  savedPets            SavedPet[]
-  savedSearches        SavedSearch[]
-  fosterProfile        FosterProfile?
-  volunteer            Volunteer?
-  donations            Donation[]
-  orders               Order[]
-  carts                Cart[]
-  blogPosts            BlogPost[]
-  eventRsvps           EventRsvp[]
-  auditLogs            AuditLog[]
-  sessions             Session[]
-  reservations         Reservation[]
-  confirmedReservations Reservation[] @relation("ReservationConfirmer")
+  applications          Application[]
+  reviewedApplications  Application[]  @relation("ApplicationReviewer")
+  savedPets             SavedPet[]
+  savedSearches         SavedSearch[]
+  fosterProfile         FosterProfile?
+  volunteer             Volunteer?
+  donations             Donation[]
+  orders                Order[]
+  carts                 Cart[]
+  blogPosts             BlogPost[]
+  eventRsvps            EventRsvp[]
+  auditLogs             AuditLog[]
+  sessions              Session[]
+  reservations          Reservation[]
+  confirmedReservations Reservation[]  @relation("ReservationConfirmer")
 
   @@index([role])
 }
@@ -995,4 +995,37 @@ model KennelSettings {
   postalCode      String?
   updatedById     String?
   updatedAt       DateTime @updatedAt
+}
+
+/// A breed program, editable in /admin/breeds. Drives the /breeds pages, the
+/// breed filter, navigation, FAQs, schema and the information pack. `breed`
+/// must match Pet.breedPrimary exactly — that is how puppies are grouped.
+/// Seeded from src/lib/breed-programs.ts, which stays as the fallback when
+/// the table is empty or unreachable.
+model BreedProgram {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  breed             String        @unique
+  label             String
+  tagline           String
+  size              SizeCategory  @default(SMALL)
+  energyLevel       EnergyLevel   @default(MEDIUM)
+  goodWithKids      Compatibility @default(UNKNOWN)
+  goodWithDogs      Compatibility @default(UNKNOWN)
+  goodWithCats      Compatibility @default(UNKNOWN)
+  priceMinCents     Int
+  priceMaxCents     Int
+  parentHealthTests String[]
+  /// [{ title, body }] — the "before you buy" list.
+  realityCheck      Json          @default("[]")
+  /// { origin, height, weight, lifespan, coat, temperament[] } or null.
+  profile           Json?
+  /// Shown on the site only when true; hidden programs keep their data.
+  published         Boolean       @default(true)
+  sortOrder         Int           @default(0)
+  updatedById       String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([published, sortOrder])
 }

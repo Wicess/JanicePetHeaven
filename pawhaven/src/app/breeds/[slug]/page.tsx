@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { KENNEL } from "@/lib/kennel";
-import { BREED_PROGRAMS, programBySlug } from "@/lib/breed-programs";
+import {
+  BREED_PROGRAMS,
+  RETIRED_BREED_PROGRAMS,
+  programBySlug,
+} from "@/lib/breed-programs";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { faqsForBreed, faqJsonLd } from "@/lib/breed-faqs";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { getBreedStats } from "@/lib/breed-stats";
@@ -16,22 +21,16 @@ import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
-// Retired or unknown breeds are a real 404 (old slugs redirect in next.config).
-export const dynamicParams = false;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-/** One hub per breed program — cheap enough to enumerate. */
-export function generateStaticParams() {
-  return BREED_PROGRAMS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  await refreshBreedPrograms();
   const program = programBySlug(slug);
   if (!program) return {};
 
@@ -52,8 +51,16 @@ export async function generateMetadata({
 
 export default async function BreedHubPage({ params }: PageProps) {
   const { slug } = await params;
+  // Breeds live in the database (/admin/breeds), so any slug may be new.
+  await refreshBreedPrograms();
   const program = programBySlug(slug);
-  if (!program) notFound();
+  if (!program) {
+    // A program we used to run, now removed: its hub may be indexed or
+    // linked, so pass that on to the breeds index rather than 404. Done here,
+    // not in next.config, so re-adding the breed in the admin just works.
+    if (RETIRED_BREED_PROGRAMS.some((p) => p.slug === slug)) permanentRedirect("/breeds");
+    notFound();
+  }
 
   const [user, pets, stats] = await Promise.all([
     getSession(),

@@ -34,18 +34,11 @@ const nextConfig: NextConfig = {
     qualities: [75, 85, 90, 95],
     formats: ["image/avif", "image/webp"],
   },
-  /* Retired breed programs. Their hubs may already be indexed or linked;
-     permanent redirects pass that equity to the breeds index instead of
-     leaving a 404. */
+  /* Old URLs kept alive with permanent redirects. Retired breed hubs are
+     redirected in app/breeds/[slug] instead, so a breed re-added in the
+     admin is not shadowed by a redirect here. */
   async redirects() {
     return [
-      ...["labrador-retriever", "golden-retriever", "german-shepherd"].map(
-        (slug) => ({
-          source: `/breeds/${slug}`,
-          destination: "/breeds",
-          permanent: true,
-        }),
-      ),
       // The old per-puppy application form led to no deposit step; every
       // purchase now starts with the information-pack request.
       {

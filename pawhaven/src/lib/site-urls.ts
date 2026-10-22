@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { GUIDES } from "@/lib/guides";
 import { SITE } from "@/lib/seo";
@@ -66,6 +67,8 @@ const STATIC_PAGES: {
 ];
 
 export async function getSiteUrls(): Promise<SiteUrl[]> {
+  // Route handlers (sitemap, urls.txt) skip the layout that normally refreshes.
+  await refreshBreedPrograms();
   const base = SITE.url;
   const abs = (path: string) => `${base}${path}`;
   const img = (url: string) => (url.startsWith("http") ? url : abs(url));
