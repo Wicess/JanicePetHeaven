@@ -46,7 +46,7 @@ export function AdminDrawer({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* Top bar — below lg only */}
-      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-white/10 bg-ink px-4 text-cream-50 lg:hidden">
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-white/10 bg-[#1a0f2e] px-4 text-white lg:hidden">
         <span className="font-display text-base tracking-tight">
           {KENNEL.name}{" "}
           <span className="text-[10px] uppercase tracking-[0.18em] text-white/40">

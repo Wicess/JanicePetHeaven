@@ -1,5 +1,6 @@
 "use server";
 
+import { stampMilestone } from "@/lib/analytics/visitor";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardFormSubmission } from "@/lib/security";
@@ -61,6 +62,7 @@ export async function subscribeNewsletter(
   }
 
   if (isNew) {
+    await stampMilestone("newsletter", email);
     notify({
       title: "New newsletter subscriber",
       message: `${maskEmail(email)}${source ? ` · from ${source}` : ""}`,

@@ -36,18 +36,18 @@ export function AdminSidebar({
   onNavigate?: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col bg-ink text-cream-50">
+    <div className="flex h-full flex-col bg-[#1a0f2e] text-zinc-200">
       {/* Brand */}
       <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-white/10 font-display text-sm">
+        <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-white/10 font-display text-sm text-white ring-1 ring-white/10">
           {KENNEL.name.slice(0, 2)}
         </span>
         <div className="min-w-0">
           <p className="truncate font-display text-base tracking-tight">
             {KENNEL.name}
           </p>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">
-            Admin
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">
+            Admin panel
           </p>
         </div>
         {onNavigate}
@@ -69,7 +69,7 @@ export function AdminSidebar({
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.title} className="mb-5 last:mb-0">
-            <p className="px-3 pb-2 text-[10px] font-medium uppercase tracking-[0.16em] text-white/35">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500/80">
               {group.title}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -81,19 +81,19 @@ export function AdminSidebar({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
+                        "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                         active
-                          ? "bg-white text-ink shadow-sm"
-                          : "text-white/65 hover:bg-white/10 hover:text-white",
+                          ? "bg-gradient-to-r from-violet-500/95 to-fuchsia-500/90 text-white shadow-[0_8px_24px_-12px_rgba(168,85,247,0.6)]"
+                          : "text-zinc-300/80 hover:bg-white/5 hover:text-white",
                       )}
                     >
                       <item.icon
                         className={cn(
                           "h-4 w-4 flex-shrink-0 transition",
                           active
-                            ? "text-ink"
-                            : "text-white/45 group-hover:text-white",
+                            ? "text-white"
+                            : "text-zinc-400 group-hover:text-white",
                         )}
                         aria-hidden
                       />

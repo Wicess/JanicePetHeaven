@@ -1,5 +1,6 @@
 "use server";
 
+import { stampMilestoneByEmail } from "@/lib/analytics/visitor";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
@@ -147,5 +148,7 @@ export async function startReservationFromEnquiry(
     // report failure and tempt the admin into opening a second one.
     console.error("[enquiries] post-reservation bookkeeping failed", err);
   }
+  // The buyer's browser is not here, so match their visitor row by email.
+  await stampMilestoneByEmail("reservation", enquiry.email);
   return { ok: true, reservationId: reservation.id, existing: false };
 }

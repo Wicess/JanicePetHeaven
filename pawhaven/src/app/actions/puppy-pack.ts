@@ -1,5 +1,6 @@
 "use server";
 
+import { stampMilestone } from "@/lib/analytics/visitor";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { notify, firstName } from "@/lib/notify";
@@ -145,6 +146,7 @@ export async function requestPuppyPack(
       select: { id: true },
     });
     enquiryId = enquiry.id;
+    await stampMilestone("enquiry", values.email);
   } catch (err) {
     // A failed write must not cost us the sale, but we should never claim to
     // have the enquiry when neither the database nor an inbox holds it.

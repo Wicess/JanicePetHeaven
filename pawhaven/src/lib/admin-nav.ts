@@ -1,5 +1,7 @@
 import {
+  BarChart3,
   Dog,
+  Users,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -51,6 +53,8 @@ export const NAV_GROUPS: AdminNavGroup[] = [
         icon: LayoutDashboard,
         description: "Today's pulse",
       },
+      { href: "/admin/analytics", label: "Analytics", icon: BarChart3, description: "Traffic, sources and conversions" },
+      { href: "/admin/visitors", label: "Visitors", icon: Users, description: "Who is on the site and where from" },
     ],
   },
   {

@@ -1029,3 +1029,96 @@ model BreedProgram {
 
   @@index([published, sortOrder])
 }
+
+/// One row per browser (the `pbh_vid` cookie), stitched across visits.
+/// Location comes from Vercel's edge headers (x-vercel-ip-*), never from a
+/// third-party analytics script. `first*` attribution is written once;
+/// `last*` is refreshed when a new session starts (30-minute gap).
+model Visitor {
+  id        String @id @default(cuid())
+  visitorId String @unique
+
+  email String?
+
+  // Milestones, stamped the first time only.
+  firstEnquiryAt     DateTime?
+  firstReservationAt DateTime?
+  newsletterSubAt    DateTime?
+  contactedAt        DateTime?
+  firstOrderAt       DateTime?
+  enquiryCount       Int       @default(0)
+
+  country   String?
+  region    String?
+  city      String?
+  latitude  String?
+  longitude String?
+  device    String?
+  browser   String?
+  os        String?
+
+  firstReferer       String? @db.Text
+  firstRefererDomain String?
+  firstUtmSource     String?
+  firstUtmMedium     String?
+  firstUtmCampaign   String?
+  firstUtmTerm       String?
+  firstUtmContent    String?
+  firstLandingPage   String?
+  lastRefererDomain  String?
+  lastUtmSource      String?
+  lastUtmMedium      String?
+  lastUtmCampaign    String?
+
+  sessionCount Int      @default(1)
+  pageviews    Int      @default(0)
+  isLikelyBot  Boolean  @default(false)
+  firstSeenAt  DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+  lastPage     String?
+
+  @@index([email])
+  @@index([country])
+  @@index([lastSeenAt])
+  @@index([firstSeenAt])
+  @@index([isLikelyBot])
+}
+
+/// A human page view. Deduped in the browser (one per path per 30 minutes)
+/// and bot-filtered before it is written, so this is a count of real
+/// readers, not requests. Pruned after 13 months by the cleanup cron.
+model PageView {
+  id            String   @id @default(cuid())
+  page          String
+  visitorId     String
+  referer       String?  @db.Text
+  refererDomain String?
+  channel       String?
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  device        String?
+  browser       String?
+  os            String?
+  country       String?
+  region        String?
+  city          String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([page, createdAt])
+  @@index([visitorId, createdAt])
+}
+
+/// Pages that answered 404, counted per path — the broken links and
+/// dropped URLs to redirect or fix before they cost rankings.
+model NotFoundHit {
+  path        String   @id
+  hits        Int      @default(1)
+  lastReferer String?  @db.Text
+  lastIsBot   Boolean  @default(false)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([lastSeenAt])
+}

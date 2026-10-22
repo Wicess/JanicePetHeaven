@@ -11,6 +11,10 @@ import { db } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CLOSED_STATES, RESERVATION_STATE_LABEL } from "@/lib/reservations";
+import { getActiveNow, getKpis, rangeFor } from "@/lib/analytics/queries";
+import { KpiCard } from "@/components/admin/analytics/ui";
+import { AutoRefresh } from "@/components/admin/auto-refresh";
+import { Activity, CalendarCheck, Sparkles, Users } from "lucide-react";
 
 export const metadata = { title: "Overview" };
 
@@ -42,6 +46,12 @@ export default async function AdminHomePage() {
       }),
     ]);
 
+  // Site traffic this week vs last. Never blocks the pipeline view.
+  const [week, live] = await Promise.all([
+    getKpis(rangeFor("7d")).catch(() => null),
+    getActiveNow().catch(() => null),
+  ]);
+
   const petByStatus = Object.fromEntries(
     petCounts.map((c) => [c.status, c._count._all]),
   );
@@ -52,6 +62,7 @@ export default async function AdminHomePage() {
 
   return (
     <div className="container py-10 md:py-14">
+      <AutoRefresh intervalSeconds={60} idleAfterSeconds={60} />
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
@@ -80,6 +91,30 @@ export default async function AdminHomePage() {
           </Link>
         </div>
       </header>
+
+      {week ? (
+        <section className="mt-8">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-zinc-700">
+              This week on the site
+              {live ? (
+                <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                  <span className="size-1.5 rounded-full bg-emerald-500" /> {live.count} online now
+                </span>
+              ) : null}
+            </h2>
+            <Link href="/admin/analytics" className="text-sm font-semibold text-violet-700 hover:underline">
+              Full analytics →
+            </Link>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <KpiCard label="Visitors" value={week.visitors.value} previous={week.visitors.previous} icon={<Users className="size-4" />} tone="indigo" href="/admin/visitors" sub={`${week.views.value.toLocaleString("en-US")} page views`} />
+            <KpiCard label="Enquiries" value={week.enquiries.value} previous={week.enquiries.previous} icon={<Sparkles className="size-4" />} tone="amber" href="/admin/enquiries" />
+            <KpiCard label="Reservations" value={week.reservations.value} previous={week.reservations.previous} icon={<CalendarCheck className="size-4" />} tone="emerald" href="/admin/reservations" />
+            <KpiCard label="Enquiry rate" value={week.conversion.value} previous={week.conversion.previous} format="percent" icon={<Activity className="size-4" />} tone="rose" sub="Enquiries ÷ visitors" />
+          </div>
+        </section>
+      ) : null}
 
       <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat

@@ -1,5 +1,6 @@
 "use server";
 
+import { stampMilestone } from "@/lib/analytics/visitor";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardFormSubmission } from "@/lib/security";
@@ -51,6 +52,7 @@ export async function submitContact(
 
   const email = data.email.toLowerCase();
 
+  await stampMilestone("contact", email);
   await db.contactMessage.create({
     data: {
       name: data.name,

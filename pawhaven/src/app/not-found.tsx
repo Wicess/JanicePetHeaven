@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NotFoundTracker } from "@/components/analytics/page-view-tracker";
 
 export default function NotFound() {
   return (
     <main className="grain flex flex-1 items-center">
+      <NotFoundTracker />
       <div className="container py-24 md:py-32">
         <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-ink-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />

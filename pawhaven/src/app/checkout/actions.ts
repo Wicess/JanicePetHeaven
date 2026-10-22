@@ -1,5 +1,6 @@
 "use server";
 
+import { stampMilestone } from "@/lib/analytics/visitor";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -121,6 +122,7 @@ export async function placeOrder(
     },
   });
 
+  await stampMilestone("order", data.email);
   const units = cart.items.reduce((n, i) => n + i.quantity, 0);
   notify({
     title: `New order ${order.number} — ${formatCurrency(order.totalCents)}`,

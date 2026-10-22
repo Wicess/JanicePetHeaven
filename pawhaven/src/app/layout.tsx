@@ -6,6 +6,7 @@ import {
   Inter,
 } from "next/font/google";
 import "./globals.css";
+import { PageViewTracker } from "@/components/analytics/page-view-tracker";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ConditionalChrome } from "@/components/layout/conditional-chrome";
@@ -82,6 +83,7 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-title" content={KENNEL.name} />
       </head>
       <body className="min-h-full flex flex-col bg-cream-100 text-ink">
+        <PageViewTracker />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2 focus:text-cream-50"
