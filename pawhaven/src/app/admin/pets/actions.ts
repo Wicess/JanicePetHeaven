@@ -1,5 +1,6 @@
 "use server";
 
+import { pingIndexNow } from "@/lib/indexnow";
 import { revalidatePath } from "next/cache";
 import { revalidateSiteUrls } from "@/lib/revalidate-site-urls";
 import { redirect } from "next/navigation";
@@ -109,6 +110,7 @@ export async function createPet(values: PetValues): Promise<PetActionResult> {
   revalidatePath("/admin/pets");
   revalidatePath("/adopt");
   revalidateSiteUrls();
+  if (pet.status === "AVAILABLE") pingIndexNow([`/adopt/${pet.slug}`, "/adopt"]);
   redirect(`/admin/pets/${pet.id}/edit?created=1`);
 }
 
@@ -172,6 +174,7 @@ export async function updatePet(
   revalidatePath(`/adopt/${pet.slug}`);
   revalidatePath("/adopt");
   revalidateSiteUrls();
+  pingIndexNow([`/adopt/${pet.slug}`, "/adopt"]);
   return { ok: true, petId: pet.id };
 }
 

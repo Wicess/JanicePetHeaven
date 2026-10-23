@@ -1,5 +1,6 @@
 "use server";
 
+import { pingIndexNow } from "@/lib/indexnow";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -115,6 +116,7 @@ async function publishChanges(slugs: string[]) {
   for (const s of slugs) revalidatePath(`/breeds/${s}`);
   // Cached machine-readable lists, so search engines see the change now.
   for (const p of ["/sitemap.xml", "/urls.txt", "/llms.txt"]) revalidatePath(p);
+  pingIndexNow(["/breeds", ...slugs.map((s) => `/breeds/${s}`)]);
 }
 
 async function guard() {

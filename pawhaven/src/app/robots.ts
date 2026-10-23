@@ -46,6 +46,8 @@ const PRIVATE_PATHS = [
   "/design-system",
   // The enquiry form is a conversion step, not a landing page.
   "/adopt/*/request",
+  // Campaign short links only redirect; the destination is what ranks.
+  "/r/",
 ];
 
 export default function robots(): MetadataRoute.Robots {

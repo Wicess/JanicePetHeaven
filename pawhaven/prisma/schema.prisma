@@ -1122,3 +1122,43 @@ model NotFoundHit {
 
   @@index([lastSeenAt])
 }
+
+/// A shareable tracked link: /r/<slug> → destination with UTM tags added.
+/// Visitors who arrive through it carry the UTMs as first-touch
+/// attribution, so the campaign's enquiries and reservations are counted.
+model Campaign {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  purpose     String?  @db.Text
+  /// Site path the link opens, e.g. /breeds/cavapoo.
+  destination String
+  utmSource   String
+  utmMedium   String
+  utmCampaign String
+  utmContent  String?
+  archived    Boolean  @default(false)
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  clicks CampaignClick[]
+
+  @@index([archived, createdAt])
+}
+
+/// One click on a campaign link (humans only; bots are skipped).
+model CampaignClick {
+  id            String   @id @default(cuid())
+  campaignId    String
+  visitorId     String?
+  country       String?
+  region        String?
+  city          String?
+  device        String?
+  refererDomain String?
+  createdAt     DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, createdAt])
+}
