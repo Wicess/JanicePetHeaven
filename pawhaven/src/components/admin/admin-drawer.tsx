@@ -46,7 +46,7 @@ export function AdminDrawer({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* Top bar — below lg only */}
-      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-white/10 bg-[#1a0f2e] px-4 text-white lg:hidden">
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-white/10 bg-ink px-4 text-white lg:hidden">
         <span className="font-display text-base tracking-tight">
           {KENNEL.name}{" "}
           <span className="text-[10px] uppercase tracking-[0.18em] text-white/40">
@@ -59,7 +59,7 @@ export function AdminDrawer({ children }: { children: React.ReactNode }) {
           aria-label="Open navigation"
           aria-expanded={open}
           aria-controls="admin-drawer"
-          className="grid h-10 w-10 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="grid h-10 w-10 place-items-center rounded-xl text-white/70 transition hover:bg-cream-50/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
@@ -94,7 +94,7 @@ export function AdminDrawer({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close navigation"
-            className="absolute right-3 top-4 grid h-9 w-9 place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="absolute right-3 top-4 grid h-9 w-9 place-items-center rounded-xl text-white/60 transition hover:bg-cream-50/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>

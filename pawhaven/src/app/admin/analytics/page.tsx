@@ -82,20 +82,22 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       />
 
       {/* Live banner */}
-      <section className="relative mt-6 overflow-hidden rounded-2xl bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 p-5 text-white sm:p-6">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-violet-600/30 blur-3xl" />
+      <section className="relative mt-6 overflow-hidden rounded-2xl bg-ink p-5 text-white sm:p-6">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-teal/40 blur-3xl" />
         <div className="relative grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center">
           <div className="flex items-center gap-4">
             <span className="relative flex size-3">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-3 rounded-full bg-emerald-400" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-sage opacity-60 motion-reduce:animate-none" />
+              <span className="relative inline-flex size-3 rounded-full bg-sage" />
             </span>
             <div>
               <p className="text-4xl font-bold tabular-nums">{live.count}</p>
-              <p className="text-xs uppercase tracking-[0.2em] text-zinc-400">on the site now</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-muted/80">on the site now</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3 sm:justify-self-end sm:text-right">
+          <div className="sm:justify-self-end sm:text-right">
+            <p className="mb-1 text-[10px] uppercase tracking-[0.18em] text-cream-50/50">Page views</p>
+          <div className="grid grid-cols-3 gap-3">
             {[
               ["Today", quick.today],
               ["Yesterday", quick.yesterday],
@@ -103,16 +105,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             ].map(([l, v]) => (
               <div key={l}>
                 <p className="text-xl font-bold tabular-nums sm:text-2xl">{Number(v).toLocaleString("en-US")}</p>
-                <p className="text-[11px] text-zinc-400">{l} · page views</p>
+                <p className="text-[11px] text-cream-50/60">{l}</p>
               </div>
             ))}
           </div>
+          </div>
         </div>
         {live.pages.length ? (
-          <ul className="relative mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4 text-xs text-zinc-300">
+          <ul className="relative mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4 text-xs text-cream-50/75">
             {live.pages.map((p) => (
-              <li key={p.page} className="rounded-full bg-white/10 px-2.5 py-1">
-                {p.page} <span className="text-zinc-400">· {p.visitors}</span>
+              <li key={p.page} className="rounded-full bg-cream-50/10 px-2.5 py-1">
+                {p.page} <span className="text-ink-muted/80">· {p.visitors}</span>
               </li>
             ))}
           </ul>
@@ -120,7 +123,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </section>
 
       {noData ? (
-        <p className="mt-6 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-900">
+        <p className="mt-6 rounded-2xl border border-teal/20 bg-teal-soft p-4 text-sm text-teal-dark">
           Tracking is on. Numbers appear here as soon as the first visitors arrive after this version is deployed.
         </p>
       ) : null}
@@ -145,21 +148,21 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             {conversions.channels.length ? (
               <Table head={["Channel", "Visitors", "Enquiries", "Reserved", "Rate"]}>
                 {conversions.channels.map((c) => (
-                  <tr key={c.channel} className="hover:bg-zinc-50/50">
-                    <td className="px-5 py-2.5 font-medium text-zinc-800 sm:px-6">{CHANNEL_LABEL[c.channel as Channel]}</td>
+                  <tr key={c.channel} className="hover:bg-cream-100/70">
+                    <td className="px-5 py-2.5 font-medium text-ink sm:px-6">{CHANNEL_LABEL[c.channel as Channel]}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{c.visitors}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{c.enquiries}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{c.reservations}</td>
-                    <td className="px-5 py-2.5 text-right tabular-nums text-zinc-500 sm:px-6">
+                    <td className="px-5 py-2.5 text-right tabular-nums text-ink-muted sm:px-6">
                       {c.visitors ? ((c.enquiries / c.visitors) * 100).toFixed(1) : "0.0"}%
                     </td>
                   </tr>
                 ))}
               </Table>
             ) : (
-              <p className="text-sm text-zinc-400">No new visitors in this period yet.</p>
+              <p className="text-sm text-ink-muted/80">No new visitors in this period yet.</p>
             )}
-            <p className="mt-3 text-xs text-zinc-400">By each visitor&apos;s first visit. Organic search is your SEO.</p>
+            <p className="mt-3 text-xs text-ink-muted/80">By each visitor&apos;s first visit. Organic search is your SEO.</p>
           </Card>
 
           <Card title="Page views by channel" icon={<Globe2 className="size-4" />}>
@@ -195,8 +198,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {conversions.sources.length ? (
             <Table head={["Source", "Visitors", "Enquiries", "Reserved"]}>
               {conversions.sources.map((s) => (
-                <tr key={s.label} className="hover:bg-zinc-50/50">
-                  <td className="max-w-[260px] truncate px-5 py-2.5 font-medium text-zinc-800 sm:px-6">{s.label}</td>
+                <tr key={s.label} className="hover:bg-cream-100/70">
+                  <td className="max-w-[260px] truncate px-5 py-2.5 font-medium text-ink sm:px-6">{s.label}</td>
                   <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{s.visitors}</td>
                   <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{s.enquiries}</td>
                   <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{s.reservations}</td>
@@ -204,7 +207,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               ))}
             </Table>
           ) : (
-            <p className="text-sm text-zinc-400">No new visitors in this period yet.</p>
+            <p className="text-sm text-ink-muted/80">No new visitors in this period yet.</p>
           )}
         </Card>
 
@@ -233,43 +236,43 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {notFound.length ? (
             <Table head={["Path", "Hits", "Last seen"]}>
               {notFound.map((x) => (
-                <tr key={x.path} className="hover:bg-zinc-50/50">
+                <tr key={x.path} className="hover:bg-cream-100/70">
                   <td className="max-w-[360px] px-5 py-2.5 sm:px-6">
-                    <p className="truncate font-medium text-zinc-800">{x.path}</p>
-                    {x.lastReferer ? <p className="truncate text-xs text-zinc-400">from {x.lastReferer}</p> : null}
+                    <p className="truncate font-medium text-ink">{x.path}</p>
+                    {x.lastReferer ? <p className="truncate text-xs text-ink-muted/80">from {x.lastReferer}</p> : null}
                   </td>
                   <td className="px-5 py-2.5 text-right tabular-nums sm:px-6">{x.hits}</td>
-                  <td className="px-5 py-2.5 text-right text-xs text-zinc-500 sm:px-6">{x.lastSeenAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+                  <td className="px-5 py-2.5 text-right text-xs text-ink-muted sm:px-6">{x.lastSeenAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
                 </tr>
               ))}
             </Table>
           ) : (
-            <p className="text-sm text-zinc-400">No broken links recorded. Any page that answers 404 shows here so it can be redirected or fixed.</p>
+            <p className="text-sm text-ink-muted/80">No broken links recorded. Any page that answers 404 shows here so it can be redirected or fixed.</p>
           )}
         </Collapsible>
 
         <Card title="Records" icon={<Trophy className="size-4" />}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-violet-50 p-4 ring-1 ring-violet-100">
-              <p className="text-xs font-semibold text-violet-700">Best day for visitors</p>
+            <div className="rounded-xl bg-teal-soft p-4 ring-1 ring-teal/15">
+              <p className="text-xs font-semibold text-teal">Best day for visitors</p>
               {records.bestVisitorsDay ? (
-                <p className="mt-1 text-zinc-800">
+                <p className="mt-1 text-ink">
                   <span className="text-2xl font-bold tabular-nums">{records.bestVisitorsDay.visitors}</span> visitors ·{" "}
                   {fmtDate(records.bestVisitorsDay.date)}
                 </p>
               ) : (
-                <p className="mt-1 text-sm text-zinc-500">Not set yet.</p>
+                <p className="mt-1 text-sm text-ink-muted">Not set yet.</p>
               )}
             </div>
-            <div className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-100">
-              <p className="text-xs font-semibold text-amber-700">Best day for enquiries</p>
+            <div className="rounded-xl bg-terracotta/10 p-4 ring-1 ring-terracotta/15">
+              <p className="text-xs font-semibold text-terracotta-dark">Best day for enquiries</p>
               {records.bestEnquiriesDay ? (
-                <p className="mt-1 text-zinc-800">
+                <p className="mt-1 text-ink">
                   <span className="text-2xl font-bold tabular-nums">{records.bestEnquiriesDay.enquiries}</span> enquiries ·{" "}
                   {fmtDate(records.bestEnquiriesDay.date)}
                 </p>
               ) : (
-                <p className="mt-1 text-sm text-zinc-500">Not set yet.</p>
+                <p className="mt-1 text-sm text-ink-muted">Not set yet.</p>
               )}
             </div>
           </div>

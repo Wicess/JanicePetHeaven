@@ -369,7 +369,7 @@ export function PetForm({
         </span>
         <Button type="submit" loading={pending}>
           <Save className="h-4 w-4" />
-          {isEdit ? "Save changes" : "Create pet"}
+          {isEdit ? "Save changes" : "Add puppy"}
         </Button>
       </div>
     </form>

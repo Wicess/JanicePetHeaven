@@ -5,6 +5,7 @@ import { NAV_GROUPS, isNavItemActive } from "@/lib/admin-nav";
 import { ROLE_LABEL } from "@/lib/permissions";
 import { adminSignOutAction } from "@/app/admin-login/actions";
 import { KENNEL } from "@/lib/kennel";
+import { PawMark } from "@/components/brand/paw-mark";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
 
@@ -36,17 +37,17 @@ export function AdminSidebar({
   onNavigate?: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col bg-[#1a0f2e] text-zinc-200">
+    <div className="flex h-full flex-col bg-ink text-cream-50">
       {/* Brand */}
       <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-white/10 font-display text-sm text-white ring-1 ring-white/10">
-          {KENNEL.name.slice(0, 2)}
+        <span className="flex-shrink-0">
+          <PawMark size={36} title={KENNEL.name} />
         </span>
         <div className="min-w-0">
           <p className="truncate font-display text-base tracking-tight">
             {KENNEL.name}
           </p>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta-light">
             Admin panel
           </p>
         </div>
@@ -69,7 +70,7 @@ export function AdminSidebar({
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.title} className="mb-5 last:mb-0">
-            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500/80">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-cream-50/40">
               {group.title}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -84,8 +85,8 @@ export function AdminSidebar({
                         "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
                         active
-                          ? "bg-gradient-to-r from-violet-500/95 to-fuchsia-500/90 text-white shadow-[0_8px_24px_-12px_rgba(168,85,247,0.6)]"
-                          : "text-zinc-300/80 hover:bg-white/5 hover:text-white",
+                          ? "bg-teal text-cream-50 shadow-[0_8px_20px_-12px_rgba(31,106,120,0.8)]"
+                          : "text-cream-50/70 hover:bg-cream-50/5 hover:text-white",
                       )}
                     >
                       <item.icon
@@ -93,7 +94,7 @@ export function AdminSidebar({
                           "h-4 w-4 flex-shrink-0 transition",
                           active
                             ? "text-white"
-                            : "text-zinc-400 group-hover:text-white",
+                            : "text-ink-muted/80 group-hover:text-white",
                         )}
                         aria-hidden
                       />
@@ -116,7 +117,7 @@ export function AdminSidebar({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/55 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/55 transition hover:bg-cream-50/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <ExternalLink className="h-4 w-4" aria-hidden />
           View live site
@@ -124,7 +125,7 @@ export function AdminSidebar({
         <form action={adminSignOutAction}>
           <button
             type="submit"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/55 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/55 transition hover:bg-cream-50/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <LogOut className="h-4 w-4" aria-hidden />
             Sign out

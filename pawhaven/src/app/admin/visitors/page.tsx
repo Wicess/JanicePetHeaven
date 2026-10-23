@@ -105,12 +105,12 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
             href={href({ win: w, page: 1 })}
             aria-current={w === win ? "page" : undefined}
             className={cn(
-              "rounded-lg bg-white p-2.5 ring-1 transition hover:ring-violet-300",
-              w === win ? "ring-2 ring-violet-500" : "ring-zinc-200",
+              "rounded-lg bg-cream-50 p-2.5 ring-1 transition hover:ring-teal/40",
+              w === win ? "ring-2 ring-teal" : "ring-ink/10",
             )}
           >
-            <p className="text-xl font-extrabold tabular-nums text-zinc-900">{countOf[w].toLocaleString("en-US")}</p>
-            <p className="text-[11px] font-medium text-zinc-500">{WINDOWS[w]}</p>
+            <p className="text-xl font-extrabold tabular-nums text-ink">{countOf[w].toLocaleString("en-US")}</p>
+            <p className="text-[11px] font-medium text-ink-muted">{WINDOWS[w]}</p>
           </Link>
         ))}
       </div>
@@ -118,25 +118,25 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       <form action="/admin/visitors" className="mt-4 flex gap-2">
         {win !== "all" ? <input type="hidden" name="win" value={win} /> : null}
         <div className="relative flex-1 sm:max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted/80" />
           <input
             name="q"
             defaultValue={q}
             placeholder="Email, city, country code, referrer, campaign…"
-            className="h-10 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-100"
+            className="h-10 w-full rounded-lg border border-ink/10 bg-cream-50 pl-9 pr-3 text-sm focus:border-teal/50 focus:outline-none focus:ring-2 focus:ring-teal/15"
           />
         </div>
-        <button className="h-10 rounded-lg bg-zinc-900 px-4 text-sm font-semibold text-white hover:bg-zinc-800">Search</button>
+        <button className="h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-ink-soft">Search</button>
       </form>
 
       <Card className="mt-4" bodyClassName="p-0">
         {rows.length === 0 ? (
-          <p className="p-6 text-sm text-zinc-400">No visitors match.</p>
+          <p className="p-6 text-sm text-ink-muted/80">No visitors match.</p>
         ) : (
           <>
             {/* Desktop table */}
             <table className="hidden w-full text-sm md:table">
-              <thead className="bg-zinc-50/60 text-left text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <thead className="bg-cream-100/80 text-left text-[10px] font-bold uppercase tracking-wider text-ink-muted/80">
                 <tr>
                   <th className="px-5 py-2.5">Visitor</th>
                   <th className="px-5 py-2.5">Location</th>
@@ -146,13 +146,13 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
                   <th className="px-5 py-2.5 text-right">Last seen</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-ink/[0.06]">
                 {rows.map((v) => {
                   const ch = classifyChannel({ refererDomain: v.firstRefererDomain, utmSource: v.firstUtmSource, utmMedium: v.firstUtmMedium });
                   return (
-                    <tr key={v.id} className="hover:bg-zinc-50/50">
+                    <tr key={v.id} className="hover:bg-cream-100/70">
                       <td className="px-5 py-3">
-                        <Link href={`/admin/visitors/${v.id}`} className="font-semibold text-zinc-900 hover:text-violet-700">
+                        <Link href={`/admin/visitors/${v.id}`} className="font-semibold text-ink hover:text-teal">
                           {v.email ?? `Visitor ${v.visitorId.slice(0, 6)}`}
                         </Link>
                         <div className="mt-0.5 flex flex-wrap gap-1">
@@ -162,20 +162,20 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
                           {v.isLikelyBot ? <Tag tone="zinc">Likely bot</Tag> : null}
                         </div>
                       </td>
-                      <td className="px-5 py-3 text-zinc-700">
+                      <td className="px-5 py-3 text-ink-soft">
                         {flag(v.country)} {[v.city, v.region].filter(Boolean).join(", ") || v.country || "Unknown"}
                       </td>
-                      <td className="px-5 py-3 capitalize text-zinc-600">
+                      <td className="px-5 py-3 capitalize text-ink-muted">
                         {v.device} · {v.browser} · {v.os}
                       </td>
-                      <td className="max-w-[220px] px-5 py-3 text-zinc-600">
+                      <td className="max-w-[220px] px-5 py-3 text-ink-muted">
                         <p className="truncate">{v.firstUtmSource ? `${v.firstUtmSource}${v.firstUtmCampaign ? ` · ${v.firstUtmCampaign}` : ""}` : (v.firstRefererDomain ?? CHANNEL_LABEL[ch])}</p>
-                        <p className="truncate text-xs text-zinc-400">{v.firstLandingPage}</p>
+                        <p className="truncate text-xs text-ink-muted/80">{v.firstLandingPage}</p>
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-zinc-700">
+                      <td className="px-5 py-3 text-right tabular-nums text-ink-soft">
                         {v.sessionCount} · {v.pageviews}
                       </td>
-                      <td className="px-5 py-3 text-right text-xs text-zinc-500">{ago(v.lastSeenAt)}</td>
+                      <td className="px-5 py-3 text-right text-xs text-ink-muted">{ago(v.lastSeenAt)}</td>
                     </tr>
                   );
                 })}
@@ -183,18 +183,18 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
             </table>
 
             {/* Mobile cards */}
-            <ul className="divide-y divide-zinc-100 md:hidden">
+            <ul className="divide-y divide-ink/[0.06] md:hidden">
               {rows.map((v) => (
                 <li key={v.id}>
-                  <Link href={`/admin/visitors/${v.id}`} className="block p-4 hover:bg-zinc-50">
+                  <Link href={`/admin/visitors/${v.id}`} className="block p-4 hover:bg-cream-100">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 truncate font-semibold text-zinc-900">{v.email ?? `Visitor ${v.visitorId.slice(0, 6)}`}</p>
-                      <span className="flex-none text-xs text-zinc-400">{ago(v.lastSeenAt)}</span>
+                      <p className="min-w-0 truncate font-semibold text-ink">{v.email ?? `Visitor ${v.visitorId.slice(0, 6)}`}</p>
+                      <span className="flex-none text-xs text-ink-muted/80">{ago(v.lastSeenAt)}</span>
                     </div>
-                    <p className="mt-0.5 text-sm text-zinc-600">
+                    <p className="mt-0.5 text-sm text-ink-muted">
                       {flag(v.country)} {[v.city, v.region].filter(Boolean).join(", ") || v.country || "Unknown"} · <span className="capitalize">{v.device}</span>
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-zinc-400">
+                    <p className="mt-0.5 truncate text-xs text-ink-muted/80">
                       {v.sessionCount} visits · {v.pageviews} views · from {v.firstRefererDomain ?? v.firstUtmSource ?? "direct"}
                     </p>
                   </Link>
@@ -206,18 +206,18 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
       </Card>
 
       {pages > 1 ? (
-        <nav className="mt-4 flex items-center justify-between text-sm text-zinc-600" aria-label="Pages">
+        <nav className="mt-4 flex items-center justify-between text-sm text-ink-muted" aria-label="Pages">
           <span>
             Page {page} of {pages} · {total.toLocaleString("en-US")} visitors
           </span>
           <div className="flex gap-2">
             {page > 1 ? (
-              <Link href={href({ page: page - 1 })} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-50">
+              <Link href={href({ page: page - 1 })} className="inline-flex items-center gap-1 rounded-lg border border-ink/10 bg-cream-50 px-3 py-1.5 hover:bg-cream-100">
                 <ChevronLeft className="size-4" /> Newer
               </Link>
             ) : null}
             {page < pages ? (
-              <Link href={href({ page: page + 1 })} className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-50">
+              <Link href={href({ page: page + 1 })} className="inline-flex items-center gap-1 rounded-lg border border-ink/10 bg-cream-50 px-3 py-1.5 hover:bg-cream-100">
                 Older <ChevronRight className="size-4" />
               </Link>
             ) : null}
@@ -229,6 +229,6 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
 }
 
 function Tag({ tone, children }: { tone: "amber" | "emerald" | "sky" | "zinc"; children: React.ReactNode }) {
-  const t = { amber: "bg-amber-50 text-amber-700", emerald: "bg-emerald-50 text-emerald-700", sky: "bg-sky-50 text-sky-700", zinc: "bg-zinc-100 text-zinc-600" }[tone];
+  const t = { amber: "bg-terracotta/10 text-terracotta-dark", emerald: "bg-sage/30 text-ink", sky: "bg-teal-soft text-teal-dark", zinc: "bg-cream-200 text-ink-muted" }[tone];
   return <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", t)}>{children}</span>;
 }

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { formatPetAge } from "@/lib/utils";
 
-export const metadata = { title: "Pets" };
+export const metadata = { title: "Puppies" };
 
 const STATUS_FILTERS = [
   { value: "all", label: "All" },
@@ -86,10 +86,10 @@ export default async function AdminPetsPage({ searchParams }: PageProps) {
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-            Admin · Pets
+            Admin · Puppies
           </span>
           <h1 className="mt-2 font-display text-4xl tracking-tight md:text-5xl">
-            Pets
+            Puppies
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
             {total} record{total === 1 ? "" : "s"}
@@ -97,7 +97,7 @@ export default async function AdminPetsPage({ searchParams }: PageProps) {
         </div>
         <Link href="/admin/pets/new">
           <Button>
-            <Plus className="h-4 w-4" /> New intake
+            <Plus className="h-4 w-4" /> Add a puppy
           </Button>
         </Link>
       </header>

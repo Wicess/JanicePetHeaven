@@ -129,7 +129,7 @@ export default async function ReservationsPage({ searchParams }: PageProps) {
       {/* Money in. Deliberately counts only confirmed deposits — see
           CONFIRMED_VALUE_STATES. A tile that counted reservations created
           would be counting hope. */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <StatTile
           icon={<Wallet className="h-4 w-4" />}
           value={formatCurrency(confirmed._sum.depositCents ?? 0)}
@@ -387,7 +387,7 @@ function StatTile({
       >
         {icon}
       </span>
-      <p className="mt-3 font-display text-3xl tracking-tight tabular-nums">
+      <p className="mt-2 font-display text-2xl tracking-tight tabular-nums sm:mt-3 sm:text-3xl">
         {value}
       </p>
       <p className="text-sm text-ink">{label}</p>

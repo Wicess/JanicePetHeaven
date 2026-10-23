@@ -67,7 +67,7 @@ export default async function AdminApplicationsPage() {
           return (
             <section
               key={col.key}
-              className="flex min-h-[20rem] flex-col gap-3 rounded-3xl border border-ink/10 bg-cream-50 p-4"
+              className="flex min-h-[9rem] flex-col gap-3 md:min-h-[20rem] rounded-3xl border border-ink/10 bg-cream-50 p-4"
             >
               <header className="flex items-center justify-between">
                 <div>

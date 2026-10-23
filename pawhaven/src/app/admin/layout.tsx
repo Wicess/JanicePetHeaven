@@ -43,7 +43,7 @@ export default async function AdminLayout({
   const pathname = (await headers()).get("x-pathname") ?? "/admin";
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+    <div className="min-h-screen bg-cream-100 text-ink">
       {/* Desktop rail */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
         <AdminSidebar user={user} pathname={pathname} />

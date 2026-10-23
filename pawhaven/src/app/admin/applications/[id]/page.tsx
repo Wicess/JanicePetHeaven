@@ -96,7 +96,7 @@ export default async function AdminApplicationDetailPage({
         ) : null}
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-8 md:mt-10 md:gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] [&>*]:min-w-0">
         {/* Left: applicant + answers */}
         <div className="flex flex-col gap-8">
           {/* Pet card */}
@@ -278,7 +278,7 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[8rem_1fr] gap-3">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 [overflow-wrap:anywhere] sm:grid-cols-[8rem_minmax(0,1fr)]">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="text-ink">{children}</dd>
     </div>

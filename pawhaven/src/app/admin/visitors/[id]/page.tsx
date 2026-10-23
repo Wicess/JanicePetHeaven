@@ -38,11 +38,11 @@ export default async function VisitorPage({ params }: { params: Promise<{ id: st
 
   const channel = classifyChannel({ refererDomain: v.firstRefererDomain, utmSource: v.firstUtmSource, utmMedium: v.firstUtmMedium });
   const ICON = { view: Eye, enquiry: Sparkles, reservation: Wallet, contact: MessageSquare, newsletter: Mail };
-  const TONE = { view: "bg-zinc-100 text-zinc-500", enquiry: "bg-amber-50 text-amber-600", reservation: "bg-emerald-50 text-emerald-600", contact: "bg-sky-50 text-sky-600", newsletter: "bg-violet-50 text-violet-600" };
+  const TONE = { view: "bg-cream-200 text-ink-muted", enquiry: "bg-terracotta/10 text-terracotta-dark", reservation: "bg-sage/30 text-ink", contact: "bg-cream-200 text-ink", newsletter: "bg-teal-soft text-teal" };
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <Link href="/admin/visitors" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900">
+      <Link href="/admin/visitors" className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
         <ArrowLeft className="size-4" /> All visitors
       </Link>
       <div className="mt-3">
@@ -78,17 +78,17 @@ export default async function VisitorPage({ params }: { params: Promise<{ id: st
                     <Icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-zinc-800">{e.title}</p>
-                    {e.detail ? <p className="text-xs text-zinc-400">{e.detail}</p> : null}
+                    <p className="truncate text-sm font-medium text-ink">{e.title}</p>
+                    {e.detail ? <p className="text-xs text-ink-muted/80">{e.detail}</p> : null}
                   </div>
-                  <span className="flex-none text-xs text-zinc-400">{when(e.at)}</span>
+                  <span className="flex-none text-xs text-ink-muted/80">{when(e.at)}</span>
                 </div>
               );
-              return <li key={i}>{e.href ? <Link href={e.href} className="block rounded-lg hover:bg-zinc-50">{body}</Link> : body}</li>;
+              return <li key={i}>{e.href ? <Link href={e.href} className="block rounded-lg hover:bg-cream-100">{body}</Link> : body}</li>;
             })}
           </ol>
         ) : (
-          <p className="text-sm text-zinc-400">Nothing recorded yet.</p>
+          <p className="text-sm text-ink-muted/80">Nothing recorded yet.</p>
         )}
       </Card>
     </div>
@@ -101,8 +101,8 @@ function Info({ title, rows }: { title: string; rows: [string, string | null | u
       <dl className="grid gap-2 text-sm">
         {rows.map(([k, val]) => (
           <div key={k} className="flex justify-between gap-3">
-            <dt className="text-zinc-500">{k}</dt>
-            <dd className="min-w-0 truncate text-right font-medium text-zinc-800">{val || "—"}</dd>
+            <dt className="text-ink-muted">{k}</dt>
+            <dd className="min-w-0 truncate text-right font-medium text-ink">{val || "—"}</dd>
           </div>
         ))}
       </dl>

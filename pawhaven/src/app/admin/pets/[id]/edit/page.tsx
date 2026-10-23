@@ -75,7 +75,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps) {
         className="inline-flex items-center gap-1 text-sm text-ink-muted transition hover:text-ink"
       >
         <ChevronLeft className="h-4 w-4" />
-        Back to pets
+        Back to puppies
       </Link>
 
       {sp.created ? (

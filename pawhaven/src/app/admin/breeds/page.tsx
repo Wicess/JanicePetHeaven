@@ -62,14 +62,14 @@ export default async function AdminBreedsPage({
           The breeds table is not set up yet. It is created on the next deploy; until then the site uses the built-in breeds.
         </p>
       ) : (
-        <ul className="mt-8 grid gap-3">
+        <ul className="mt-8 grid grid-cols-1 gap-3">
           {rows.map((b, i) => {
             const available = countFor(b.breed, "AVAILABLE");
             const total = countFor(b.breed);
             return (
               <li
                 key={b.id}
-                className="flex flex-col gap-4 rounded-3xl border border-ink/10 bg-cream-50 p-5 md:flex-row md:items-center"
+                className="flex min-w-0 flex-col gap-4 rounded-3xl border border-ink/10 bg-cream-50 p-4 sm:p-5 md:flex-row md:items-center"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +78,7 @@ export default async function AdminBreedsPage({
                     </Link>
                     {b.published ? <Badge variant="sage">On the site</Badge> : <Badge variant="muted">Hidden</Badge>}
                   </div>
-                  <p className="mt-1 truncate text-sm text-ink-muted">{b.tagline}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-ink-muted md:truncate">{b.tagline}</p>
                   <p className="mt-2 text-xs text-ink-muted">
                     /breeds/{b.slug} · {available} available of {total} puppies · {usd(b.priceMinCents)}–{usd(b.priceMaxCents)} ·{" "}
                     {b.parentHealthTests.length} health tests

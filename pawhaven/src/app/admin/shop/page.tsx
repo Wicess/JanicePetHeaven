@@ -68,7 +68,7 @@ export default async function AdminShopPage() {
         </p>
       </header>
 
-      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Total revenue" value={formatCurrency(totalRevenue)} />
         <Stat
           label="Awaiting fulfillment"
@@ -155,7 +155,7 @@ function Stat({
   icon?: React.ElementType;
 }) {
   return (
-    <div className="rounded-3xl border border-ink/10 bg-cream-50 p-6">
+    <div className="min-w-0 rounded-3xl border border-ink/10 bg-cream-50 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <span className="text-xs uppercase tracking-[0.16em] text-ink-muted">
           {label}
@@ -166,7 +166,7 @@ function Stat({
           </span>
         ) : null}
       </div>
-      <p className="mt-4 font-display text-3xl tracking-tight">{value}</p>
+      <p className="mt-3 font-display text-2xl tracking-tight sm:mt-4 sm:text-3xl">{value}</p>
       {hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );

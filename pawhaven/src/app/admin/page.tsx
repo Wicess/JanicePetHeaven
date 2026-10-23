@@ -95,15 +95,15 @@ export default async function AdminHomePage() {
       {week ? (
         <section className="mt-8">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-zinc-700">
+            <h2 className="text-sm font-semibold text-ink-soft">
               This week on the site
               {live ? (
-                <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                  <span className="size-1.5 rounded-full bg-emerald-500" /> {live.count} online now
+                <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-sage/30 px-2 py-0.5 text-xs font-semibold text-ink">
+                  <span className="size-1.5 rounded-full bg-sage-dark" /> {live.count} online now
                 </span>
               ) : null}
             </h2>
-            <Link href="/admin/analytics" className="text-sm font-semibold text-violet-700 hover:underline">
+            <Link href="/admin/analytics" className="flex-none whitespace-nowrap text-sm font-semibold text-teal hover:underline">
               Full analytics →
             </Link>
           </div>
@@ -116,7 +116,7 @@ export default async function AdminHomePage() {
         </section>
       ) : null}
 
-      <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat
           icon={PawPrint}
           label="Available puppies"
@@ -232,7 +232,7 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <div className="rounded-3xl border border-ink/10 bg-cream-50 p-6">
+    <div className="min-w-0 rounded-3xl border border-ink/10 bg-cream-50 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <span className="text-xs uppercase tracking-[0.16em] text-ink-muted">
           {label}
@@ -241,7 +241,7 @@ function Stat({
           <Icon className="h-4 w-4" aria-hidden />
         </span>
       </div>
-      <p className="mt-4 font-display text-5xl tracking-tight">{value}</p>
+      <p className="mt-3 font-display text-3xl tracking-tight sm:mt-4 sm:text-5xl">{value}</p>
       {hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );
@@ -261,7 +261,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-ink/10 bg-cream-50 p-6 md:p-7">
+    <section className="min-w-0 rounded-3xl border border-ink/10 bg-cream-50 p-5 md:p-7">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-cream-200 text-ink">
