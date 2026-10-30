@@ -1,4 +1,6 @@
 import { KENNEL } from "@/lib/kennel";
+import { confirmByPhone } from "@/lib/business-facts";
+import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 
 /**
  * Buyer guides — the site's answer engine.
@@ -603,7 +605,7 @@ export const GUIDES: Guide[] = [
             type: "callout",
             // Getter: the phone number is admin-editable.
             get text() {
-              return `Our payment details are only ever sent from an @${KENNEL.domain} address, and we confirm them on ${KENNEL.phone} before you send anything.`;
+              return `Our payment details are only ever sent from an @${KENNEL.domain} address, and we confirm them ${confirmByPhone()} before you send anything. ${PAYMENT_METHODS_LINE}`;
             },
           },
         ],

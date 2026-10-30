@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Car, MapPin, Plane, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { KENNEL } from "@/lib/kennel";
+import { businessFacts, confirmByPhone } from "@/lib/business-facts";
+import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { faqJsonLd, type Faq } from "@/lib/breed-faqs";
@@ -108,8 +110,8 @@ function stateFaqs(state: DeliveryState, method: "ground" | "flight", miles: num
       answer:
         `Only from a breeder you can verify. Ask for a live video call with the puppy and its mother, a licence number ` +
         `you can look up, and payment details that come from the breeder's own domain and are confirmed by phone before ` +
-        `you send anything. We hold USDA licence #${KENNEL.usdaLicence}; our payment details only ever come from an ` +
-        `@${KENNEL.domain} address, and we confirm them on ${KENNEL.phone}.`,
+        `you send anything. ${businessFacts().usdaLicence ? `We hold USDA licence #${businessFacts().usdaLicence}; o` : "O"}ur payment details only ever come from an ` +
+        `@${KENNEL.domain} address, and we confirm them ${confirmByPhone()}. ${PAYMENT_METHODS_LINE}`,
     },
   ];
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { KENNEL } from "@/lib/kennel";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { businessFacts, siteDescription } from "@/lib/business-facts";
 
 /**
  * Site identity, derived from KENNEL.
@@ -22,13 +23,11 @@ export const SITE = {
   shortName: KENNEL.name,
   tagline: "French Bulldog, Cavapoo & Poodle puppies for sale",
   // Getters below: location, phone and legal name are admin-editable.
+  // From lib/business-facts: says "licensed" only once a real licence is
+  // entered, and makes no health or guarantee promise a crawler would lift
+  // out of context as a verified fact.
   get description() {
-    return (
-      `Licensed breeder of French Bulldog, Cavapoo and Poodle puppies, raised at home in ` +
-      `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion} and delivered to all 50 states by ground ` +
-      "or in-cabin flight nanny. Every parent is OFA- and DNA-tested, and every puppy comes with " +
-      "full vet records and a written health guarantee."
-    );
+    return siteDescription();
   },
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
@@ -68,7 +67,6 @@ export const SITE = {
     email: KENNEL.inboxEmail,
     geoLat: KENNEL.geo.latitude,
     geoLng: KENNEL.geo.longitude,
-    foundingYear: "2021",
   },
 
   // Meta keywords do not rank, but they document intent for the team and are
@@ -83,7 +81,6 @@ export const SITE = {
     "puppies for sale near me",
     "health tested puppies",
     "puppy delivery flight nanny",
-    "USDA licensed breeder",
     `puppies for sale ${KENNEL.postal.addressRegion}`,
   ] as string[],
 } as const;
@@ -181,54 +178,69 @@ export const baseMetadata: Metadata = {
 
 /** JSON-LD: Organization + WebSite + (NGO) LocalBusiness for the homepage. */
 export function siteJsonLd() {
+  // Placeholder licence, phone and street address come back null from
+  // businessFacts() and are left out: structured data must not present a
+  // scaffolded value as a fact a buyer (or an AI answer) can rely on.
+  const f = businessFacts();
   const fullAddress = {
     "@type": "PostalAddress",
-    streetAddress: SITE.organization.addressLine1,
-    addressLocality: SITE.organization.city,
-    addressRegion: SITE.organization.state,
-    postalCode: SITE.organization.postalCode,
+    ...(f.streetAddress ? { streetAddress: f.streetAddress } : {}),
+    addressLocality: f.locality,
+    addressRegion: f.region,
+    ...(f.postalCode ? { postalCode: f.postalCode } : {}),
     addressCountry: SITE.organization.country,
   };
+  const credentials = [
+    f.usdaLicence && {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "USDA Class A licence",
+      identifier: f.usdaLicence,
+    },
+    f.statePermit && {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "State kennel permit",
+      identifier: f.statePermit,
+    },
+  ].filter(Boolean);
 
   /**
-   * LocalBusiness, not NGO/AnimalShelter.
+   * LocalBusiness, not NGO/AnimalShelter (a nonprofit shelter is a different
+   * entity and intent) and not PetStore (a retail shop). schema.org has no
+   * "dog breeder" type, so additionalType points at the Wikidata concept.
    *
-   * The previous typing described a nonprofit animal shelter, which is a
-   * different legal entity and a different search intent from a licensed
-   * breeder. schema.org has no "dog breeder" type, so LocalBusiness carries
-   * the address and geo that local ranking depends on, and additionalType
-   * points at the Wikidata concept so an engine resolving the entity has
-   * something unambiguous to attach to.
+   * No foundingDate, rating, review count or slogan: none is backed by data
+   * the site holds.
    */
   const organization = {
     "@context": "https://schema.org",
     "@type": ["LocalBusiness", "Organization"],
     "@id": `${SITE.url}/#organization`,
     additionalType: "https://www.wikidata.org/wiki/Q1195942",
-    name: SITE.name,
-    legalName: SITE.organization.legalName,
+    name: f.name,
+    legalName: f.legalName,
     url: SITE.url,
     logo: `${SITE.url}/icon`,
     image: `${SITE.url}/opengraph-image`,
     description: SITE.description,
-    foundingDate: SITE.organization.foundingYear,
     address: fullAddress,
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: SITE.organization.geoLat,
-      longitude: SITE.organization.geoLng,
-    },
-    telephone: SITE.organization.phone,
-    email: SITE.organization.email,
+    // Coordinates only for real premises; the default is a town centre.
+    ...(f.streetAddress
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: SITE.organization.geoLat,
+            longitude: SITE.organization.geoLng,
+          },
+        }
+      : {}),
+    ...(f.phone ? { telephone: f.phone } : {}),
+    email: f.email,
     // Visits are by appointment, so no openingHoursSpecification is published
     // rather than publishing hours we do not actually keep.
-    // Delivered nationwide; the state pages each declare their own State.
     areaServed: { "@type": "Country", name: "United States" },
-    slogan: "Health-tested puppies, delivered to all 50 states",
-    // Puppies sell for several thousand dollars; "$$$" is schema.org's
-    // conventional shorthand and avoids publishing exact prices.
     priceRange: "$$$",
     currenciesAccepted: "USD",
+    paymentAccepted: "Bank transfer, Zelle, cheque",
     makesOffer: BREED_PROGRAMS.map((b) => ({
       "@type": "Offer",
       itemOffered: {
@@ -246,23 +258,13 @@ export function siteJsonLd() {
       "Embark DNA panels",
       "Puppy socialisation",
       "Flight nanny puppy delivery",
+      "Puppy scam prevention",
     ],
-    hasCredential: [
-      {
-        "@type": "EducationalOccupationalCredential",
-        credentialCategory: "USDA Class A licence",
-        identifier: KENNEL.usdaLicence,
-      },
-      {
-        "@type": "EducationalOccupationalCredential",
-        credentialCategory: "State kennel permit",
-        identifier: KENNEL.statePermit,
-      },
-    ],
+    ...(credentials.length ? { hasCredential: credentials } : {}),
     // Only profiles we actually own. sameAs is how search and AI engines join
     // an entity across the web; a guessed handle that belongs to someone else
     // merges us with a stranger.
-    ...(KENNEL.sameAs.length ? { sameAs: [...KENNEL.sameAs] } : {}),
+    ...(f.sameAs.length ? { sameAs: f.sameAs } : {}),
   };
 
   const website = {

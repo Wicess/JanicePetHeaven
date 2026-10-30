@@ -1,4 +1,5 @@
 import { KENNEL } from "@/lib/kennel";
+import { businessFacts } from "@/lib/business-facts";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import type { PriceRange } from "@/lib/breed-faqs";
 
@@ -125,7 +126,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
     questions: [
       {
         q: "How do I know you're not a puppy scam?",
-        a: `Check four things on any breeder, including us: a live video call with the puppy and its mother, a licence you can look up (ours is USDA #${KENNEL.usdaLicence}), payment details sent from the breeder's own domain and confirmed by phone, and photos that don't turn up elsewhere in a reverse-image search. Our payment details only come from an @${KENNEL.domain} address.`,
+        a: `Check four things on any breeder, including us: a live video call with the puppy and its mother, a licence you can look up${businessFacts().usdaLicence ? ` (ours is USDA #${businessFacts().usdaLicence})` : ""}, payment details sent from the breeder's own domain and confirmed by phone, and photos that don't turn up elsewhere in a reverse-image search. Our payment details only come from an @${KENNEL.domain} address.`,
       },
     ],
   },

@@ -185,3 +185,14 @@ export function unreplacedKennelPlaceholders(): string[] {
     ([key, value]) => (KENNEL as unknown as Record<string, unknown>)[key] === value,
   ).map(([key]) => key);
 }
+
+/**
+ * True while an editable kennel detail still holds its scaffolded value.
+ * Machine-readable outputs (schema, llms.txt, FAQ answers that feed FAQPage
+ * markup) read this so they never present a placeholder as a verifiable fact.
+ */
+export function isKennelPlaceholder(
+  key: "usdaLicence" | "statePermit" | "phone" | "address",
+): boolean {
+  return unreplacedKennelPlaceholders().includes(key);
+}

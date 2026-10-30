@@ -1,5 +1,6 @@
 import { KENNEL } from "@/lib/kennel";
 import type { BreedProgramMeta } from "@/lib/breed-programs";
+import { businessFacts, confirmByPhone } from "@/lib/business-facts";
 
 /**
  * Question-and-answer content for the breed hubs.
@@ -62,6 +63,7 @@ export function faqsForBreed(
   const { delivery } = KENNEL;
   const region = KENNEL.postal.addressRegion;
   const city = KENNEL.postal.addressLocality;
+  const facts = businessFacts();
 
   return [
     {
@@ -103,12 +105,18 @@ export function faqsForBreed(
           .join(" ") +
         ` We publish this before anyone pays a deposit because we would rather lose the sale than place a puppy in a home that was never told.`,
     },
-    {
-      question: `Are you a licensed ${breed} breeder?`,
-      answer:
-        `Yes. We hold USDA Class A licence #${KENNEL.usdaLicence} and ${KENNEL.statePermit}, and the USDA licence is searchable on their ` +
-        `public register under that number. We are based in ${city}, ${region}, visits are by appointment, and we would rather you came.`,
-    },
+    // Asked only once a real licence is on file: answering "yes" with the
+    // scaffolded number would be the exact signal this FAQ warns buyers about.
+    ...(facts.usdaLicence
+      ? [
+          {
+            question: `Are you a licensed ${breed} breeder?`,
+            answer:
+              `Yes. We hold USDA Class A licence #${facts.usdaLicence}${facts.statePermit ? ` and ${facts.statePermit}` : ""}, and the USDA licence is searchable on their ` +
+              `public register under that number. We are based in ${city}, ${region}, visits are by appointment, and we would rather you came.`,
+          },
+        ]
+      : []),
     {
       question: `How do I know a ${breed} listing is not a scam?`,
       answer:
@@ -117,7 +125,7 @@ export function faqsForBreed(
         `do the payment details come from the breeder's own domain, and can you confirm them by phone before you send anything: the ` +
         `Better Business Bureau reports that pet scams make up roughly a quarter of all online shopping fraud, and most end with a ` +
         `deposit sent to details nobody verified. Fourth, reverse-image-search the photos. Our payment details only ever come from an ` +
-        `@${KENNEL.domain} address, and we will confirm them on ${KENNEL.phone} before you pay.`,
+        `@${KENNEL.domain} address, and we will confirm them ${confirmByPhone()} before you pay.`,
     },
     {
       question: `Do you ship ${breed} puppies to my state?`,
