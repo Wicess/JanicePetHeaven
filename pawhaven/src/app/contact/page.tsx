@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ContactContent } from "@/app/contact/contact-content";
 import { KENNEL } from "@/lib/kennel";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "Contact Us: Puppy Questions & Visits",
@@ -21,11 +23,20 @@ export default async function ContactPage({ searchParams }: PageProps) {
   const address = `${p.streetAddress}, ${p.addressLocality}, ${p.addressRegion} ${p.postalCode}`;
 
   return (
+    <>
+      <JsonLd
+        id="breadcrumbs"
+        data={breadcrumbJsonLd([
+          { name: "Home", url: SITE.url },
+          { name: "Contact", url: `${SITE.url}/contact` },
+        ])}
+      />
     <ContactContent
       defaultSubject={defaultSubject}
       email={KENNEL.inboxEmail}
       phone={KENNEL.phone}
       address={address}
     />
+    </>
   );
 }

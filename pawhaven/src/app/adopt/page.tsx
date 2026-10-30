@@ -18,7 +18,7 @@ import { MobileFilters } from "@/components/marketing/mobile-filters";
 import { Button } from "@/components/ui/button";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { cn } from "@/lib/utils";
-import { SITE } from "@/lib/seo";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
@@ -165,6 +165,13 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
   return (
     <main className="grain flex-1">
       <JsonLd id="puppies" data={itemListLd} />
+      <JsonLd
+        id="breadcrumbs"
+        data={breadcrumbJsonLd([
+          { name: "Home", url: SITE.url },
+          { name: "Puppies for sale", url: `${SITE.url}/adopt` },
+        ])}
+      />
       <VerificationBar />
 
       {/* Compact below lg so the first row of puppies is on a phone's first

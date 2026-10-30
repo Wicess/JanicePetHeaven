@@ -368,6 +368,10 @@ export default async function StatePage({ params }: PageProps) {
             <Link href="/guides/how-to-avoid-puppy-scams" className="font-medium text-terracotta-dark underline-offset-4 hover:underline">
               How to avoid puppy scams
             </Link>
+            <span className="mx-2 text-ink-muted" aria-hidden>·</span>
+            <Link href="/faq" className="font-medium text-terracotta-dark underline-offset-4 hover:underline">
+              Every buyer question, answered
+            </Link>
           </p>
         </div>
       </section>

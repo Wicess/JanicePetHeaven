@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { KENNEL } from "@/lib/kennel";
 import { db } from "@/lib/db";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "About Our Frenchie, Cavapoo & Poodle Program",
@@ -50,6 +52,13 @@ export default async function AboutPage() {
 
   return (
     <main className="grain flex-1">
+      <JsonLd
+        id="breadcrumbs"
+        data={breadcrumbJsonLd([
+          { name: "Home", url: SITE.url },
+          { name: "About", url: `${SITE.url}/about` },
+        ])}
+      />
       <PageHero
         eyebrow="About us"
         title="A small, licensed breeder of French Bulldogs, Cavapoos and"

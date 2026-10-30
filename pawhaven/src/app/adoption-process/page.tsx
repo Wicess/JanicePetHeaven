@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
+import { SITE, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "How Buying a Puppy Works: Deposit & Delivery",
@@ -77,6 +79,13 @@ const STEPS = [
 export default function AdoptionProcessPage() {
   return (
     <main className="grain flex-1">
+      <JsonLd
+        id="breadcrumbs"
+        data={breadcrumbJsonLd([
+          { name: "Home", url: SITE.url },
+          { name: "How buying a puppy works", url: `${SITE.url}/adoption-process` },
+        ])}
+      />
       <PageHero
         eyebrow="How buying a puppy works"
         title="How buying a puppy works, in"
