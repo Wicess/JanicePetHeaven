@@ -18,26 +18,34 @@ import { db } from "@/lib/db";
 
 const OUT = "urls-to-index.txt";
 
-/* Submission order: what earns traffic first. Puppies homed already are
-   still indexable (they prove the breeder is real) but go near the end. */
+/* Submission order. AI answer engines (ChatGPT, Perplexity, Copilot, AI
+   Overviews) cite question-shaped pages, so the FAQ, buyer guides and breed
+   hubs go first. The individual puppy listings go last: they were imported
+   from another site's listings (scripts/seed-*.ts) and should not be pushed
+   for indexing until the owner confirms each one is a real puppy here. */
+const AIO_FIRST = ["/faq", "/guides", "/breeds", "/adoption-process", "/puppies-for-sale"];
+
 const ORDER: SiteSection[] = [
   "Main pages",
-  "Breeds",
-  "Puppies for sale",
-  "Delivery by state",
   "Buyer guides",
+  "Breeds",
+  "Delivery by state",
   "Journal",
   "Shop",
+  "Puppies for sale",
   "Puppies gone home",
   "Legal",
 ];
 
 async function main() {
   const urls = await getSiteUrls();
+  const aio = AIO_FIRST.map((p) => `${SITE.url}${p}`).filter((u) =>
+    urls.some((x) => x.url === u),
+  );
   const bySection = new Map<SiteSection, string[]>();
   for (const u of urls) {
     const list = bySection.get(u.section) ?? [];
-    if (!list.includes(u.url)) list.push(u.url);
+    if (!list.includes(u.url) && !aio.includes(u.url)) list.push(u.url);
     bySection.set(u.section, list);
   }
   const sections = [
@@ -45,7 +53,8 @@ async function main() {
     // Any section added to SiteSection later still lands in the file.
     ...[...bySection.keys()].filter((s) => !ORDER.includes(s)),
   ];
-  const total = sections.reduce((n, s) => n + bySection.get(s)!.length, 0);
+  const total =
+    aio.length + sections.reduce((n, s) => n + bySection.get(s)!.length, 0);
 
   const lines = [
     `# ${SITE.name} — URLs to submit for indexing (Google Search Console / Bing)`,
@@ -60,12 +69,22 @@ async function main() {
     `# ── FASTEST PATH: submit these once in GSC > Sitemaps and Bing > Sitemaps ──`,
     `${SITE.url}/sitemap.xml`,
     `${SITE.url}/urls.txt`,
+    `# Plain-text summary for AI assistants (not a page; do not request indexing):`,
+    `# ${SITE.url}/llms.txt`,
     ``,
     `# ── Then request indexing page by page, top to bottom ──`,
+    ``,
+    `# ── AI-answer priority: FAQ, guides and hubs (${aio.length}) ──`,
+    ...aio,
   ];
   for (const s of sections) {
     const list = bySection.get(s)!;
-    lines.push("", `# ── ${s} (${list.length}) ──`, ...list);
+    if (!list.length) continue;
+    const note =
+      s === "Puppies for sale"
+        ? " — hold until the owner confirms these listings (see AIO report)"
+        : "";
+    lines.push("", `# ── ${s} (${list.length})${note} ──`, ...list);
   }
   writeFileSync(OUT, lines.join("\n") + "\n");
 
