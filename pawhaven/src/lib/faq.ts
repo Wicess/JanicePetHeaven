@@ -1,5 +1,6 @@
 import { KENNEL } from "@/lib/kennel";
 import { businessFacts } from "@/lib/business-facts";
+import { guideBySlug } from "@/lib/guides";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import type { PriceRange } from "@/lib/breed-faqs";
 
@@ -85,6 +86,10 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
         q: "How much does a puppy cost?",
         a: priceAnswer(prices),
       },
+      // The questions as people put them to an assistant, one per breed.
+      // Answers are the cost guides' own opening answers (US market ranges,
+      // not this site's listings), so the two pages can never disagree.
+      ...breedCostQuestions(),
       {
         q: "What's included in the price?",
         a: "A full vet exam, vaccinations to date, deworming, microchip registration, the puppy's records and our written health guarantees. Delivery is the only optional extra, quoted before you pay.",
@@ -116,6 +121,10 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
         a: "Never. Cargo is the riskiest way to move a puppy, and short-nosed breeds like French Bulldogs are banned from it. Our puppies travel by road with a staff member or in the cabin with a flight nanny.",
       },
       {
+        q: "How does puppy delivery work?",
+        a: `It depends on distance from ${base}. Within about ${KENNEL.delivery.groundMaxMiles} miles, a staff member drives the puppy to your door, stopping every 2–3 hours. Further away, a flight nanny buys a seat on a commercial flight, carries the puppy in the cabin under the seat in front, and hands over at your nearest major airport. You can also collect in person by appointment. We never ship puppies as air cargo.`,
+      },
+      {
         q: "How much does delivery cost?",
         a: "It depends on the method and your address, so we quote it per puppy in the information pack, before you pay anything. Collecting in person is free.",
       },
@@ -125,12 +134,42 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
     title: "Safety",
     questions: [
       {
+        q: "How do I avoid puppy scams?",
+        a: scamAnswer(),
+      },
+      {
+        q: "How do I pay the deposit safely?",
+        a: `${businessFacts().paymentSafety} The deposit is $${businessFacts().deposit.usd} and refundable for ${businessFacts().deposit.refundableDays} days; the balance is due at handover.`,
+      },
+      {
         q: "How do I know you're not a puppy scam?",
         a: `Check four things on any breeder, including us: a live video call with the puppy and its mother, a licence you can look up${businessFacts().usdaLicence ? ` (ours is USDA #${businessFacts().usdaLicence})` : ""}, payment details sent from the breeder's own domain and confirmed by phone, and photos that don't turn up elsewhere in a reverse-image search. Our payment details only come from an @${KENNEL.domain} address.`,
       },
     ],
   },
   ];
+}
+
+/** "How much does a Cavapoo puppy cost?" for each breed with a cost guide. */
+function breedCostQuestions(): { q: string; a: string }[] {
+  const guideFor: Record<string, string> = {
+    "french-bulldog": "how-much-does-a-french-bulldog-cost",
+    cavapoo: "how-much-does-a-cavapoo-cost",
+    poodle: "how-much-does-a-poodle-puppy-cost",
+  };
+  return BREED_PROGRAMS.flatMap((b) => {
+    const guide = guideFor[b.slug] ? guideBySlug(guideFor[b.slug]) : undefined;
+    return guide ? [{ q: `How much does a ${b.breed} puppy cost?`, a: guide.answer }] : [];
+  });
+}
+
+/** General scam advice first, then how our own payments work. */
+function scamAnswer(): string {
+  const guide = guideBySlug("how-to-avoid-puppy-scams");
+  return (
+    (guide ? `${guide.answer} ` : "") +
+    `With us: ${businessFacts().paymentMethodsLine} If anyone using our name asks you to pay another way, forward it to ${KENNEL.fraudEmail}.`
+  );
 }
 
 /** Questions shown on the homepage, by exact wording. */
