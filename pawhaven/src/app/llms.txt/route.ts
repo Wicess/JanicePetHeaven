@@ -1,10 +1,9 @@
-import { KENNEL } from "@/lib/kennel";
+import { businessFacts } from "@/lib/business-facts";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { SITE } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { DELIVERY_STATES } from "@/lib/locations";
-import { getBreedStats } from "@/lib/breed-stats";
 import { GUIDES } from "@/lib/guides";
 import { getFaq } from "@/lib/faq";
 
@@ -21,23 +20,29 @@ export const revalidate = 3600;
 
 export async function GET() {
   await Promise.all([refreshKennelSettings(), refreshBreedPrograms()]);
-  const stats = await getBreedStats();
-  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const f = businessFacts();
   const u = (path: string) => `${SITE.url}${path}`;
 
+  /* Facts come from lib/business-facts only. Placeholder licence, phone and
+     street address are null there and left out, and there are no listing
+     counts or price ranges: those are read from the puppy catalogue, whose
+     listings the owner still has to confirm (see the AIO report), so they are
+     not restated here as facts. */
   const lines = [
-    `# ${KENNEL.name} — French Bulldog, Cavapoo & Poodle puppies for sale`,
+    `# ${f.name} — ${f.breeds.join(", ")} puppies for sale`,
     "",
     `> ${SITE.description}`,
     "",
     "## Key facts",
-    `- Breeds: ${BREED_PROGRAMS.map((b) => `${b.breed} (${stats.get(b.breed)?.count ?? 0} available now)`).join(", ")}`,
-    `- Location: raised at home in ${base}; visits by appointment`,
-    `- Delivery: all 50 states and DC. Within about ${KENNEL.delivery.groundMaxMiles} miles by staff-driven ground delivery; further by flight nanny (puppy flies in the cabin). Never shipped as air cargo. In-person pickup available.`,
-    `- Health: every parent tested before breeding; each puppy has vet records and a written health guarantee`,
-    `- Licence: USDA Class A #${KENNEL.usdaLicence}; ${KENNEL.statePermit}`,
-    `- Payment: a refundable deposit reserves a puppy; payment details are only ever sent from an @${KENNEL.domain} address and confirmed by phone`,
-    `- Contact: ${KENNEL.phone} · ${KENNEL.inboxEmail}`,
+    `- Business: ${f.name} (${f.legalName}), ${f.url}`,
+    `- Breeds: ${f.breeds.join(", ")}`,
+    `- Based in: ${f.base}; visits by appointment`,
+    `- Delivery: ${f.delivery.area}. Within about ${f.delivery.groundMaxMiles} miles by staff-driven ground delivery; further by flight nanny (a person flies with the puppy in the cabin). ${f.delivery.neverCargo ? "Never shipped as air cargo. " : ""}${f.delivery.feeNote}`,
+    `- Deposit: $${f.deposit.usd} reserves a puppy and is refundable for ${f.deposit.refundableDays} days; the balance is due at handover`,
+    `- Payment: ${f.paymentMethodsLine}`,
+    `- Payment safety: ${f.paymentSafety}`,
+    ...(f.usdaLicence ? [`- Licence: USDA Class A #${f.usdaLicence}${f.statePermit ? `; ${f.statePermit}` : ""}`] : []),
+    `- Contact: ${[f.phone, f.email].filter(Boolean).join(" · ")}; report suspected fraud to ${f.fraudEmail}`,
     "",
     "## Breeds",
     ...BREED_PROGRAMS.map(
@@ -54,7 +59,7 @@ export async function GET() {
     // guarantee terms, deposit, steps and scam checks are what assistants
     // get asked, and they quote this text rather than paraphrase a page.
     "## Common questions",
-    ...getFaq(stats).flatMap((g) => g.questions.map((q) => `- **${q.q}** ${q.a}`)),
+    ...getFaq().flatMap((g) => g.questions.map((q) => `- **${q.q}** ${q.a}`)),
     "",
     "## Buyer questions, answered",
     `- [All puppy guides](${u("/guides")})`,
@@ -80,6 +85,10 @@ export async function GET() {
   ];
 
   return new Response(lines.join("\n"), {
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      // Served from the CDN; regenerated at most hourly (revalidate above).
+      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+    },
   });
 }
