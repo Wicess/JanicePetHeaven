@@ -2,33 +2,41 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import type { Role, User } from "@prisma/client";
+import { isAdminRole } from "@/lib/permissions";
+import {
+  ADMIN_SESSION_MS,
+  CUSTOMER_SESSION_DAYS,
+  SESSION_COOKIE,
+  adminSessionRenewalDue,
+  sessionCookieOptions,
+} from "@/lib/session-policy";
 
-const COOKIE_NAME = "pawhaven_session";
-const SESSION_DAYS = 30;
+const COOKIE_NAME = SESSION_COOKIE;
 
 export type SessionUser = Pick<
   User,
   "id" | "email" | "name" | "role" | "image"
 >;
 
-export async function createSession(userId: string) {
+/**
+ * Open a session. `days` is 30 for customers; the admin sign-in passes 90 (see
+ * lib/session-policy.ts — operator sessions also renew while in use).
+ */
+export async function createSession(
+  userId: string,
+  days: number = CUSTOMER_SESSION_DAYS,
+) {
   const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(
-    Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000,
-  );
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
   await db.session.create({
     data: { userId, token, expiresAt },
   });
 
   const c = await cookies();
-  c.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
+  // Lax, not Strict: a tap on an ntfy notification opens the admin from
+  // another app, and Strict cookies are not sent then.
+  c.set(COOKIE_NAME, token, sessionCookieOptions(days * 24 * 60 * 60));
 }
 
 /**
@@ -79,6 +87,21 @@ export async function getSession(): Promise<SessionUser | null> {
   if (session.expiresAt.getTime() < Date.now()) {
     await db.session.delete({ where: { id: session.id } }).catch(() => {});
     return null;
+  }
+
+  // Keep an operator who is using the site signed in: a session last renewed
+  // over a day ago gets a fresh 90 days on the same row. At most one write a
+  // day per session; a failed renewal never fails the read.
+  if (
+    isAdminRole(session.user.role) &&
+    adminSessionRenewalDue(session.expiresAt)
+  ) {
+    await db.session
+      .updateMany({
+        where: { id: session.id, expiresAt: { gt: new Date() } },
+        data: { expiresAt: new Date(Date.now() + ADMIN_SESSION_MS) },
+      })
+      .catch(() => {});
   }
 
   return session.user;

@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  ADMIN_SESSION_DAYS,
+  SESSION_COOKIE,
+  sessionCookieOptions,
+} from "@/lib/session-policy";
 
-const COOKIE_NAME = "pawhaven_session";
+const COOKIE_NAME = SESSION_COOKIE;
 
 /** Customer area — bounces to the passwordless customer sign-in. */
 const CUSTOMER_PREFIXES = ["/account"];
@@ -44,7 +49,25 @@ export function middleware(request: NextRequest) {
   // client components. Set on every matched request, authenticated or not.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  // Keep a device that uses the admin signed in: re-issue the cookie with a
+  // fresh 90-day Max-Age on admin page loads. This extends only how long the
+  // browser keeps the cookie — the session row is still the credential, and
+  // getSession() renews or rejects it (lib/session-policy.ts). Page loads only:
+  // sign-out is a POST server action that clears this cookie itself, and
+  // re-issuing it alongside could undo the sign-out.
+  if (isAdminArea && request.method === "GET") {
+    const token = request.cookies.get(COOKIE_NAME)?.value;
+    if (token) {
+      response.cookies.set(
+        COOKIE_NAME,
+        token,
+        sessionCookieOptions(ADMIN_SESSION_DAYS * 24 * 60 * 60),
+      );
+    }
+  }
+  return response;
 }
 
 export const config = {

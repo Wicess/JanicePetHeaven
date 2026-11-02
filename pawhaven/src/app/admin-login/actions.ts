@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSession, destroySession } from "@/lib/auth";
 import { authenticateAdmin } from "@/lib/admin-auth";
+import { ADMIN_SESSION_DAYS } from "@/lib/session-policy";
 
 const schema = z.object({
   email: z.string().trim().min(1, "Enter your email"),
@@ -62,7 +63,9 @@ export async function adminLoginAction(
     }
   }
 
-  await createSession(outcome.userId);
+  // 90 days, renewed while in use: once signed in on a device, the operator
+  // stays signed in (including from an ntfy notification tap).
+  await createSession(outcome.userId, ADMIN_SESSION_DAYS);
   redirect(safeRedirect(redirectTo));
 }
 
