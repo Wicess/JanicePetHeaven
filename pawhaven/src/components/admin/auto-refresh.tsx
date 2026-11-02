@@ -11,6 +11,11 @@ import { useRouter } from "next/navigation";
  * on a timer pins it on all day. So this refreshes only while the tab is
  * visible AND someone touched it in the last `idleAfterSeconds`, and catches
  * up immediately when they come back (focus / tab shown).
+ *
+ * Only deliberate input counts as activity (pointer/key/touch/wheel). Scroll
+ * and mousemove are excluded: auto-moving carousels and a cursor merely
+ * resting over the window fire them constantly, which kept an unattended
+ * dashboard "active" — and the database awake — indefinitely.
  */
 const MIN_GAP_MS = 3_000;
 
@@ -40,7 +45,7 @@ export function AutoRefresh({
       touch();
       refresh();
     };
-    const events = ["mousedown", "keydown", "scroll", "touchstart", "wheel", "mousemove"] as const;
+    const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
     events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
     document.addEventListener("visibilitychange", back);
     window.addEventListener("focus", back);
