@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { guardFormSubmission } from "@/lib/security";
 import { sendEmail } from "@/lib/email";
+import { notify, firstName, maskEmail } from "@/lib/notify";
 import { KENNEL } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import {
@@ -61,6 +62,18 @@ export async function submitContact(
       subject: data.subject || null,
       body: data.body,
     },
+  });
+
+  // Phone alert, like enquiries and orders. The email is masked: ntfy topics are
+  // public to anyone who knows the name.
+  notify({
+    title: data.subject
+      ? `New contact message — ${data.subject}`
+      : "New contact message",
+    message: `${firstName(data.name)} · ${maskEmail(email)}`,
+    tags: ["envelope"],
+    priority: 4,
+    path: "/admin",
   });
 
   /* The message is stored above, so the send is best-effort from here on. A
