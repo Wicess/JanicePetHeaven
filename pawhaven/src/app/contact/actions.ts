@@ -72,7 +72,7 @@ export async function submitContact(
       : "New contact message",
     message: `${firstName(data.name)} · ${maskEmail(email)}`,
     tags: ["envelope"],
-    priority: 4,
+    priority: 5,
     path: "/admin",
   });
 

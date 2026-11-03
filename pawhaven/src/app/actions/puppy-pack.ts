@@ -159,7 +159,7 @@ export async function requestPuppyPack(
       enquiryId ? "" : "\n⚠ NOT saved to the database — check the kennel inbox"
     }`,
     tags: ["dog"],
-    priority: enquiryId ? 4 : 5,
+    priority: 5,
     path: "/admin/enquiries",
   });
 

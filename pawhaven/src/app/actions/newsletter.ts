@@ -67,7 +67,7 @@ export async function subscribeNewsletter(
       title: "New newsletter subscriber",
       message: `${maskEmail(email)}${source ? ` · from ${source}` : ""}`,
       tags: ["envelope_with_arrow"],
-      priority: 2,
+      priority: 5,
       path: "/admin",
     });
   }

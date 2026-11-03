@@ -130,7 +130,7 @@ export async function placeOrder(
       .map((i) => `${i.quantity}× ${i.productName}${i.variantName ? ` (${i.variantName})` : ""}`)
       .join("\n")}`,
     tags: ["package", "moneybag"],
-    priority: 4,
+    priority: 5,
     path: "/admin/shop",
   });
 

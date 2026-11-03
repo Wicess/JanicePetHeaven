@@ -22,7 +22,7 @@ type Alert = {
   message: string;
   /** ntfy emoji shortcodes, e.g. "dog", "package". */
   tags?: string[];
-  /** 1 (min) – 5 (urgent). Orders and enquiries default to 4 (high). */
+  /** 1 (min) – 5 (urgent). Defaults to 5: every owner alert alarms. */
   priority?: 1 | 2 | 3 | 4 | 5;
   /** Admin path opened when the notification is tapped. */
   path?: string;
@@ -40,7 +40,7 @@ export function notify(alert: Alert) {
         body: alert.message,
         headers: {
           Title: encodeHeader(alert.title),
-          Priority: String(alert.priority ?? 3),
+          Priority: String(alert.priority ?? 5),
           ...(alert.tags?.length ? { Tags: alert.tags.join(",") } : {}),
           ...(alert.path ? { Click: `${KENNEL.siteUrl}${alert.path}` } : {}),
           ...(process.env.NTFY_TOKEN
