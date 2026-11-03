@@ -36,18 +36,19 @@ export function AdminLoginForm({ redirectTo }: { redirectTo?: string }) {
           htmlFor="email"
           className="text-xs font-medium uppercase tracking-[0.14em] text-white/50"
         >
-          Email
+          Username or email
         </label>
         <input
           id="email"
           name="email"
-          type="email"
+          type="text"
           required
           autoComplete="username"
+          autoCapitalize="none"
           autoFocus
           spellCheck={false}
           className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/40 focus:bg-white/10"
-          placeholder="you@petbuddyhub.com"
+          placeholder="Username or email"
         />
       </div>
 

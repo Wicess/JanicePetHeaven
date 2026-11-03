@@ -7,7 +7,7 @@ import { authenticateAdmin } from "@/lib/admin-auth";
 import { ADMIN_SESSION_DAYS } from "@/lib/session-policy";
 
 const schema = z.object({
-  email: z.string().trim().min(1, "Enter your email"),
+  email: z.string().trim().min(1, "Enter your username or email"),
   password: z.string().min(1, "Enter your password"),
   redirectTo: z.string().optional(),
 });
