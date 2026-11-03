@@ -1,5 +1,6 @@
 "use client";
 
+import { InstallAppButton } from "@/components/pwa/install-app";
 import Link from "next/link";
 import { ArrowRight, Heart } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
@@ -53,6 +54,7 @@ export function MobileNav({
       }
     >
       <nav aria-label="Mobile primary" className="flex flex-col gap-6">
+        <InstallAppButton variant="menu" />
         <ul className="flex flex-col gap-0.5">
           {PRIMARY.map((link) => (
             <li key={link.href}>

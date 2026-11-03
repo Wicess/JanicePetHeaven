@@ -23,7 +23,7 @@ export function Logo({
     <Link
       href="/"
       aria-label={`${KENNEL.name} home`}
-      className={cn("inline-flex min-h-10 items-center gap-2.5", className)}
+      className={cn("inline-flex min-h-10 flex-none items-center gap-2 min-[380px]:gap-2.5", className)}
     >
       <PawMark size={36} />
       {short ? null : <Wordmark tone={tone} />}
@@ -41,7 +41,7 @@ export function Wordmark({
   return (
     <span
       className={cn(
-        "font-display text-[1.35rem] font-semibold leading-none tracking-tight md:text-2xl",
+        "font-display text-[1.15rem] font-semibold leading-none tracking-tight min-[380px]:text-[1.35rem] md:text-2xl",
         tone === "light" ? "text-cream-50" : "text-ink",
         className,
       )}

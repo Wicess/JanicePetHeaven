@@ -1,3 +1,4 @@
+import { PWA_CAPTURE_SCRIPT, ServiceWorkerRegistration } from "@/components/pwa/install-app";
 import type { Metadata, Viewport } from "next";
 import {
   Plus_Jakarta_Sans,
@@ -82,9 +83,13 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <meta name="apple-mobile-web-app-title" content={KENNEL.name} />
+        <meta name="mobile-web-app-capable" content="yes" />
+        {/* Catches Android's one-shot install event before React loads. */}
+        <script dangerouslySetInnerHTML={{ __html: PWA_CAPTURE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-cream-100 text-ink">
         <PageViewTracker />
+        <ServiceWorkerRegistration />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-2 focus:text-cream-50"

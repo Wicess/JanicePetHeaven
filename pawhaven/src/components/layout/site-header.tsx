@@ -1,5 +1,6 @@
 "use client";
 
+import { InstallAppButton } from "@/components/pwa/install-app";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -71,7 +72,7 @@ export function SiteHeader({
             : "border-b border-transparent",
         )}
       >
-        <div className="container flex h-16 items-center justify-between gap-4 md:h-20 md:gap-6">
+        <div className="container flex h-16 items-center justify-between gap-2 sm:gap-4 md:h-20 md:gap-6">
           <Logo />
 
           {/* Desktop nav — flat, direct links with active underline */}
@@ -104,12 +105,13 @@ export function SiteHeader({
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Search"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink"
+              // Hidden on the narrowest phones so menu, cart and install fit.
+              className="hidden h-10 w-10 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink min-[375px]:inline-flex"
             >
               <Search className="h-5 w-5" />
             </button>
@@ -136,10 +138,12 @@ export function SiteHeader({
               </Link>
             )}
 
+            <InstallAppButton className="sm:mr-1" />
+
             <Link
               href="/cart"
               aria-label={`Cart · ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-ink min-[360px]:h-10 min-[360px]:w-10"
             >
               <ShoppingBag className="h-5 w-5" />
               {cartCount > 0 ? (
@@ -160,7 +164,7 @@ export function SiteHeader({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink min-[360px]:h-10 min-[360px]:w-10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
