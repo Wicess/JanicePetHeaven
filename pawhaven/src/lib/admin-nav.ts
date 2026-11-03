@@ -6,6 +6,7 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  MessageCircle,
   PawPrint,
   Settings,
   ShoppingBag,
@@ -64,6 +65,7 @@ export const NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin/pets", label: "Puppies", icon: PawPrint },
       { href: "/admin/breeds", label: "Breeds", icon: Dog, description: "Breed programs and their pages" },
+      { href: "/admin/messages", label: "Messages", icon: MessageCircle, description: "Live chat with visitors" },
       { href: "/admin/enquiries", label: "Leads", icon: Inbox },
       { href: "/admin/reservations", label: "Reservations", icon: Wallet },
       { href: "/admin/applications", label: "Applications", icon: Mail },

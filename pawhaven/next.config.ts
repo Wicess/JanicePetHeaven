@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
   // The repo root (one level up) has its own package-lock.json, so Next
   // guessed that as the workspace root. Pin it to this app.
   outputFileTracingRoot: path.join(__dirname),
+  // Load the WebSocket stack from node_modules instead of bundling it. Bundled,
+  // ws loses its native bufferutil binding ("b.mask is not a function") and
+  // every Prisma $transaction — chat messages, checkout, reservations, breed
+  // renames — dies on its first frame. Plain queries go over HTTP and were
+  // unaffected, which is why the rest of the site looked fine.
+  serverExternalPackages: ["ws", "bufferutil", "utf-8-validate", "@neondatabase/serverless", "@prisma/adapter-neon"],
   // Put <title>, description and canonical in <head> for every visitor, not
   // just the bots Next recognises. Its default list misses AI crawlers
   // (GPTBot, ClaudeBot, PerplexityBot…), which then got the title streamed

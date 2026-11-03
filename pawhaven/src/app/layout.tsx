@@ -10,6 +10,7 @@ import { PageViewTracker } from "@/components/analytics/page-view-tracker";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ConditionalChrome } from "@/components/layout/conditional-chrome";
+import { ChatDeferred } from "@/components/chat/chat-deferred";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getSession } from "@/lib/auth";
@@ -103,6 +104,8 @@ export default async function RootLayout({
         <ConditionalChrome>
           <SiteFooter />
         </ConditionalChrome>
+        {/* Live chat: loaded after idle, never on admin pages (chat-deferred.tsx). */}
+        <ChatDeferred />
       </body>
     </html>
   );

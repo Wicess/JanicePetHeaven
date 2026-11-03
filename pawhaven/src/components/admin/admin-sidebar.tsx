@@ -30,9 +30,12 @@ export function AdminSidebar({
   user,
   pathname,
   onNavigate,
+  badges,
 }: {
   user: SessionUser;
   pathname: string;
+  /** Counts shown beside nav items, keyed by href (unread chats on Messages). */
+  badges?: Record<string, number>;
   /** Rendered by the drawer to close itself on tap. Absent on desktop. */
   onNavigate?: React.ReactNode;
 }) {
@@ -99,6 +102,12 @@ export function AdminSidebar({
                         aria-hidden
                       />
                       <span className="truncate">{item.label}</span>
+                      {badges?.[item.href] ? (
+                        <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-terracotta px-1.5 text-[11px] font-bold leading-5 text-cream-50 tabular-nums">
+                          {badges[item.href]! > 99 ? "99+" : badges[item.href]}
+                          <span className="sr-only"> unread</span>
+                        </span>
+                      ) : null}
                       {item.description ? (
                         <span className="sr-only">{item.description}</span>
                       ) : null}

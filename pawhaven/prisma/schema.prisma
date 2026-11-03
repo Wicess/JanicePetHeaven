@@ -1162,3 +1162,97 @@ model CampaignClick {
 
   @@index([campaignId, createdAt])
 }
+
+// =============================================================
+// Live chat (ported from Splash Republic's SupportThread / SupportMessage)
+//
+// Created by prisma/sql/chat-tables.sql, NOT by a migration: apply that file
+// by hand once the owner signs off. Nothing here is read on a timer — the
+// browser listens for content-free ntfy pings and reads only when pinged
+// (src/lib/chat/live-topic.ts).
+// =============================================================
+
+/// One visitor's conversation with the team.
+model SupportThread {
+  id String @id @default(cuid())
+
+  /// The anonymous chat cookie (pbh_chat_vid). The ONLY key a visitor's thread
+  /// is found by: an email typed into the chat is unverified, so it is stored
+  /// for the team and never used to retrieve anything.
+  visitorId String?
+  /// Short quotable handle — "PB-7K3M9". Not a credential.
+  publicId  String? @unique
+
+  email       String?
+  name        String?
+  /// What the team sees in the inbox: name > email local part > publicId.
+  displayName String?
+  /// Last IP seen sending here. Only ever used for blocking.
+  lastIp      String?
+  isOpen      Boolean @default(true)
+
+  // Inbox summary, written in the SAME transaction as the message.
+  lastMessageAt   DateTime @default(now())
+  lastMessageText String?  @db.Text
+  /// CUSTOMER | ADMIN
+  lastSender      String?
+
+  unreadForAdmin    Int @default(0)
+  unreadForCustomer Int @default(0)
+
+  customerLastSeenAt DateTime?
+  adminLastSeenAt    DateTime?
+
+  messages SupportMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isOpen, lastMessageAt])
+  @@index([visitorId])
+  @@index([lastMessageAt])
+  @@index([email])
+}
+
+model SupportMessage {
+  id       String        @id @default(cuid())
+  threadId String
+  thread   SupportThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  fromCustomer Boolean
+  authorName   String?
+  body         String  @db.Text
+  /// Written by the system (the first-contact acknowledgement). Shown centred.
+  isSystem     Boolean @default(false)
+
+  /// Reached the other side's device. One tick.
+  deliveredAt DateTime?
+  /// The other side had the conversation open. Second tick — team only.
+  readAt      DateTime?
+
+  /// PRIVATE R2 key under `private/chat/<thread>/`. Never a public URL; served
+  /// only through the ownership-checked attachment routes.
+  attachmentKey  String?
+  attachmentType String?
+  attachmentName String?
+
+  editedAt  DateTime?
+  /// Soft delete: removed from both sides, kept in the audit log.
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+/// An IP refused by the chat's send and upload routes.
+model BlockedIp {
+  ip        String   @id
+  reason    String?
+  threadId  String?
+  publicId  String?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

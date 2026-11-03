@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
 import { classifyChannel, refererDomain } from "@/lib/analytics/channel";
 import { isBotUserAgent, parseUserAgent } from "@/lib/analytics/ua";
+import { rememberKnownEmail } from "@/lib/chat/known-email";
 
 /**
  * Visitor identity and page-view recording.
@@ -160,6 +161,8 @@ export type Milestone = "enquiry" | "reservation" | "newsletter" | "contact" | "
  * Never throws: analytics must not break the action that called it.
  */
 export async function stampMilestone(kind: Milestone, email?: string | null) {
+  // The live chat then skips its email step for this browser (never throws).
+  await rememberKnownEmail(email);
   try {
     const visitorId = (await cookies()).get(VISITOR_COOKIE)?.value;
     if (!visitorId) return;
