@@ -3,6 +3,7 @@ import type { BreedLook } from "@/lib/breed-stats";
 import { KENNEL } from "@/lib/kennel";
 import { sizeWord } from "@/lib/puppy-look";
 import { usd } from "@/lib/seo-copy";
+import { petPath } from "@/lib/pet-path";
 
 /**
  * "<Breed> puppies by colour and type": one anchored block per colour and
@@ -76,7 +77,7 @@ const NOTES: Record<string, Record<string, string>> = {
   },
 };
 
-function Row({ p }: { p: BreedLook }) {
+function Row({ p, breed }: { p: BreedLook; breed: string }) {
   const sex = p.sex === "FEMALE" ? "female" : p.sex === "MALE" ? "male" : "";
   const bits = [
     p.look.coat === "Fluffy" ? "fluffy" : "",
@@ -87,7 +88,7 @@ function Row({ p }: { p: BreedLook }) {
   return (
     <li>
       <Link
-        href={`/adopt/${p.slug}`}
+        href={petPath({ ...p, breedPrimary: breed })}
         className="flex items-baseline justify-between gap-3 py-2 text-sm transition hover:text-terracotta-dark"
       >
         <span className="font-medium text-ink">{p.name}</span>
@@ -150,7 +151,7 @@ export function BreedColourIndex({ slug, breed, looks }: { slug: string; breed: 
               {notes[id] ? <p className="mt-2 text-sm leading-relaxed text-ink-soft">{notes[id]}</p> : null}
               <ul className="mt-3 divide-y divide-cream-300 border-y border-cream-300">
                 {g.pets.map((p) => (
-                  <Row key={p.slug} p={p} />
+                  <Row key={p.slug} p={p} breed={breed} />
                 ))}
               </ul>
             </div>
@@ -160,7 +161,7 @@ export function BreedColourIndex({ slug, breed, looks }: { slug: string; breed: 
               <h3 className="font-display text-xl tracking-tight">{t.label} puppies for sale</h3>
               <ul className="mt-3 divide-y divide-cream-300 border-y border-cream-300">
                 {t.pets.map((p) => (
-                  <Row key={p.slug} p={p} />
+                  <Row key={p.slug} p={p} breed={breed} />
                 ))}
               </ul>
             </div>

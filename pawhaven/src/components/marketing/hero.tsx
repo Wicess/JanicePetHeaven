@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Marquee } from "@/components/motion/marquee";
 import { easeOutExpo } from "@/lib/motion";
 import { cn, formatPetAge } from "@/lib/utils";
+import { petPath } from "@/lib/pet-path";
 
 interface DeckPet {
   id: string;
@@ -23,6 +24,7 @@ interface DeckPet {
   name: string;
   breedPrimary: string | null;
   breedSecondary: string | null;
+  color: string | null;
   ageMonths: number | null;
   primaryPhoto?: { url: string; altText: string | null } | null;
 }
@@ -385,7 +387,7 @@ function MobilePuppyRail({
           return (
             <li key={`${copy}-${pet.slug}`} className={item} aria-hidden={dup || undefined}>
               <Link
-                href={`/adopt/${pet.slug}`}
+                href={petPath(pet)}
                 tabIndex={dup ? -1 : undefined}
                 draggable={false}
                 className="group block overflow-hidden rounded-2xl bg-cream-50 text-left text-ink shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)] transition-transform [text-shadow:none] active:scale-[0.98]"
@@ -625,7 +627,7 @@ function DeckCard({
       {/* Full-bleed photo card: the puppy fills the whole card and the name
           sits on a soft scrim, like a printed photo rather than a form. */}
       <Link
-        href={`/adopt/${pet.slug}`}
+        href={petPath(pet)}
         aria-label={`Meet ${pet.name}`}
         className={cn(
           "group relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-cream-200",

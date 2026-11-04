@@ -1,5 +1,6 @@
 import { KENNEL } from "@/lib/kennel";
 import { lookPhrase, parseLook } from "@/lib/puppy-look";
+import { petPath } from "@/lib/pet-path";
 interface PetForJsonLd {
   slug: string;
   name: string;
@@ -45,7 +46,7 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
     description:
       pet.bio ?? `${pet.name}, a ${breed} puppy for sale from a health-tested breeding program.`,
     image: pet.photos.map((p) => ({ "@type": "ImageObject", contentUrl: p.url, url: p.url, caption: p.caption, name: p.caption })),
-    url: `${siteUrl}/adopt/${pet.slug}`,
+    url: `${siteUrl}${petPath(pet)}`,
     category: "Animals & Pet Supplies > Live Animals",
     brand: { "@type": "Brand", name: KENNEL.name },
     additionalProperty: [
@@ -62,7 +63,7 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
     ],
     offers: {
       "@type": "Offer",
-      url: `${siteUrl}/adopt/${pet.slug}`,
+      url: `${siteUrl}${petPath(pet)}`,
       // Price only when the business publishes prices (KENNEL.publishPrices):
       // otherwise it is disclosed in the emailed pack, and putting it here
       // would leak it into search results.

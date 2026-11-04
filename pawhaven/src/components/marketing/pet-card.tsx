@@ -4,6 +4,7 @@ import { ArrowRight, Play } from "lucide-react";
 import { HoverVideo } from "@/components/marketing/hover-video";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
 import { cn, formatPetAge } from "@/lib/utils";
+import { petPath } from "@/lib/pet-path";
 
 export interface PetCardData {
   id: string;
@@ -16,6 +17,8 @@ export interface PetCardData {
   isHouseTrained: boolean;
   shelterCity: string | null;
   shelterState: string | null;
+  /** The listing colour field: it is part of the puppy's address (petPath). */
+  color: string | null;
   primaryPhoto?: { url: string; altText: string | null } | null;
   /** Plays on hover over the card image. Falls back to the still if absent. */
   videoUrl?: string | null;
@@ -71,7 +74,7 @@ export function PetCard({
 
   return (
     <Link
-      href={`/adopt/${pet.slug}`}
+      href={petPath(pet)}
       // Hovering anywhere on the card drives the video preview — see HoverVideo.
       data-hover-root
       className={cn(

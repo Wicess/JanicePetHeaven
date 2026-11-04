@@ -6,6 +6,7 @@ import { CompatibilityGrid } from "@/components/marketing/compatibility-grid";
 import { KENNEL } from "@/lib/kennel";
 import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
 import { DEPOSIT_CENTS } from "@/lib/pricing";
+import { petPath } from "@/lib/pet-path";
 
 const statusMeta: Record<string, { label: string; live: boolean }> = {
   AVAILABLE: { label: "Available", live: true },
@@ -20,6 +21,7 @@ const statusMeta: Record<string, { label: string; live: boolean }> = {
 export type ReserveRailPet = {
   id: string;
   slug: string;
+  color: string | null;
   name: string;
   bio: string | null;
   temperamentNotes: string | null;
@@ -266,7 +268,7 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
           </span>
           <ShareButton
             title={`${pet.name} — ${pet.breedPrimary ?? "puppy"} for sale`}
-            path={`/adopt/${pet.slug}`}
+            path={petPath(pet)}
           />
           <a
             href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}

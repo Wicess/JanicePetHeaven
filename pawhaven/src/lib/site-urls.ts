@@ -4,6 +4,7 @@ import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { GUIDES } from "@/lib/guides";
 import { SITE } from "@/lib/seo";
+import { petPath } from "@/lib/pet-path";
 
 /**
  * Every public, indexable URL on the site — the one list behind
@@ -81,6 +82,7 @@ export async function getSiteUrls(): Promise<SiteUrl[]> {
         slug: true,
         name: true,
         breedPrimary: true,
+        color: true,
         status: true,
         updatedAt: true,
         media: {
@@ -146,8 +148,8 @@ export async function getSiteUrls(): Promise<SiteUrl[]> {
   for (const p of pets) {
     const sold = p.status === "ADOPTED";
     urls.push({
-      url: abs(`/adopt/${p.slug}`),
-      path: `/adopt/${p.slug}`,
+      url: abs(petPath(p)),
+      path: petPath(p),
       title: `${p.name} — ${p.breedPrimary ?? "puppy"}`,
       section: sold ? "Puppies gone home" : "Puppies for sale",
       priority: sold ? 0.3 : 0.8,

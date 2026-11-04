@@ -96,6 +96,7 @@ export default async function BreedHubPage({ params }: PageProps) {
       name: pet.name,
       breedPrimary: pet.breedPrimary,
       breedSecondary: pet.breedSecondary,
+      color: pet.color,
       ageMonths: pet.ageMonths,
       size: pet.size,
       isHouseTrained: pet.isHouseTrained,

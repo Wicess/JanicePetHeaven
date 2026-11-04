@@ -243,14 +243,22 @@ export function siteJsonLd() {
     priceRange: "$$$",
     currenciesAccepted: "USD",
     paymentAccepted: "Bank transfer, Zelle, cheque",
-    makesOffer: BREED_PROGRAMS.map((b) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
-        name: `${b.breed} puppies`,
+    /* Each breed as a catalogue, not a Product. Google reads every Product
+       on a page as a product snippet and demands a price, review or rating
+       for it; this block is on every page, so breed "Product"s with no price
+       made every page on the site report 3 invalid items (Search Console,
+       2026-11-04). The priced Products live where the prices do: one per
+       puppy on /adopt/<puppy>, and the breed AggregateOffer on /breeds/<breed>. */
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Puppies for sale",
+      url: `${SITE.url}/adopt`,
+      itemListElement: BREED_PROGRAMS.map((b) => ({
+        "@type": "OfferCatalog",
+        name: `${b.breed} puppies for sale`,
         url: `${SITE.url}/breeds/${b.slug}`,
-      },
-    })),
+      })),
+    },
     knowsAbout: [
       ...BREED_PROGRAMS.map((b) => b.breed),
       "Toy Poodle",

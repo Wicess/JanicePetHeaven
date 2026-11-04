@@ -192,13 +192,12 @@ export default async function StatePage({ params }: PageProps) {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `Puppies for sale in ${state.name}`,
+      // Catalogues, not Products: an unpriced Product is an invalid product
+      // snippet in Search Console (see the organization block in lib/seo.ts).
       itemListElement: BREED_PROGRAMS.map((b) => ({
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Product",
-          name: `${b.breed} puppy`,
-          url: `${SITE.url}/breeds/${b.slug}`,
-        },
+        "@type": "OfferCatalog",
+        name: `${b.breed} puppies for sale`,
+        url: `${SITE.url}/breeds/${b.slug}`,
       })),
     },
   };

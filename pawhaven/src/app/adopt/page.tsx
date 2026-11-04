@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { petPath } from "@/lib/pet-path";
 import { getBreedStats } from "@/lib/breed-stats";
 import { clampDescription, fromPrice, overall } from "@/lib/seo-copy";
 import { getSession } from "@/lib/auth";
@@ -142,6 +143,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
       name: pet.name,
       breedPrimary: pet.breedPrimary,
       breedSecondary: pet.breedSecondary,
+      color: pet.color,
       ageMonths: pet.ageMonths,
       size: pet.size,
       isHouseTrained: pet.isHouseTrained,
@@ -165,7 +167,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
     itemListElement: petCards.map((p, i) => ({
       "@type": "ListItem",
       position: (filters.page - 1) * PAGE_SIZE + i + 1,
-      url: `${SITE.url}/adopt/${p.slug}`,
+      url: `${SITE.url}${petPath(p)}`,
       name: `${p.name} — ${p.breedPrimary ?? "puppy"} puppy for sale`,
     })),
   };

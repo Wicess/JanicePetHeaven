@@ -131,6 +131,7 @@ async function LivePuppies({ breed, look }: { breed?: string; look?: string }) {
                     name: pet.name,
                     breedPrimary: pet.breedPrimary,
                     breedSecondary: pet.breedSecondary,
+                    color: pet.color,
                     ageMonths: pet.ageMonths,
                     size: pet.size,
                     isHouseTrained: pet.isHouseTrained,

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
+import { resolvePetSlug } from "@/lib/pet-url";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { formatPetAge } from "@/lib/utils";
 
@@ -12,12 +13,14 @@ interface Props {
 }
 
 export default async function PetOgImage({ params }: Props) {
-  const pet = await db.pet.findUnique({
-    where: { slug: params.slug },
+  // params.slug is the descriptive address ("jazz-fluffy-cream-…").
+  const slug = await resolvePetSlug(params.slug);
+  const pet = slug ? await db.pet.findUnique({
+    where: { slug },
     include: {
       media: { where: { isPrimary: true }, take: 1 },
     },
-  });
+  }) : null;
 
   const imageUrl = await ogPhoto(pet?.media[0]?.url);
   const breed =

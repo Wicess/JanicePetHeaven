@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ChevronLeft, FileText, Lock, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
+import { petPath, resolvePetSlug } from "@/lib/pet-url";
 import { KENNEL } from "@/lib/kennel";
 import { programForBreed } from "@/lib/breed-programs";
 import { formatPetAge } from "@/lib/utils";
@@ -19,11 +20,12 @@ interface PageProps {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const pet = await db.pet.findUnique({
+  const { slug: param } = await params;
+  const slug = await resolvePetSlug(param);
+  const pet = slug ? await db.pet.findUnique({
     where: { slug },
     select: { name: true, breedPrimary: true },
-  });
+  }) : null;
   if (!pet) return { title: "Puppy not found" };
   return {
     title: `Request ${pet.name}'s information pack`,
@@ -35,7 +37,9 @@ export async function generateMetadata({
 }
 
 export default async function RequestPackPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug: param } = await params;
+  const slug = await resolvePetSlug(param);
+  if (!slug) notFound();
 
   const pet = await db.pet.findUnique({
     where: { slug },
@@ -75,7 +79,7 @@ export default async function RequestPackPage({ params }: PageProps) {
 
       <nav aria-label="Breadcrumb" className="container pt-7">
         <Link
-          href={`/adopt/${pet.slug}`}
+          href={petPath(pet)}
           className="inline-flex items-center gap-1 text-sm text-ink-muted transition hover:text-ink"
         >
           <ChevronLeft className="h-4 w-4" />

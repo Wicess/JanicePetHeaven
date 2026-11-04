@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { db } from "@/lib/db";
+import { petPath } from "@/lib/pet-path";
 import { getSession } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
@@ -227,7 +228,7 @@ export default async function AccountPage() {
                           : "—"}
                       </p>
                     </div>
-                    <Link href={`/adopt/${app.pet.slug}`}>
+                    <Link href={petPath(app.pet)}>
                       <Button variant="outline" size="sm">
                         View dog
                         <ArrowRight className="h-4 w-4" />
@@ -258,7 +259,7 @@ export default async function AccountPage() {
                 return (
                   <li key={pet.id}>
                     <Link
-                      href={`/adopt/${pet.slug}`}
+                      href={petPath(pet)}
                       className="group block overflow-hidden rounded-3xl border border-ink/10 bg-cream-50"
                     >
                       <div className="relative aspect-[4/5] bg-cream-200">

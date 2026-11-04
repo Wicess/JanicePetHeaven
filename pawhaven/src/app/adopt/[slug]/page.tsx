@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { raisedIn, usd } from "@/lib/seo-copy";
 import { article, fitSentences, lookLines, lookPhrase, parseLook } from "@/lib/puppy-look";
@@ -21,6 +21,7 @@ import { ReservationProcess } from "@/components/marketing/reservation-process";
 import { faqsForBreed } from "@/lib/breed-faqs";
 import { getBreedStats } from "@/lib/breed-stats";
 import { petPhotoAlt, petVideoAlt } from "@/lib/photo-alt";
+import { petPath, petUrlSlug, resolvePetSlug } from "@/lib/pet-url";
 
 export const dynamic = "force-dynamic";
 
@@ -31,10 +32,12 @@ interface PageProps {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const pet = await db.pet.findUnique({
+  const { slug: param } = await params;
+  const slug = await resolvePetSlug(param);
+  const pet = slug ? await db.pet.findUnique({
     where: { slug },
     select: {
+      slug: true,
       name: true,
       bio: true,
       breedPrimary: true,
@@ -48,7 +51,7 @@ export async function generateMetadata({
       goodWithDogs: true,
       isHouseTrained: true,
     },
-  });
+  }) : null;
   if (!pet) return { title: "Puppy not found", robots: { index: false } };
 
   /* Every listing gets its own title and description, built from its own
@@ -98,18 +101,20 @@ export async function generateMetadata({
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `/adopt/${slug}` },
+    alternates: { canonical: petPath(pet) },
     openGraph: {
       title,
       description,
-      url: `/adopt/${slug}`,
+      url: petPath(pet),
       type: "website",
     },
   };
 }
 
 export default async function PetProfilePage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug: param } = await params;
+  const slug = await resolvePetSlug(param);
+  if (!slug) notFound();
 
   const [user, pet] = await Promise.all([
     getSession(),
@@ -122,6 +127,9 @@ export default async function PetProfilePage({ params }: PageProps) {
   ]);
 
   if (!pet) notFound();
+  // Old or bare addresses ("/adopt/jazz", or words from before a colour fix)
+  // move permanently to the one that describes the puppy now.
+  if (petUrlSlug(pet) !== param) permanentRedirect(petPath(pet));
 
   const [related, savedRow] = await Promise.all([
     db.pet.findMany({
@@ -175,6 +183,7 @@ export default async function PetProfilePage({ params }: PageProps) {
       name: r.name,
       breedPrimary: r.breedPrimary,
       breedSecondary: r.breedSecondary,
+      color: r.color,
       ageMonths: r.ageMonths,
       size: r.size,
       isHouseTrained: r.isHouseTrained,
@@ -198,7 +207,7 @@ export default async function PetProfilePage({ params }: PageProps) {
     program
       ? { name: `${program.breed} puppies for sale`, url: `${siteUrl}/breeds/${program.slug}` }
       : { name: "Puppies for sale", url: `${siteUrl}/adopt` },
-    { name: pet.name, url: `${siteUrl}/adopt/${pet.slug}` },
+    { name: pet.name, url: `${siteUrl}${petPath(pet)}` },
   ]);
   const jsonLd = petToJsonLd(
     {
@@ -207,12 +216,12 @@ export default async function PetProfilePage({ params }: PageProps) {
       bio: pet.bio,
       breedPrimary: pet.breedPrimary,
       breedSecondary: pet.breedSecondary,
+      color: pet.color,
       sex: pet.sex,
       status: pet.status,
       adoptionFeeCents: pet.adoptionFeeCents,
       shelterCity: pet.shelterCity,
       shelterState: pet.shelterState,
-      color: pet.color,
       photos: photos.map((p) => ({ url: p.url, caption: p.altText })),
     },
     siteUrl,
@@ -306,6 +315,7 @@ export default async function PetProfilePage({ params }: PageProps) {
                 temperamentNotes: pet.temperamentNotes,
                 breedPrimary: pet.breedPrimary,
                 breedSecondary: pet.breedSecondary,
+                color: pet.color,
                 sex: pet.sex,
                 ageMonths: pet.ageMonths,
                 goodWithKids: pet.goodWithKids,
