@@ -426,6 +426,11 @@ export const BREED_ANSWERS: Record<string, TopicFaq[]> = {
   ],
 };
 
+/** Same topic order on every breed page; order within a topic is kept. */
+const TOPIC_ORDER = [COLOUR, HEALTH, LIVING, COMPARE];
+
 export function answersForBreed(slug: string): TopicFaq[] {
-  return BREED_ANSWERS[slug] ?? [];
+  return [...(BREED_ANSWERS[slug] ?? [])].sort(
+    (a, b) => TOPIC_ORDER.indexOf(a.topic) - TOPIC_ORDER.indexOf(b.topic),
+  );
 }
