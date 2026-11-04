@@ -23,6 +23,15 @@ export const VISITOR_COOKIE = "pbh_vid";
  */
 export const INTERNAL_COUNTRIES = new Set(["CM"]);
 export const isInternalCountry = (cc: string | null | undefined) => !!cc && INTERNAL_COUNTRIES.has(cc.toUpperCase());
+/**
+ * True when a visit should not be recorded because of where it came from:
+ * the team's own country, or, on Vercel, no country at all. Vercel geolocates
+ * every real browser request, so a request with no country header is a script
+ * or crawler (15 such "iPhone Safari" one-page visits arrived on 3 Nov 2026).
+ * Off Vercel (local dev) there is never a header, so the rule stays off there.
+ */
+export const isUntrackedCountry = (cc: string | null | undefined) =>
+  isInternalCountry(cc) || (!cc && process.env.VERCEL === "1");
 const SESSION_GAP_MS = 30 * 60_000;
 /** After this many real page views a visitor is human, whatever the UA said. */
 const HUMAN_PAGEVIEW_THRESHOLD = 4;
@@ -65,7 +74,7 @@ export async function recordPageView(input: {
   const h = await headers();
   const ua = h.get("user-agent");
   if (isBotUserAgent(ua)) return { recorded: false };
-  if (isInternalCountry(h.get("x-vercel-ip-country"))) return { recorded: false };
+  if (isUntrackedCountry(h.get("x-vercel-ip-country"))) return { recorded: false };
 
   const { device, browser, os } = parseUserAgent(ua);
   const g = geo(h);

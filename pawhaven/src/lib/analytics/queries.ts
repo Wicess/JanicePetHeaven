@@ -40,15 +40,19 @@ export type Range = ReturnType<typeof rangeFor>;
 export const parsePeriod = (v: string | undefined): Period =>
   v === "24h" || v === "30d" || v === "90d" ? v : "7d";
 
-/** Human page views only: joins out visitors flagged as likely bots. */
+/**
+ * Human page views only: no likely bots, nothing from the team's own country,
+ * and nothing without a country (Vercel geolocates every real browser, so a
+ * row with no country is a script; see isUntrackedCountry in visitor.ts).
+ */
 const HUMAN = Prisma.sql`
   FROM "PageView" pv
   LEFT JOIN "Visitor" v ON v."visitorId" = pv."visitorId"
   WHERE COALESCE(v."isLikelyBot", false) = false
-    AND COALESCE(pv.country, '') <> 'CM'`;
+    AND pv.country IS NOT NULL AND pv.country <> 'CM'`;
 
-/** Visitor-table equivalent: real people only, team's own country excluded. */
-const REAL_VISITOR = Prisma.sql`"isLikelyBot" = false AND COALESCE("country", '') <> 'CM'`;
+/** Visitor-table equivalent of HUMAN. */
+const REAL_VISITOR = Prisma.sql`"isLikelyBot" = false AND "country" IS NOT NULL AND "country" <> 'CM'`;
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -61,7 +65,7 @@ async function trafficBetween(start: Date, end: Date) {
 
 async function newVisitorsBetween(start: Date, end: Date) {
   return db.visitor.count({
-    where: { isLikelyBot: false, firstSeenAt: { gte: start, lt: end }, OR: [{ country: null }, { country: { not: "CM" } }] },
+    where: { isLikelyBot: false, firstSeenAt: { gte: start, lt: end }, country: { not: "CM" }, NOT: { country: null } },
   });
 }
 
