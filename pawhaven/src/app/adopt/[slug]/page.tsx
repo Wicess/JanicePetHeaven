@@ -20,6 +20,7 @@ import { PuppyVerification } from "@/components/marketing/puppy-verification";
 import { ReservationProcess } from "@/components/marketing/reservation-process";
 import { faqsForBreed } from "@/lib/breed-faqs";
 import { getBreedStats } from "@/lib/breed-stats";
+import { petPhotoAlt, petVideoAlt } from "@/lib/photo-alt";
 
 export const dynamic = "force-dynamic";
 
@@ -141,9 +142,8 @@ export default async function PetProfilePage({ params }: PageProps) {
   ]);
 
   // Structured data takes stills only — a video URL is not an image.
-  const photos = pet.media
-    .filter((m) => m.type === "PHOTO")
-    .map((m) => ({ url: m.url, altText: m.altText }));
+  const stills = pet.media.filter((m) => m.type === "PHOTO");
+  const photos = stills.map((m, i) => ({ url: m.url, altText: petPhotoAlt(pet, i, stills.length) }));
 
   /*
    * The gallery gets the video too.
@@ -159,7 +159,7 @@ export default async function PetProfilePage({ params }: PageProps) {
     ...photos.slice(0, 1).map((p) => ({ ...p, type: "PHOTO" as const })),
     ...videos.map((v) => ({
       url: v.url,
-      altText: v.altText,
+      altText: petVideoAlt(pet),
       type: "VIDEO" as const,
     })),
     ...photos.slice(1).map((p) => ({ ...p, type: "PHOTO" as const })),
@@ -182,7 +182,7 @@ export default async function PetProfilePage({ params }: PageProps) {
       shelterState: r.shelterState,
       status: r.status,
       primaryPhoto: rPrimary
-        ? { url: rPrimary.url, altText: rPrimary.altText }
+        ? { url: rPrimary.url, altText: petPhotoAlt(r) }
         : null,
       videoUrl: rVideo?.url ?? null,
       photoCount: rPhotos.length,
@@ -212,7 +212,8 @@ export default async function PetProfilePage({ params }: PageProps) {
       adoptionFeeCents: pet.adoptionFeeCents,
       shelterCity: pet.shelterCity,
       shelterState: pet.shelterState,
-      photos: photos.map((p) => ({ url: p.url })),
+      color: pet.color,
+      photos: photos.map((p) => ({ url: p.url, caption: p.altText })),
     },
     siteUrl,
   );

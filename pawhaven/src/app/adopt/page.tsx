@@ -22,6 +22,7 @@ import { VerificationBar } from "@/components/marketing/verification-bar";
 import { cn } from "@/lib/utils";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const dynamic = "force-dynamic";
 
@@ -148,7 +149,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
       shelterState: pet.shelterState,
       status: pet.status,
       primaryPhoto: primary
-        ? { url: primary.url, altText: primary.altText }
+        ? { url: primary.url, altText: petPhotoAlt(pet) }
         : null,
       videoUrl: video?.url ?? null,
       photoCount: photos.length,

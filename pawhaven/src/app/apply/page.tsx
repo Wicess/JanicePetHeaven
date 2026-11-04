@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { PetCard } from "@/components/marketing/pet-card";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const metadata: Metadata = {
   title: { absolute: "Reserve a French Bulldog, Cavapoo or Poodle Puppy" },
@@ -58,7 +59,7 @@ export default async function ApplyLandingPage() {
       shelterState: pet.shelterState,
       status: pet.status,
       primaryPhoto: primary
-        ? { url: primary.url, altText: primary.altText }
+        ? { url: primary.url, altText: petPhotoAlt(pet) }
         : null,
       videoUrl: video?.url ?? null,
       photoCount: photos.length,

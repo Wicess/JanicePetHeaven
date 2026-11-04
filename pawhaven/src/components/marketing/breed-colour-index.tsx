@@ -27,6 +27,22 @@ const NOTES: Record<string, Record<string, string>> = {
     "chocolate-brindle": "Brindle striping over a chocolate base, with light eyes. A non-standard colour.",
     "blue-merle":
       "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+    "fawn-merle":
+      "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+    "lilac-merle":
+      "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+    "platinum-merle":
+      "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+    "blue-and-tan-merle":
+      "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+    lilac:
+      "Lilac is chocolate and blue together: a grey-brown dilute coat, usually with light eyes. Not an AKC-standard colour; ask for the parents' skin and coat history.",
+    "lilac-fawn": "A fawn coat with a lilac mask and nose. Dilute and non-standard; ask for the parents' skin and coat history.",
+    blue:
+      "Blue is a dilute of black, a slate-grey coat. Not an AKC-standard colour. Dilute coats can be prone to colour dilution alopecia, so ask for the parents' coat history.",
+    "blue-and-tan": "Blue with tan points on the face, chest and legs. A dilute, non-standard colour.",
+    brindle: "Brindle, dark striping over a fawn or dark base, is one of the colours the AKC French Bulldog standard accepts.",
+    black: "Solid black is purebred, but not an AKC-accepted French Bulldog colour.",
   },
   cavapoo: {
     red: "Reds often lighten a shade as the adult coat comes in. How much depends on the Poodle parent's line.",
@@ -39,6 +55,7 @@ const NOTES: Record<string, Record<string, string>> = {
     cream: "Cream coats show tear staining, so plan on regular face cleaning.",
     black: "Black usually holds well, though some Poodle lines fade toward grey with age.",
     white: "White coats show tear staining, so plan on regular face cleaning.",
+    "black-and-white": "Black with white markings, a parti pattern. Black usually holds its colour.",
   },
   poodle: {
     red: "Red is the richest Poodle colour and can lighten toward apricot with age.",
@@ -49,6 +66,13 @@ const NOTES: Record<string, Record<string, string>> = {
     cream: "Cream coats show tear staining, so plan on regular face cleaning.",
     "jet-black": "Jet black usually holds its colour.",
     parti: "Parti is white with solid patches. AKC conformation judging does not accept it, and it has no bearing on health.",
+    chocolate: "Chocolate (brown) Poodles have a liver nose and dark amber eyes, and can lighten a shade with age.",
+    "chocolate-phantom":
+      "Phantom is a solid colour with tan points on the face, chest and legs. AKC conformation judging does not accept it, and it has no bearing on health.",
+    "chocolate-and-white": "Chocolate with white on the chest and paws. Not a show pattern, and it has no bearing on health.",
+    "chocolate-merle":
+      "Merle is not an accepted Poodle colour, and two merle parents must never be bred together. Ask for both parents' DNA colour results before you reserve.",
+    black: "Black usually holds its colour.",
   },
 };
 

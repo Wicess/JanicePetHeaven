@@ -1,5 +1,6 @@
 import type { Pet, PetMedia } from "@prisma/client";
 import type { PetCardData } from "@/components/marketing/pet-card";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 /** Maps a pet row (with its media) to what <PetCard> renders. */
 export function toPetCardData(
@@ -20,7 +21,7 @@ export function toPetCardData(
     shelterCity: pet.shelterCity,
     shelterState: pet.shelterState,
     status: pet.status,
-    primaryPhoto: primary ? { url: primary.url, altText: primary.altText } : null,
+    primaryPhoto: primary ? { url: primary.url, altText: petPhotoAlt(pet) } : null,
     videoUrl: pet.media.find((m) => m.type === "VIDEO")?.url ?? null,
     photoCount: photos.length,
     isSaved: savedIds?.has(pet.id) ?? false,

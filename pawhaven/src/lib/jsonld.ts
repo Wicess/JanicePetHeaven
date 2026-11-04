@@ -1,4 +1,5 @@
 import { KENNEL } from "@/lib/kennel";
+import { lookPhrase, parseLook } from "@/lib/puppy-look";
 interface PetForJsonLd {
   slug: string;
   name: string;
@@ -10,7 +11,9 @@ interface PetForJsonLd {
   adoptionFeeCents: number;
   shelterCity: string | null;
   shelterState: string | null;
-  photos: { url: string }[];
+  color: string | null;
+  /** caption = the same alt text the page shows for that photo */
+  photos: { url: string; caption: string }[];
 }
 
 /* The status enum predates the breeder model (it was a rescue's), so the
@@ -37,10 +40,11 @@ export function petToJsonLd(pet: PetForJsonLd, siteUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: `${pet.name} — ${breed} puppy`,
+    name: `${pet.name} — ${lookPhrase(breed, parseLook(pet.color))} puppy`,
+    ...(parseLook(pet.color).colour ? { color: parseLook(pet.color).colour } : {}),
     description:
       pet.bio ?? `${pet.name}, a ${breed} puppy for sale from a health-tested breeding program.`,
-    image: pet.photos.map((p) => p.url),
+    image: pet.photos.map((p) => ({ "@type": "ImageObject", contentUrl: p.url, url: p.url, caption: p.caption, name: p.caption })),
     url: `${siteUrl}/adopt/${pet.slug}`,
     category: "Animals & Pet Supplies > Live Animals",
     brand: { "@type": "Brand", name: KENNEL.name },

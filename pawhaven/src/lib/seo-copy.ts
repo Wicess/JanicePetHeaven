@@ -60,31 +60,39 @@ type BreedWords = {
 const BREED_WORDS: Record<string, BreedWords> = {
   "french-bulldog": {
     titleColours: [
+      ["lilac", "Lilac"],
       ["isabella", "Isabella"],
-      ["lilac-and-tan", "Lilac"],
-      ["platinum", "Platinum"],
-      ["blue-fawn", "Blue Fawn"],
+      ["blue", "Blue"],
+      ["blue-and-tan", "Blue & Tan"],
       ["cream", "Cream"],
+      ["brindle", "Brindle"],
+      ["platinum", "Platinum"],
+      ["lilac-and-tan", "Lilac & Tan"],
+      ["blue-fawn", "Blue Fawn"],
       ["black-and-tan", "Black & Tan"],
     ],
-    textColours: ["isabella", "platinum", "lilac-and-tan", "blue-fawn", "cream", "black-and-tan", "chocolate-brindle"],
+    textColours: ["lilac", "isabella", "blue", "blue-and-tan", "cream", "brindle", "blue-fawn", "lilac-fawn", "black-and-tan", "black", "platinum", "lilac-and-tan", "chocolate-brindle"],
   },
   cavapoo: {
     titleColours: [
       ["red", "Red"],
       ["ruby", "Ruby"],
       ["apricot", "Apricot"],
+      ["blenheim", "Blenheim"],
     ],
-    textColours: ["red", "ruby", "apricot", "blenheim", "tri-color", "apricot-parti", "deep-red-abstract", "cream", "black", "white"],
+    textColours: ["red", "ruby", "apricot", "blenheim", "tri-color", "apricot-parti", "deep-red-abstract", "cream", "black", "black-and-white", "white"],
   },
   poodle: {
     titleColours: [
       ["red", "Red"],
+      ["chocolate", "Chocolate"],
+      ["chocolate-phantom", "Phantom"],
       ["apricot", "Apricot"],
       ["cafe-au-lait", "Café au Lait"],
+      ["parti", "Parti"],
       ["silver", "Silver"],
     ],
-    textColours: ["red", "apricot", "cafe-au-lait", "silver", "blue", "parti", "cream", "jet-black"],
+    textColours: ["red", "chocolate", "chocolate-phantom", "apricot", "cafe-au-lait", "parti", "cream", "black", "chocolate-and-white", "silver", "blue", "jet-black"],
   },
 };
 

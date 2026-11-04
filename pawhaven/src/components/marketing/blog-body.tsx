@@ -5,6 +5,7 @@ import { MarkdownContent } from "@/components/marketing/markdown-content";
 import { PetCard } from "@/components/marketing/pet-card";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { blogImage } from "@/lib/blog-images";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 /**
  * A blog post body: Markdown plus two directives, each on a line of its own.
@@ -136,7 +137,7 @@ async function LivePuppies({ breed, look }: { breed?: string; look?: string }) {
                     shelterCity: pet.shelterCity,
                     shelterState: pet.shelterState,
                     status: pet.status,
-                    primaryPhoto: primary ? { url: primary.url, altText: primary.altText } : null,
+                    primaryPhoto: primary ? { url: primary.url, altText: petPhotoAlt(pet) } : null,
                     videoUrl: pet.media.find((m) => m.type === "VIDEO")?.url ?? null,
                     photoCount: photos.length,
                     isSaved: false,

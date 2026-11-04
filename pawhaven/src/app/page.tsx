@@ -15,6 +15,7 @@ import { EditorialGrid } from "@/components/marketing/editorial-grid";
 import { DeliveryCta } from "@/components/marketing/delivery-cta";
 import { HomeFaq } from "@/components/marketing/home-faq";
 import { Reveal } from "@/components/motion/reveal";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +112,7 @@ export default async function Home() {
       shelterState: pet.shelterState,
       status: pet.status,
       primaryPhoto: primary
-        ? { url: primary.url, altText: primary.altText }
+        ? { url: primary.url, altText: petPhotoAlt(pet) }
         : null,
       videoUrl: video?.url ?? null,
       photoCount: photos.length,

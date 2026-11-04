@@ -21,6 +21,7 @@ import { PetCard } from "@/components/marketing/pet-card";
 import { BreedColourIndex } from "@/components/marketing/breed-colour-index";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,7 @@ export default async function BreedHubPage({ params }: PageProps) {
       shelterCity: pet.shelterCity,
       shelterState: pet.shelterState,
       status: pet.status,
-      primaryPhoto: primary ? { url: primary.url, altText: primary.altText } : null,
+      primaryPhoto: primary ? { url: primary.url, altText: petPhotoAlt(pet) } : null,
       videoUrl: pet.media.find((m) => m.type === "VIDEO")?.url ?? null,
       photoCount: photos.length,
       isSaved: savedIds.has(pet.id),

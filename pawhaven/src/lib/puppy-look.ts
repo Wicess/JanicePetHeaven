@@ -128,6 +128,16 @@ const COLOUR_LINE: Record<string, Record<string, string>> = {
     "black-and-tan": "Black with tan points: purebred, though not a show colour.",
     "chocolate-brindle": "Brindle striping over chocolate, with light eyes.",
     "blue-merle": "Ask us for both parents' DNA colour results.",
+    "fawn-merle": "Ask us for both parents' DNA colour results.",
+    "lilac-merle": "Ask us for both parents' DNA colour results.",
+    "platinum-merle": "Ask us for both parents' DNA colour results.",
+    "blue-and-tan-merle": "Ask us for both parents' DNA colour results.",
+    lilac: "Lilac is a dilute chocolate: a grey-brown coat with light eyes.",
+    "lilac-fawn": "Fawn with a lilac mask and nose, a dilute colour.",
+    blue: "Blue is a dilute black, a slate-grey coat. Not a show colour.",
+    "blue-and-tan": "Blue with tan points on the face, chest and legs.",
+    brindle: "Brindle is one of the AKC-accepted Frenchie colours.",
+    black: "Solid black: purebred, though not a show colour.",
   },
   Cavapoo: {
     red: "Reds often lighten a shade as the adult coat grows in.",
@@ -140,6 +150,7 @@ const COLOUR_LINE: Record<string, Record<string, string>> = {
     cream: "A pale coat that shows tear stains, so plan on face cleaning.",
     white: "A white coat that shows tear stains, so plan on face cleaning.",
     black: "Black usually holds its colour into adulthood.",
+    "black-and-white": "Black with white markings, a parti pattern.",
   },
   Poodle: {
     red: "Red can lighten toward apricot with age.",
@@ -150,6 +161,11 @@ const COLOUR_LINE: Record<string, Record<string, string>> = {
     cream: "A pale coat that shows tear stains, so plan on face cleaning.",
     "jet-black": "Jet black usually holds its colour.",
     parti: "White with solid patches: a pattern, not a health trait.",
+    chocolate: "Chocolate Poodles have a liver nose and can lighten with age.",
+    "chocolate-phantom": "Phantom: chocolate with tan points on the face and legs.",
+    "chocolate-and-white": "Chocolate with white on the chest and paws.",
+    "chocolate-merle": "Ask us for both parents' DNA colour results.",
+    black: "Black usually holds its colour.",
   },
 };
 

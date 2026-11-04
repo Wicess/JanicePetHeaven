@@ -9,6 +9,7 @@ import { VerificationBar } from "@/components/marketing/verification-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const dynamic = "force-dynamic";
 
@@ -39,11 +40,11 @@ async function photosFor(breed: string, take: number): Promise<Photo[]> {
     },
     orderBy: { pet: { createdAt: "desc" } },
     take,
-    select: { url: true, altText: true, pet: { select: { name: true } } },
+    select: { url: true, pet: { select: { name: true, breedPrimary: true, color: true, sex: true } } },
   });
   return rows.map((r) => ({
     url: r.url,
-    alt: r.altText ?? `${r.pet.name}, one of our ${breed} puppies`,
+    alt: petPhotoAlt(r.pet),
   }));
 }
 
