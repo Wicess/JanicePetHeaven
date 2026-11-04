@@ -209,7 +209,7 @@ const PRODUCT_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Payment methods",
-    a: "We accept Visa, Mastercard, American Express, Discover, and Apple Pay. All payments are PCI-compliant and encrypted in transit.",
+    a: "Shop orders can be paid with Visa, Mastercard, American Express, Discover, and Apple Pay at our own checkout. All payments are PCI-compliant and encrypted in transit. Puppy deposits work differently: they are paid only by bank transfer, Zelle or cheque, to details we confirm with you by phone. See How we take payment on any puppy page.",
   },
   {
     q: "Track & manage my order",

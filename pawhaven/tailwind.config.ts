@@ -16,6 +16,17 @@ const config: Config = {
       },
     },
     extend: {
+      // Verification bar: the track holds two copies of the list, so moving
+      // it by -50% → 0 travels left to right with no visible seam.
+      keyframes: {
+        "marquee-right": {
+          from: { transform: "translateX(-50%)" },
+          to: { transform: "translateX(0)" },
+        },
+      },
+      animation: {
+        "marquee-right": "marquee-right 45s linear infinite",
+      },
       colors: {
         cream: {
           50: "#FCFAF6",
