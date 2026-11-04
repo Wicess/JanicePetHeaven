@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { Avatar } from "@/components/ui/avatar";
-import { MarkdownContent } from "@/components/marketing/markdown-content";
+import { BlogBody } from "@/components/marketing/blog-body";
 import { StoryFeedCard } from "@/components/marketing/story-feed-card";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { ShareButtons } from "@/components/marketing/share-buttons";
@@ -241,7 +241,7 @@ export default async function StoryDetailPage({ params }: PageProps) {
 
           {/* Body */}
           <div className="mt-10 [&>div>p:first-of-type::first-letter]:font-serif [&>div>p:first-of-type::first-letter]:float-left [&>div>p:first-of-type::first-letter]:mr-2 [&>div>p:first-of-type::first-letter]:text-[4rem] [&>div>p:first-of-type::first-letter]:leading-[0.9] [&>div>p:first-of-type::first-letter]:text-terracotta-dark">
-            <MarkdownContent source={post.contentMdx} />
+            <BlogBody slug={post.slug} source={post.contentMdx} />
           </div>
 
           {/* Tag chips */}

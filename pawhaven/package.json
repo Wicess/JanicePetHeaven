@@ -25,6 +25,9 @@
     "seed:cavapoos": "tsx --env-file=.env scripts/seed-cavapoos.ts",
     "media:r2": "tsx --env-file=.env scripts/media-to-r2.ts",
     "indexnow": "tsx scripts/indexnow.ts",
+    "blog:seed": "tsx --env-file=.env scripts/blog-seed.ts",
+    "blog:publish": "tsx --env-file=.env scripts/blog-seed.ts --publish",
+    "blog:images": "tsx --env-file=.env scripts/blog-images.ts",
     "urls": "NEXT_PUBLIC_SITE_URL=https://petbuddyhub.com tsx --conditions=react-server --env-file=.env scripts/gen-indexing-urls.ts"
   },
   "dependencies": {
