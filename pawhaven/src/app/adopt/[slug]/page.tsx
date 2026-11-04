@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPetAge } from "@/lib/utils";
 import type { Metadata } from "next";
-import { clampDescription, puppyTraits, usd } from "@/lib/seo-copy";
+import { raisedIn, usd } from "@/lib/seo-copy";
+import { article, fitSentences, lookLines, lookPhrase, parseLook } from "@/lib/puppy-look";
 import { KENNEL } from "@/lib/kennel";
 import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
@@ -39,38 +39,62 @@ export async function generateMetadata({
       breedPrimary: true,
       sex: true,
       ageMonths: true,
+      weightLbs: true,
       color: true,
       status: true,
       adoptionFeeCents: true,
+      goodWithKids: true,
+      goodWithDogs: true,
+      isHouseTrained: true,
     },
   });
   if (!pet) return { title: "Puppy not found", robots: { index: false } };
 
-  /* Long-tail by construction, in the order buyers type it: colour + breed +
-     "puppy for sale" ("blue french bulldog puppy for sale"), then the name, so
-     no two listings share a title. Price and traits lead the description. */
+  /* Every listing gets its own title and description, built from its own
+     facts. The title is the search phrase buyers type, in their order
+     ("fluffy blue merle french bulldog puppy for sale"), then the puppy's
+     name. The description opens with this puppy's age, sex, look, weight
+     and price, then a line about its colour, coat, size or generation, so no two
+     listings read alike. No brand: nobody searches it yet. */
   const breed = pet.breedPrimary ?? "Puppy";
-  const sex = pet.sex === "FEMALE" ? "Female" : pet.sex === "MALE" ? "Male" : "";
-  const age = pet.ageMonths != null ? formatPetAge(pet.ageMonths) : "";
-  const { size, colour, generation, coat } = puppyTraits(pet.color);
-  const subject = [size, colour, breed].filter(Boolean).join(" ") + " Puppy";
+  const look = parseLook(pet.color);
+  const phrase = lookPhrase(breed, look);
   const sold = pet.status === "ADOPTED";
-  const base = sold ? `${pet.name} – ${subject} (Homed)` : `${subject} for Sale – ${pet.name}`;
-  // Add the sex only while the title still fits Google's ~60 characters.
-  const title = !sold && sex && base.length + sex.length + 3 <= 60 ? `${base} (${sex})` : base;
-  const price = KENNEL.publishPrices && pet.adoptionFeeCents > 0 && !sold ? `${usd(pet.adoptionFeeCents)}: ` : "";
-  const who = [colour.toLowerCase(), sex.toLowerCase()].filter(Boolean).join(" ");
-  const kind = [size, generation, breed].filter(Boolean).join(" ");
-  const description = clampDescription(
-    sold
-      ? `${pet.name}, our ${subject.toLowerCase()}, has gone home. See the ${breed} puppies for sale now: health-tested parents, delivered to all 50 states.`
-      : `${price}${kind} puppy for sale. ${pet.name} is ${/^[aeiou]/i.test(who || age) ? "an" : "a"} ${who ? `${who}, ` : ""}${age ? `${age} old` : ""}` +
-          `${coat ? ` with a ${coat.toLowerCase()}` : ""}. Health-tested parents, vet records, microchip and written ` +
-          `health guarantee; delivered to all 50 states.`,
-  );
+  const shortPhrase = lookPhrase(breed, { ...look, generation: null });
+  const title = sold
+    ? `${pet.name} – ${phrase} Puppy (Homed)`
+    : [`${phrase} Puppy for Sale – ${pet.name}`, `${phrase} for Sale – ${pet.name}`, `${shortPhrase} for Sale – ${pet.name}`].find(
+        (t) => t.length <= 60,
+      ) ?? `${shortPhrase} for Sale – ${pet.name}`;
+
+  const sex = pet.sex === "FEMALE" ? "female" : pet.sex === "MALE" ? "male" : "";
+  const age = pet.ageMonths != null ? `${pet.ageMonths}-month-old` : "";
+  // Lower-case the look for a sentence, but keep names that are proper nouns.
+  const lookText = phrase
+    .split(" ")
+    .map((w) => (/^(Isabella|Blenheim|French|Bulldog|Cavapoo|Poodle|F\d+B*)$/.test(w) ? w : w.toLowerCase()))
+    .join(" ");
+  const lead = [age, sex, lookText].filter(Boolean).join(" ");
+  const weight = pet.weightLbs != null ? Number(pet.weightLbs) : null;
+  const price = KENNEL.publishPrices && pet.adoptionFeeCents > 0 && !sold ? usd(pet.adoptionFeeCents) : "";
+  const traits = [
+    pet.goodWithKids === "YES" && pet.goodWithDogs === "YES" ? "Good with kids and other dogs." : pet.goodWithKids === "YES" ? "Good with kids." : "",
+    pet.isHouseTrained ? "Already house-trained." : "",
+  ].join(" ");
+
+  const description = sold
+    ? fitSentences([
+        `${pet.name}, our ${lookText}, has gone home.`,
+        `See the ${breed} puppies for sale now, raised in ${raisedIn()} and delivered to all 50 states.`,
+      ])
+    : fitSentences([
+        `${pet.name} is ${article(lead)} ${lead}${weight ? ` at ${weight} lb` : ""}${price ? `, ${price}` : ""}.`,
+        ...lookLines(breed, look),
+        traits.trim(),
+        "Delivered to all 50 states, never cargo.",
+      ]);
 
   return {
-    // Absolute: the attributes earn the characters, not the brand suffix.
     title: { absolute: title },
     description,
     alternates: { canonical: `/adopt/${slug}` },

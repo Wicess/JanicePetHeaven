@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { getBreedStats } from "@/lib/breed-stats";
-import { clampDescription, fromPrice, overall, raisedIn } from "@/lib/seo-copy";
+import { getBreedLooks, getBreedStats } from "@/lib/breed-stats";
+import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
+import { homeDescription, overall } from "@/lib/seo-copy";
 import { db } from "@/lib/db";
 import { KENNEL } from "@/lib/kennel";
 import { getSession } from "@/lib/auth";
@@ -16,18 +18,19 @@ import { Reveal } from "@/components/motion/reveal";
 
 export const dynamic = "force-dynamic";
 
-/* Wording from the 2026-11-04 keyword map: the head term "puppies for sale"
-   plus "with delivery", both real US searches; the live count and starting
-   price follow in the description (src/lib/seo-copy.ts). */
-const HOME_TITLE = "Puppies for Sale with Nationwide Delivery · PetBuddyHub";
+/* No brand (nobody searches it yet): the three breeds as buyers type them,
+   with "Mini Poodle" because the stock is mostly Miniature. The description
+   is written from live stock (src/lib/seo-copy.ts). */
+const HOME_TITLE = "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const all = overall(await getBreedStats());
-  const from = fromPrice(all);
-  const description = clampDescription(
-    `French Bulldog, Cavapoo & Poodle puppies raised in ${raisedIn()}${all ? `: ${all.count} available${from ? ` ${from}` : ""}` : ""}. ` +
-      `Delivered to all 50 states, never by air cargo.`,
-  );
+  await refreshBreedPrograms();
+  const [stats, ...looks] = await Promise.all([
+    getBreedStats(),
+    ...BREED_PROGRAMS.map((b) => getBreedLooks(b.breed)),
+  ]);
+  const byBreed = new Map(BREED_PROGRAMS.map((b, i) => [b.breed, looks[i]]));
+  const description = homeDescription(byBreed, overall(stats));
   return {
     title: { absolute: HOME_TITLE },
     description,

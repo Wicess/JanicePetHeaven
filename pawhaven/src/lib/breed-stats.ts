@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { parseLook } from "@/lib/puppy-look";
 import type { PriceRange } from "@/lib/breed-faqs";
 
 /**
@@ -27,3 +28,18 @@ export async function getBreedStats(): Promise<Map<string, PriceRange>> {
       ]),
   );
 }
+
+/**
+ * Every puppy listed for one breed, with its parsed look. Feeds the breed
+ * page's title and description (which colours are in stock right now) and
+ * its colour sections, so a colour that sells out drops out of both.
+ */
+export async function getBreedLooks(breed: string) {
+  const pets = await db.pet.findMany({
+    where: { breedPrimary: breed, status: "AVAILABLE" },
+    select: { slug: true, name: true, color: true, sex: true, ageMonths: true, adoptionFeeCents: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return pets.map((p) => ({ ...p, look: parseLook(p.color) }));
+}
+export type BreedLook = Awaited<ReturnType<typeof getBreedLooks>>[number];

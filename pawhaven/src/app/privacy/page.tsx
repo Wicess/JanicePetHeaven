@@ -12,8 +12,8 @@ import { LegalPage } from "@/components/marketing/legal-page";
 import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: `How ${KENNEL.name} collects, uses and protects the information of puppy buyers, shop customers and website visitors.`,
+  title: `${KENNEL.name} Privacy Policy: Puppy Buyer & Customer Data`,
+  description: `${KENNEL.name}'s privacy policy: what we collect when you enquire about a puppy, reserve, shop or browse, why we keep it, who sees it, and how it is protected.`,
   alternates: { canonical: "/privacy" },
 };
 

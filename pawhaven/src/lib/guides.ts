@@ -504,6 +504,217 @@ export const GUIDES: Guide[] = [
     ],
     related: ["how-much-does-a-french-bulldog-cost", "french-bulldog-breathing-problems-boas"],
   },
+  // ─────────────────────────────────────────── Colours (2026-11-04 keyword map)
+  {
+    slug: "french-bulldog-colors",
+    question: "What colours do French Bulldogs come in?",
+    metaTitle: "French Bulldog Colors: Isabella, Platinum, Lilac & Merle",
+    description:
+      "What each Frenchie colour is, how it looks as an adult, what it costs, the health questions to ask, and which colours the AKC standard accepts.",
+    answer:
+      "The AKC French Bulldog standard accepts brindle, fawn, white, cream and combinations of them. Blue, lilac, Isabella, platinum, chocolate, black and tan and merle are all outside the standard. They are not a different breed, but they are rarer, cost more, and some carry health questions you should ask about before you buy.",
+    breeds: ["french-bulldog"],
+    category: "Breed comparisons",
+    updated: REVISED,
+    sections: [
+      {
+        heading: "Every French Bulldog colour, explained",
+        blocks: [
+          {
+            type: "table",
+            head: ["Colour", "What it is", "AKC standard"],
+            rows: [
+              ["Cream", "A pale, even coat with a dark nose", "Accepted"],
+              ["Fawn and brindle", "Tan to red-brown, with or without dark striping", "Accepted"],
+              ["Blue fawn", "Fawn with a blue-grey mask and nose (the dilute gene)", "Not accepted"],
+              ["Lilac", "Dilute plus chocolate: a soft grey-lilac with light eyes", "Not accepted"],
+              ["Isabella", "The palest lilac, from dilute plus both chocolate genes; a silvery-champagne shade", "Not accepted"],
+              ["Platinum", "Cream over a lilac or Isabella base: near-white with a pale nose", "Not accepted"],
+              ["Lilac and tan, black and tan", "A solid colour with tan points on the face, chest and legs", "Not accepted"],
+              ["Chocolate brindle", "Brindle striping on a chocolate base", "Not accepted"],
+              ["Merle (blue merle)", "Patches of colour over a lighter base, often with blue eyes", "Not accepted"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What is an Isabella French Bulldog?",
+        blocks: [
+          {
+            type: "p",
+            text: "Isabella is a lilac French Bulldog at its palest. The puppy inherits two copies of the dilute (blue) gene and two copies of each of the two chocolate genes, which together lighten the coat to a silvery, champagne-grey with light eyes and a pale nose. A DNA colour test on the parents is the only way to know a puppy is truly Isabella rather than lilac.",
+          },
+        ],
+      },
+      {
+        heading: "Platinum vs cream French Bulldog",
+        blocks: [
+          {
+            type: "p",
+            text: "Both look almost white, and the nose tells them apart. A cream Frenchie has a black nose and dark eyes, and cream is an accepted colour. A platinum Frenchie is cream on top of a lilac or Isabella base, so the nose, lips and paw pads are pale and the eyes are often lighter.",
+          },
+        ],
+      },
+      {
+        heading: "Are black and tan French Bulldogs purebred?",
+        blocks: [
+          {
+            type: "p",
+            text: "Yes. Tan points come from a recessive gene that has always existed in the breed, so a black and tan, or lilac and tan, puppy can be fully purebred. The colour is simply not accepted in the show ring. A lilac and tan puppy keeps its tan points as an adult; the base colour can soften slightly as the adult coat comes in.",
+          },
+        ],
+      },
+      {
+        heading: "Health questions to ask about colour",
+        blocks: [
+          {
+            type: "ul",
+            items: [
+              "Dilute colours (blue fawn, lilac, Isabella, platinum) can be prone to colour dilution alopecia, a thinning, flaky coat. Not every dilute dog gets it; ask about the parents' skin and coat.",
+              "Merle must never be bred to merle. A puppy with two merle genes has a high risk of blindness and deafness. Ask for both parents' DNA colour results.",
+              "Merle can hide under a cream coat. A cream or platinum parent can carry merle unseen, which is another reason a DNA test matters.",
+              "Colour says nothing about breathing. Ask for the parents' BOAS grades, spine and heart results whatever the colour.",
+            ],
+          },
+          {
+            type: "callout",
+            text: "Every colour we have now is on our French Bulldog page, grouped by colour and coat, with each puppy's age and price.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is the rarest French Bulldog colour?", a: "Isabella, platinum and the merle shades are the least common, because they need recessive genes from both parents. Rare does not mean healthier or better: ask for the parents' health results first." },
+      { q: "Why do rare French Bulldog colours cost more?", a: "Mostly supply: fewer parents carry the genes, so fewer puppies are born in those colours. Price by colour is a market effect, not a health one." },
+      { q: "Do French Bulldog puppies change colour?", a: "A little. Coats often lighten or darken a shade as the adult coat comes in over the first year, and brindle striping can become more visible. The colour type does not change." },
+      { q: "Can AKC register a lilac or merle French Bulldog?", a: "A purebred Frenchie can be registered whatever its colour, but non-standard colours cannot compete in conformation shows. Merle registrations need DNA parentage confirmation." },
+    ],
+    related: ["fluffy-french-bulldog", "how-much-does-a-french-bulldog-cost", "french-bulldog-breathing-problems-boas"],
+  },
+  {
+    slug: "cavapoo-colors",
+    question: "What colours do Cavapoos come in, and do they fade?",
+    metaTitle: "Cavapoo Colors: Red, Ruby, Apricot, Blenheim & Tri",
+    description:
+      "Do red and apricot Cavapoos fade? How each colour changes from puppy to adult, what F1 and F1B mean for coat and colour, and how to choose.",
+    answer:
+      "Cavapoos come in the Cavalier's colours (Blenheim, ruby, tricolour) and the Poodle's (apricot, red, cream, black, white), plus parti and abstract patterns. Reds and apricots often lighten a shade or two as the adult coat comes in between about 6 and 18 months. The best guide to a puppy's adult colour is its parents' adult coats.",
+    breeds: ["cavapoo"],
+    category: "Breed comparisons",
+    updated: REVISED,
+    sections: [
+      {
+        heading: "Cavapoo colours and patterns",
+        blocks: [
+          {
+            type: "table",
+            head: ["Colour", "Where it comes from", "Puppy to adult"],
+            rows: [
+              ["Red and deep red", "Poodle", "Usually lightens a shade; deep reds hold best"],
+              ["Ruby", "Cavalier (solid red)", "Can soften, like other reds"],
+              ["Apricot", "Poodle", "Often softens toward cream"],
+              ["Blenheim", "Cavalier (chestnut on white)", "Pattern stays; chestnut can lighten"],
+              ["Tri-colour", "Cavalier (black, white and tan)", "Stays, tan may lighten"],
+              ["Parti", "Mostly white with patches of colour", "Pattern stays"],
+              ["Abstract", "Solid colour with small white markings", "Markings stay"],
+              ["Cream, white", "Poodle", "Holds; shows tear staining"],
+              ["Black", "Either parent", "Usually holds; some Poodle lines fade toward grey"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Do red and apricot Cavapoos fade?",
+        blocks: [
+          {
+            type: "p",
+            text: "Often, yes, a little. A Cavapoo's puppy coat is replaced by the adult coat between roughly 6 and 18 months, and red and apricot coats commonly come in a shade or two lighter. How much depends on the Poodle parent's line: a parent that kept a deep red into adulthood is a better sign than any puppy photo. Ruby, the Cavalier's red, behaves the same way.",
+          },
+        ],
+      },
+      {
+        heading: "F1 vs F1B: does generation change the colour?",
+        blocks: [
+          {
+            type: "p",
+            text: "Generation affects the coat more than the colour. An F1 Cavapoo is half Cavalier, half Poodle, and coats vary from wavy to curly. An F1B is three-quarters Poodle, so the coat is more often curly and low-shedding. The colour range is the same; an F1B is a little more likely to carry Poodle colour-fading genes.",
+          },
+          {
+            type: "callout",
+            text: "Every Cavapoo we have now is on our Cavapoo page, grouped by colour, size and generation.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is a ruby Cavapoo?", a: "A Cavapoo with the Cavalier's solid rich red coat and no white markings. Like other reds, it can soften slightly as the adult coat grows in." },
+      { q: "What is a Blenheim Cavapoo?", a: "One with the Cavalier's Blenheim pattern: chestnut patches on a white coat, often with a chestnut spot on the top of the head." },
+      { q: "What colour Cavapoo is most popular?", a: "Red and apricot are the most requested. Deep, even reds are the hardest to keep into adulthood, which is why breeders show the parents' adult coats." },
+    ],
+    related: ["f1-vs-f1b-cavapoo", "are-cavapoos-hypoallergenic", "how-much-does-a-cavapoo-cost"],
+  },
+  {
+    slug: "poodle-colors",
+    question: "What colours do Toy and Miniature Poodles come in?",
+    metaTitle: "Poodle Colors: Red, Apricot, Café au Lait, Silver & Parti",
+    description:
+      "Red vs apricot, café au lait vs silver beige, are blue and parti Poodles rare, and how Poodle colours change from puppy to adult.",
+    answer:
+      "Poodles come in solid colours, including black, white, cream, apricot, red, brown, café au lait, silver, blue and silver beige, and in parti (white with patches). Several change a lot after birth: silver and blue puppies are born black and lighten over about two years, and café au lait and silver beige puppies are born brown.",
+    breeds: ["poodle"],
+    category: "Breed comparisons",
+    updated: REVISED,
+    sections: [
+      {
+        heading: "Poodle colours from puppy to adult",
+        blocks: [
+          {
+            type: "table",
+            head: ["Colour", "At birth", "As an adult"],
+            rows: [
+              ["Red", "Deep red", "Can lighten toward apricot"],
+              ["Apricot", "Apricot", "Can lighten a shade"],
+              ["Café au lait", "Brown", "A milky, light tan"],
+              ["Silver beige", "Brown", "A silvery beige, by about two years"],
+              ["Silver", "Black", "Clears to silver, usually by about two years"],
+              ["Blue", "Black", "A slate blue-grey, slowly"],
+              ["Black, jet black", "Black", "Usually holds"],
+              ["Cream, white", "Cream or white", "Holds; shows tear staining"],
+              ["Parti", "White with patches", "Pattern stays"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Café au lait vs silver beige",
+        blocks: [
+          {
+            type: "p",
+            text: "Both are born brown. A café au lait lightens to a warm, milky tan and stays warm-toned. A silver beige carries the greying gene as well, so it clears to a cool, silvery beige, usually by about two years. The face and feet show which way a puppy is going first.",
+          },
+        ],
+      },
+      {
+        heading: "Are blue and parti Poodles rare?",
+        blocks: [
+          {
+            type: "p",
+            text: "Blue is less common than black, white or apricot, and a true blue cannot be confirmed until the puppy coat has cleared, often after a year. Parti is a pattern, white with solid patches; AKC conformation judging does not accept it, and it has no bearing on health or temperament. Some breeders price parti higher; colour alone should never decide the price over the parents' health results.",
+          },
+          {
+            type: "callout",
+            text: "Every Poodle we have now is on our Poodle page, grouped by colour and by Miniature or Toy size.",
+          },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is the difference between a red and an apricot Poodle?", a: "Depth of colour. Red is the darkest, richest shade of the same colour family; apricot is lighter. Reds can fade toward apricot with age, so look at the parents' adult coats." },
+      { q: "Are parti Poodles more expensive?", a: "Often, at breeders who specialise in them, because buyers ask for them. A parti is not healthier or rarer in any meaningful way; the parents' health results matter more than the pattern." },
+      { q: "Do silver Poodles start black?", a: "Yes. Silver Poodles are born black, and the face and feet start clearing within weeks. The body usually reaches its adult silver by about two years." },
+    ],
+    related: ["toy-vs-miniature-poodle", "how-much-does-a-poodle-puppy-cost", "cavapoo-vs-poodle"],
+  },
   {
     slug: "what-health-tests-should-puppy-parents-have",
     question: "What health tests should a puppy's parents have?",

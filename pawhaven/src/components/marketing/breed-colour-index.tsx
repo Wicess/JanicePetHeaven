@@ -1,0 +1,148 @@
+import Link from "next/link";
+import type { BreedLook } from "@/lib/breed-stats";
+import { KENNEL } from "@/lib/kennel";
+import { sizeWord } from "@/lib/puppy-look";
+import { usd } from "@/lib/seo-copy";
+
+/**
+ * "<Breed> puppies by colour and type": one anchored block per colour and
+ * type in stock right now (#isabella, #fluffy, #mini, #f1b…), each listing the
+ * puppies in it. Built from live listings, so a colour that sells out
+ * disappears instead of becoming an empty page; one breed page instead of
+ * thirty thin colour URLs (2026-11-04 keyword map).
+ *
+ * The notes are general colour facts. Nothing here claims an AKC colour
+ * standard for a colour the standard does not accept.
+ */
+
+const NOTES: Record<string, Record<string, string>> = {
+  "french-bulldog": {
+    isabella:
+      "Isabella is the palest of the dilute colours, a lilac with a silvery-champagne sheen. It is not an AKC-standard colour. Ask for the parents' health results, because dilute coats can be prone to colour dilution alopecia.",
+    "lilac-and-tan": "Lilac with tan points on the face, chest and legs. A non-standard colour; the tan stays as the puppy grows.",
+    platinum: "Platinum is cream over a lilac base: a near-white coat with a pale nose. Often confused with cream, which has a black nose.",
+    "blue-fawn": "A fawn coat with a blue-grey mask and nose. Dilute and non-standard; ask for the parents' skin and coat history.",
+    cream: "Cream is one of the colours the AKC French Bulldog standard accepts.",
+    "black-and-tan": "Black with tan points. Purebred, but not an AKC-accepted colour, so not for the show ring.",
+    "chocolate-brindle": "Brindle striping over a chocolate base, with light eyes. A non-standard colour.",
+    "blue-merle":
+      "Merle is not an accepted French Bulldog colour, and two merle parents must never be bred together because of the eye and hearing risk. Ask for both parents' DNA colour results before you reserve.",
+  },
+  cavapoo: {
+    red: "Reds often lighten a shade as the adult coat comes in. How much depends on the Poodle parent's line.",
+    ruby: "Ruby is the Cavalier's solid red. Like most reds, it can soften with age.",
+    apricot: "Apricot often softens toward cream over the first two years.",
+    "apricot-parti": "Parti means mostly white with apricot patches.",
+    blenheim: "Blenheim is the Cavalier's chestnut-on-white pattern.",
+    "tri-color": "Black, white and tan, from the Cavalier's tricolour.",
+    "deep-red-abstract": "Deep red with small white markings, called abstract.",
+    cream: "Cream coats show tear staining, so plan on regular face cleaning.",
+    black: "Black usually holds well, though some Poodle lines fade toward grey with age.",
+    white: "White coats show tear staining, so plan on regular face cleaning.",
+  },
+  poodle: {
+    red: "Red is the richest Poodle colour and can lighten toward apricot with age.",
+    apricot: "Apricot can lighten a shade as the adult coat grows in.",
+    "cafe-au-lait": "Café au lait is born brown and lightens to a milky tan.",
+    silver: "Silver puppies are born black and clear to silver, usually by about two years.",
+    blue: "Blue puppies are born black and turn blue-grey slowly.",
+    cream: "Cream coats show tear staining, so plan on regular face cleaning.",
+    "jet-black": "Jet black usually holds its colour.",
+    parti: "Parti is white with solid patches. AKC conformation judging does not accept it, and it has no bearing on health.",
+  },
+};
+
+function Row({ p }: { p: BreedLook }) {
+  const sex = p.sex === "FEMALE" ? "female" : p.sex === "MALE" ? "male" : "";
+  const bits = [
+    p.look.coat === "Fluffy" ? "fluffy" : "",
+    sex,
+    p.ageMonths != null ? `${p.ageMonths} mo` : "",
+    KENNEL.publishPrices && p.adoptionFeeCents > 0 ? usd(p.adoptionFeeCents) : "",
+  ].filter(Boolean);
+  return (
+    <li>
+      <Link
+        href={`/adopt/${p.slug}`}
+        className="flex items-baseline justify-between gap-3 py-2 text-sm transition hover:text-terracotta-dark"
+      >
+        <span className="font-medium text-ink">{p.name}</span>
+        <span className="truncate text-xs text-ink-muted">{bits.join(" · ")}</span>
+      </Link>
+    </li>
+  );
+}
+
+export function BreedColourIndex({ slug, breed, looks }: { slug: string; breed: string; looks: BreedLook[] }) {
+  if (looks.length === 0) return null;
+
+  const colours = new Map<string, { colour: string; pets: BreedLook[] }>();
+  for (const l of looks) {
+    if (!l.look.colourKey) continue;
+    const g = colours.get(l.look.colourKey) ?? { colour: l.look.colour, pets: [] };
+    g.pets.push(l);
+    colours.set(l.look.colourKey, g);
+  }
+
+  const types: { id: string; label: string; pets: BreedLook[] }[] = [];
+  const add = (id: string, label: string, pets: BreedLook[]) => pets.length && types.push({ id, label, pets });
+  add("fluffy", `Fluffy ${breed}`, looks.filter((l) => l.look.coat === "Fluffy"));
+  add("smooth", `Smooth-coat ${breed}`, looks.filter((l) => l.look.coat === "Smooth"));
+  add(sizeWord(breed, "Mini").toLowerCase(), `${sizeWord(breed, "Mini")} ${breed}`, looks.filter((l) => l.look.size === "Mini"));
+  add("toy", `Toy ${breed}`, looks.filter((l) => l.look.size === "Toy"));
+  for (const g of [...new Set(looks.map((l) => l.look.generation).filter(Boolean))].sort() as string[]) {
+    add(g.toLowerCase(), `${g} ${breed}`, looks.filter((l) => l.look.generation === g));
+  }
+
+  const notes = NOTES[slug] ?? {};
+  const groups = [...colours.entries()].sort((a, b) => b[1].pets.length - a[1].pets.length);
+
+  return (
+    <section aria-labelledby="by-colour" className="border-b border-ink/10">
+      <div className="container py-12 md:py-16">
+        <h2 id="by-colour" className="font-display text-3xl tracking-tight md:text-4xl">
+          {breed} puppies by colour and type
+        </h2>
+        <nav aria-label={`${breed} colours and types`} className="mt-6 flex flex-wrap gap-2">
+          {[...types.map((t) => ({ id: t.id, label: t.label.replace(` ${breed}`, ""), n: t.pets.length })),
+            ...groups.map(([id, g]) => ({ id, label: g.colour, n: g.pets.length }))].map((c) => (
+            <a
+              key={c.id}
+              href={`#${c.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-cream-50 px-3.5 py-1.5 text-xs font-medium transition hover:border-ink"
+            >
+              {c.label}
+              <span className="tabular-nums text-ink-muted">{c.n}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+          {groups.map(([id, g]) => (
+            <div key={id} id={id} className="scroll-mt-24">
+              <h3 className="font-display text-xl tracking-tight">
+                {g.colour} {breed} puppies for sale
+              </h3>
+              {notes[id] ? <p className="mt-2 text-sm leading-relaxed text-ink-soft">{notes[id]}</p> : null}
+              <ul className="mt-3 divide-y divide-cream-300 border-y border-cream-300">
+                {g.pets.map((p) => (
+                  <Row key={p.slug} p={p} />
+                ))}
+              </ul>
+            </div>
+          ))}
+          {types.map((t) => (
+            <div key={t.id} id={t.id} className="scroll-mt-24">
+              <h3 className="font-display text-xl tracking-tight">{t.label} puppies for sale</h3>
+              <ul className="mt-3 divide-y divide-cream-300 border-y border-cream-300">
+                {t.pets.map((p) => (
+                  <Row key={p.slug} p={p} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

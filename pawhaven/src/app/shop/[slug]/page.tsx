@@ -24,12 +24,12 @@ export async function generateMetadata({
   });
   if (!product) return { title: "Product not found" };
   return {
-    title: product.name,
+    title: `${product.name} · Puppy Supplies`,
     description:
-      product.shortDescription ?? `${product.name} — PetBuddyHub shop`,
+      product.shortDescription ?? `${product.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: {
-      title: product.name,
+      title: `${product.name} · Puppy Supplies`,
       description: product.shortDescription ?? undefined,
       url: `/shop/${slug}`,
       type: "website",

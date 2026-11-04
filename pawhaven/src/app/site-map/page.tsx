@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { KENNEL } from "@/lib/kennel";
 import { FileText } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { getSiteUrls, type SiteSection, type SiteUrl } from "@/lib/site-urls";
 
 export const metadata: Metadata = {
-  title: "Site map — every page on the site",
+  title: `${KENNEL.name} Site Map: Every Puppy, Breed, State & Guide`,
   description:
     "Every page on the site in one place: puppies for sale, breeds, delivery by state, buyer guides and more.",
   alternates: { canonical: "/site-map" },

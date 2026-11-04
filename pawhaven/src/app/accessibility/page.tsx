@@ -3,9 +3,8 @@ import { LegalPage } from "@/components/marketing/legal-page";
 import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
-  title: "Accessibility statement",
-  description:
-    "PetBuddyHub's commitment to building a website that works for everyone.",
+  title: `${KENNEL.name} Accessibility Statement`,
+  description: `How ${KENNEL.name} keeps its puppy website usable for everyone, whatever device or assistive technology you use, and how to tell us when something doesn't work.`,
   alternates: { canonical: "/accessibility" },
 };
 

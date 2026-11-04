@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { KENNEL } from "@/lib/kennel";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Avatar } from "@/components/ui/avatar";
 
 export const metadata: Metadata = {
-  title: "Meet the breeders",
+  title: `Meet the ${KENNEL.name} Breeders: Frenchies, Cavapoos & Poodles`,
   description:
     "The people who raise, test and deliver our French Bulldog, Cavapoo and Poodle puppies.",
   alternates: { canonical: "/team" },

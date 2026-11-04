@@ -93,9 +93,11 @@ export const baseMetadata: Metadata = {
     google: "05rJ-9BJFI0bnMchyOdxBZW3_1BwKaZOd9weDS8_cDU",
     other: { "msvalidate.01": "A8C9495020F192A25CD68B7F02D73D38" },
   },
+  /* No brand in titles: nobody searches the name yet, so every character goes
+     to what buyers type. Each page writes its own full title. */
   title: {
-    default: `${SITE.name} · ${SITE.tagline}`,
-    template: `%s · ${SITE.name}`,
+    default: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
+    template: "%s",
   },
   description: SITE.description,
   applicationName: SITE.name,
@@ -137,7 +139,7 @@ export const baseMetadata: Metadata = {
     type: "website",
     locale: SITE.locale,
     siteName: SITE.name,
-    title: `${SITE.name} · ${SITE.tagline}`,
+    title: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
     description: SITE.description,
     url: SITE.url,
     countryName: SITE.organization.countryName,
@@ -147,7 +149,7 @@ export const baseMetadata: Metadata = {
     card: "summary_large_image",
     site: SITE.twitter.handle,
     creator: SITE.twitter.creator,
-    title: `${SITE.name} · ${SITE.tagline}`,
+    title: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
     description: SITE.description,
   },
 

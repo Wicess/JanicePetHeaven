@@ -10,7 +10,8 @@ import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { faqJsonLd, nearbyCity, type Faq } from "@/lib/breed-faqs";
 import { getBreedStats } from "@/lib/breed-stats";
-import { clampDescription, fromPrice, overall } from "@/lib/seo-copy";
+import { fromPrice, overall } from "@/lib/seo-copy";
+import { listPhrase } from "@/lib/puppy-look";
 import {
   CLIMATE_NOTES,
   DELIVERY_STATES,
@@ -45,23 +46,46 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!state) return {};
 
   const [city1, city2] = state.cities;
-  const method = deliveryMethodFor(state) === "ground" ? "driven to your door" : "flown in-cabin by flight nanny";
   /* The query is "puppies for sale in <state>" or "<breed> puppies for sale
      <state>", so the state goes first and the breeds follow; a long state
      name only truncates the last breed. The live count and starting price
      lead the description. */
   // Our own state also carries the nearby city ("puppies for sale charlotte nc").
   const near = state.abbr === KENNEL.postal.addressRegion ? nearbyCity() : null;
+  // The longest wording that fits Google's ~60 characters for this state.
   const title = near
     ? `Puppies for Sale in ${state.name}, near ${near.city}`
-    : `Puppies for Sale in ${state.name}: French Bulldog, Cavapoo, Poodle`;
+    : [
+        `Puppies for Sale in ${state.name}: French Bulldog, Cavapoo, Poodle`,
+        `Puppies for Sale in ${state.name}: Frenchie, Cavapoo, Poodle`,
+        `${state.name} Puppies for Sale: Frenchie, Cavapoo, Poodle`,
+      ].find((t) => t.length <= 60) ?? `${state.name} Puppies for Sale: Frenchie, Cavapoo`;
   const all = overall(await getBreedStats());
   const from = fromPrice(all);
-  const description = clampDescription(
-    `French Bulldog, Cavapoo & Poodle puppies for sale in ${state.name}` +
-      `${city2 ? ` (${city1}, ${city2} & more)` : ""}${all ? `: ${all.count} available${from ? ` ${from}` : ""}` : ""}. ` +
-      `${method[0].toUpperCase()}${method.slice(1)}, never cargo.`,
-  );
+  /* Each state's own delivery facts, so no two of the 51 descriptions match:
+     how far we drive and to which cities, or which airports the flight
+     nanny lands at. */
+  const miles = milesFromKennel(state);
+  const airports = state.airports.slice(0, 2).map((a) => a.code);
+  const cities = city2 ? `${city1} and ${city2}` : city1;
+  // Longest first; the state's own delivery sentence must always fit.
+  const hows =
+    deliveryMethodFor(state) === "ground"
+      ? [
+          `Driven ${miles.toLocaleString("en-US")} miles to your door in ${cities} or anywhere in ${state.abbr}, never cargo.`,
+          `Driven ${miles.toLocaleString("en-US")} miles to your door, never cargo.`,
+        ]
+      : [
+          `Flown in-cabin by a flight nanny to ${listPhrase(airports)} for ${cities}, never cargo.`,
+          `Flown in-cabin by a flight nanny to ${listPhrase(airports)}, never cargo.`,
+          "Flown in-cabin by a flight nanny, never cargo.",
+        ];
+  const leads = [
+    `French Bulldog, Cavapoo & Mini Poodle puppies for sale in ${state.name}${from ? `, ${from}` : ""}.`,
+    `Frenchie, Cavapoo & Mini Poodle puppies for sale in ${state.name}.`,
+  ];
+  const description =
+    leads.flatMap((l) => hows.map((h) => `${l} ${h}`)).find((d) => d.length <= 158) ?? `${leads[1]} ${hows.at(-1)}`;
   const url = `/puppies-for-sale/${state.slug}`;
 
   return {

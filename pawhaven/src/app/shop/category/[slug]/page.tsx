@@ -18,12 +18,12 @@ export async function generateMetadata({
   const cat = await db.productCategory.findUnique({ where: { slug } });
   if (!cat) return { title: "Category not found" };
   return {
-    title: cat.name,
-    description: cat.description ?? `${cat.name} — PetBuddyHub shop`,
+    title: `${cat.name} · Puppy Supplies`,
+    description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
     alternates: { canonical: `/shop/category/${slug}` },
     openGraph: {
-      title: cat.name,
-      description: cat.description ?? `${cat.name} — PetBuddyHub shop`,
+      title: `${cat.name} · Puppy Supplies`,
+      description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
       url: `/shop/category/${slug}`,
     },
   };

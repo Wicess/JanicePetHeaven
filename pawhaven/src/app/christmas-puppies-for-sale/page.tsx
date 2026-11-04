@@ -7,7 +7,8 @@ import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { faqJsonLd, type Faq } from "@/lib/breed-faqs";
 import { getBreedStats } from "@/lib/breed-stats";
-import { clampDescription, fromPrice, overall, raisedIn } from "@/lib/seo-copy";
+import { fromPrice, overall, raisedIn } from "@/lib/seo-copy";
+import { fitSentences } from "@/lib/puppy-look";
 import { toPetCardData } from "@/lib/pet-card-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PetCard } from "@/components/marketing/pet-card";
@@ -30,10 +31,10 @@ const GO_HOME_MONTHS = 2;
 export async function generateMetadata(): Promise<Metadata> {
   const all = overall(await getBreedStats());
   const from = fromPrice(all);
-  const description = clampDescription(
-    `Thinking of a puppy for Christmas? ${all ? `${all.count} French Bulldog, Cavapoo & Poodle puppies listed${from ? ` ${from}` : ""}. ` : ""}` +
-      `How holiday delivery works, and how to reserve if your puppy goes home after the 25th.`,
-  );
+  const description = fitSentences([
+    `French Bulldog, Cavapoo and Mini Poodle puppies for Christmas${all ? `: ${all.count} listed${from ? ` ${from}` : ""}` : ""}.`,
+    "See who is closest to going home, how holiday delivery works, and how to reserve for after the 25th.",
+  ]);
   return {
     title: { absolute: TITLE },
     description,

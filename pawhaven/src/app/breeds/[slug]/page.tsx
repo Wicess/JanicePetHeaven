@@ -13,11 +13,12 @@ import {
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { faqsForBreed, faqJsonLd } from "@/lib/breed-faqs";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
-import { getBreedStats } from "@/lib/breed-stats";
+import { getBreedLooks, getBreedStats } from "@/lib/breed-stats";
 import { breedDescription, breedTitle } from "@/lib/seo-copy";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { guidesForBreed } from "@/lib/guides";
 import { PetCard } from "@/components/marketing/pet-card";
+import { BreedColourIndex } from "@/components/marketing/breed-colour-index";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
 
@@ -37,8 +38,9 @@ export async function generateMetadata({
 
   // Wording from the 2026-11-04 keyword map (src/lib/seo-copy.ts).
   const range = (await getBreedStats()).get(program.breed);
-  const title = breedTitle(slug, program.breed);
-  const description = breedDescription(slug, program.breed, range);
+  const looks = await getBreedLooks(program.breed);
+  const title = breedTitle(slug, program.breed, looks);
+  const description = breedDescription(slug, program.breed, looks, range);
 
   return {
     title: { absolute: title },
@@ -61,7 +63,7 @@ export default async function BreedHubPage({ params }: PageProps) {
     notFound();
   }
 
-  const [user, pets, stats] = await Promise.all([
+  const [user, pets, stats, looks] = await Promise.all([
     getSession(),
     db.pet.findMany({
       where: { breedPrimary: program.breed, status: { in: ["AVAILABLE", "PENDING"] } },
@@ -70,6 +72,7 @@ export default async function BreedHubPage({ params }: PageProps) {
       take: 8,
     }),
     getBreedStats(),
+    getBreedLooks(program.breed),
   ]);
 
   const savedIds = user
@@ -282,6 +285,8 @@ export default async function BreedHubPage({ params }: PageProps) {
           </div>
         </section>
       ) : null}
+
+      <BreedColourIndex slug={slug} breed={program.breed} looks={looks} />
 
       <section className="border-b border-ink/10 bg-sage">
         <div className="container py-14 md:py-20">

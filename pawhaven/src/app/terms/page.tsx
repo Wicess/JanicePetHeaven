@@ -11,8 +11,8 @@ import { LegalPage } from "@/components/marketing/legal-page";
 import { KENNEL } from "@/lib/kennel";
 
 export const metadata: Metadata = {
-  title: "Terms & conditions",
-  description: `The terms for buying a puppy from ${KENNEL.name} — deposits, delivery, health guarantees, take-back — plus shop orders and use of the website.`,
+  title: `${KENNEL.name} Terms: Puppy Deposits, Delivery & Guarantees`,
+  description: `${KENNEL.name}'s terms for buying a puppy: how the deposit works, delivery, the health and genetic guarantees, lifetime take-back, and shop orders.`,
   alternates: { canonical: "/terms" },
 };
 
