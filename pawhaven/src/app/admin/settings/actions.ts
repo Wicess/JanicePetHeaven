@@ -18,6 +18,19 @@ const optional = (max: number) =>
     .max(max)
     .transform((v) => (v === "" ? null : v));
 
+/** Empty, or a full https:// link on that network's own domain. */
+const socialUrl = (hosts: string[]) =>
+  optional(300).refine((v) => {
+    if (v === null) return true;
+    try {
+      const u = new URL(v);
+      const host = u.hostname.replace(/^www\./, "");
+      return u.protocol === "https:" && hosts.includes(host) && u.pathname.length > 1;
+    } catch {
+      return false;
+    }
+  }, `Paste the full profile link, e.g. https://${hosts[0]}/yourname`);
+
 const schema = z.object({
   legalName: optional(120),
   usdaLicence: optional(40),
@@ -36,6 +49,11 @@ const schema = z.object({
     (v) => v === null || /^\d{5}(-\d{4})?$/.test(v),
     "5-digit ZIP, e.g. 28173",
   ),
+  instagramUrl: socialUrl(["instagram.com"]),
+  facebookUrl: socialUrl(["facebook.com", "fb.com"]),
+  tiktokUrl: socialUrl(["tiktok.com"]),
+  youtubeUrl: socialUrl(["youtube.com", "youtu.be"]),
+  xUrl: socialUrl(["x.com", "twitter.com"]),
 });
 
 /**

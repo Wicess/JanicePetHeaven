@@ -993,6 +993,13 @@ model KennelSettings {
   addressLocality String?
   addressRegion   String?
   postalCode      String?
+  /// Social profile URLs. Each icon appears in the footer and on /contact
+  /// only once its URL is saved here.
+  instagramUrl    String?
+  facebookUrl     String?
+  tiktokUrl       String?
+  youtubeUrl      String?
+  xUrl            String?
   updatedById     String?
   updatedAt       DateTime @updatedAt
 }

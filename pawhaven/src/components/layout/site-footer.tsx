@@ -3,10 +3,16 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { footerNav } from "@/lib/nav";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 import { SocialLinks } from "@/components/layout/socials";
 
 export function SiteFooter() {
+  // Phone, address and social icons appear only once they are saved in
+  // /admin/settings — never the scaffolded placeholders.
+  const showPhone = !isKennelPlaceholder("phone");
+  const showAddress = !isKennelPlaceholder("address");
+  const socials = KENNEL.socials;
+
   return (
     <footer className="relative isolate overflow-hidden bg-ink text-cream-50/80">
       {/* Soft brand glows for depth */}
@@ -42,6 +48,7 @@ export function SiteFooter() {
                   {KENNEL.inboxEmail}
                 </a>
               </li>
+              {showPhone ? (
               <li>
                 <a
                   href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
@@ -51,19 +58,24 @@ export function SiteFooter() {
                   {KENNEL.phone}
                 </a>
               </li>
+              ) : null}
+              {showAddress ? (
               <li className="inline-flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-cream-50/55" />
                 {KENNEL.address}
               </li>
+              ) : null}
             </ul>
 
-            {/* Follow us — prominent social row */}
+            {/* Follow us — only when at least one profile is saved */}
+            {socials.length > 0 ? (
             <div className="mt-6">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream-50/55">
                 Follow us
               </p>
-              <SocialLinks variant="dark" className="mt-3" />
+              <SocialLinks links={socials} variant="dark" className="mt-3" />
             </div>
+            ) : null}
           </div>
 
           {/* Nav columns */}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContactContent } from "@/app/contact/contact-content";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
@@ -34,8 +34,9 @@ export default async function ContactPage({ searchParams }: PageProps) {
     <ContactContent
       defaultSubject={defaultSubject}
       email={KENNEL.inboxEmail}
-      phone={KENNEL.phone}
-      address={address}
+      phone={isKennelPlaceholder("phone") ? null : KENNEL.phone}
+      address={isKennelPlaceholder("address") ? null : address}
+      socials={KENNEL.socials}
     />
     </>
   );

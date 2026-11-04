@@ -28,6 +28,11 @@ export default async function SettingsPage() {
     addressLocality: d.postal.addressLocality,
     addressRegion: d.postal.addressRegion,
     postalCode: d.postal.postalCode,
+    instagramUrl: "",
+    facebookUrl: "",
+    tiktokUrl: "",
+    youtubeUrl: "",
+    xUrl: "",
   };
   const values = {
     legalName: row?.legalName ?? "",
@@ -38,6 +43,11 @@ export default async function SettingsPage() {
     addressLocality: row?.addressLocality ?? "",
     addressRegion: row?.addressRegion ?? "",
     postalCode: row?.postalCode ?? "",
+    instagramUrl: row?.instagramUrl ?? "",
+    facebookUrl: row?.facebookUrl ?? "",
+    tiktokUrl: row?.tiktokUrl ?? "",
+    youtubeUrl: row?.youtubeUrl ?? "",
+    xUrl: row?.xUrl ?? "",
   };
   const placeholders = unreplacedKennelPlaceholders();
 
@@ -51,9 +61,9 @@ export default async function SettingsPage() {
       </h1>
       <p className="mt-3 max-w-2xl text-sm text-ink-muted">
         Your licence, permit, phone and address appear on every puppy page,
-        the footer, buyer emails, the PDF information pack and the details
-        Google shows for your business. Leave a field empty to keep the value
-        shown in grey.
+        buyer emails, the PDF information pack and the details Google shows
+        for your business. The footer and contact page show the phone,
+        address and social icons only once you have saved real ones here.
       </p>
 
       {placeholders.length > 0 ? (

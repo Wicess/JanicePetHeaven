@@ -14,7 +14,12 @@ type Values = Record<
   | "streetAddress"
   | "addressLocality"
   | "addressRegion"
-  | "postalCode",
+  | "postalCode"
+  | "instagramUrl"
+  | "facebookUrl"
+  | "tiktokUrl"
+  | "youtubeUrl"
+  | "xUrl",
   string
 >;
 
@@ -33,14 +38,14 @@ export function SettingsForm({
   const field = (
     name: keyof Values,
     label: string,
-    opts: { hint?: string; className?: string; inputMode?: "tel" | "numeric" } = {},
+    opts: { hint?: string; className?: string; inputMode?: "tel" | "numeric" | "url" } = {},
   ) => (
     <label className={`flex flex-col gap-1.5 ${opts.className ?? ""}`}>
       <span className="text-sm font-medium">{label}</span>
       <Input
         name={name}
         defaultValue={values[name]}
-        placeholder={defaults[name]}
+        placeholder={defaults[name] || undefined}
         inputMode={opts.inputMode}
         invalid={!!errors[name]}
         aria-describedby={`${name}-hint`}
@@ -80,6 +85,21 @@ export function SettingsForm({
           {field("addressRegion", "State")}
           {field("postalCode", "ZIP", { inputMode: "numeric" })}
         </div>
+      </fieldset>
+
+      <fieldset className="grid gap-5 rounded-3xl border border-ink/10 bg-cream-50 p-5 sm:p-6 md:grid-cols-2">
+        <legend className="px-2 font-display text-xl tracking-tight">
+          Social profiles
+        </legend>
+        <p className="text-sm text-ink-muted md:col-span-2">
+          Each icon appears in the footer and on the contact page only once its
+          link is saved. Leave a network empty to hide it.
+        </p>
+        {field("instagramUrl", "Instagram", { inputMode: "url", hint: "e.g. https://instagram.com/yourname" })}
+        {field("facebookUrl", "Facebook", { inputMode: "url", hint: "e.g. https://facebook.com/yourpage" })}
+        {field("tiktokUrl", "TikTok", { inputMode: "url", hint: "e.g. https://tiktok.com/@yourname" })}
+        {field("youtubeUrl", "YouTube", { inputMode: "url", hint: "e.g. https://youtube.com/@yourchannel" })}
+        {field("xUrl", "X (Twitter)", { inputMode: "url", hint: "e.g. https://x.com/yourname" })}
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-4">

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { SocialKey } from "@/lib/kennel";
 
 /** TikTok isn't in lucide-react, so we ship a small inline glyph. */
 function TikTok({ className }: { className?: string }) {
@@ -16,42 +17,31 @@ function TikTok({ className }: { className?: string }) {
   );
 }
 
-export const SOCIALS = [
-  {
-    label: "Instagram",
-    href: "https://instagram.com",
-    Icon: Instagram,
-  },
-  {
-    label: "Facebook",
-    href: "https://facebook.com",
-    Icon: Facebook,
-  },
-  {
-    label: "TikTok",
-    href: "https://tiktok.com",
-    Icon: TikTok,
-  },
-  {
-    label: "YouTube",
-    href: "https://youtube.com",
-    Icon: Youtube,
-  },
-  {
-    label: "X",
-    href: "https://x.com",
-    Icon: Twitter,
-  },
-] as const;
+/**
+ * Label and icon per network. The URLs are not here: they are saved in
+ * /admin/settings and passed in, so an icon only appears once its profile
+ * is real (a bare instagram.com link reads as a fake profile).
+ */
+const NETWORKS: Record<SocialKey, { label: string; Icon: React.ComponentType<{ className?: string }> }> = {
+  instagram: { label: "Instagram", Icon: Instagram },
+  facebook: { label: "Facebook", Icon: Facebook },
+  tiktok: { label: "TikTok", Icon: TikTok },
+  youtube: { label: "YouTube", Icon: Youtube },
+  x: { label: "X", Icon: Twitter },
+};
+
+export type SocialLink = { key: SocialKey; href: string };
 
 type Variant = "dark" | "light";
 type Size = "sm" | "md";
 
 export function SocialLinks({
+  links,
   variant = "light",
   size = "md",
   className,
 }: {
+  links: SocialLink[];
   variant?: Variant;
   size?: Size;
   className?: string;
@@ -63,10 +53,14 @@ export function SocialLinks({
       ? "border-cream-50/15 bg-cream-50/[0.04] text-cream-50/70 hover:border-cream-50/40 hover:bg-cream-50/10 hover:text-cream-50"
       : "border-ink/10 bg-cream-50 text-ink-muted hover:border-ink/30 hover:bg-ink hover:text-cream-50";
 
+  if (links.length === 0) return null;
+
   return (
     <ul className={cn("flex items-center gap-2", className)}>
-      {SOCIALS.map(({ label, href, Icon }) => (
-        <li key={label}>
+      {links.map(({ key, href }) => {
+        const { label, Icon } = NETWORKS[key];
+        return (
+        <li key={key}>
           <a
             href={href}
             target="_blank"
@@ -81,7 +75,8 @@ export function SocialLinks({
             <Icon className={icon} />
           </a>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

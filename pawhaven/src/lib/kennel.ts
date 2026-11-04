@@ -29,7 +29,18 @@ export const KENNEL_DEFAULTS = {
     postalCode: "28173",
     addressCountry: "US",
   },
+  /** No defaults: a profile is shown only once an admin saves its URL. */
+  socials: {
+    instagram: null,
+    facebook: null,
+    tiktok: null,
+    youtube: null,
+    x: null,
+  } as Record<SocialKey, string | null>,
 };
+
+export const SOCIAL_KEYS = ["instagram", "facebook", "tiktok", "youtube", "x"] as const;
+export type SocialKey = (typeof SOCIAL_KEYS)[number];
 
 type EditableKennel = typeof KENNEL_DEFAULTS;
 
@@ -46,6 +57,11 @@ export function applyKennelSettings(
     addressLocality?: string | null;
     addressRegion?: string | null;
     postalCode?: string | null;
+    instagramUrl?: string | null;
+    facebookUrl?: string | null;
+    tiktokUrl?: string | null;
+    youtubeUrl?: string | null;
+    xUrl?: string | null;
   } | null,
 ) {
   const d = KENNEL_DEFAULTS;
@@ -62,6 +78,13 @@ export function applyKennelSettings(
       addressRegion: pick(row?.addressRegion, d.postal.addressRegion),
       postalCode: pick(row?.postalCode, d.postal.postalCode),
       addressCountry: "US",
+    },
+    socials: {
+      instagram: row?.instagramUrl?.trim() || null,
+      facebook: row?.facebookUrl?.trim() || null,
+      tiktok: row?.tiktokUrl?.trim() || null,
+      youtube: row?.youtubeUrl?.trim() || null,
+      x: row?.xUrl?.trim() || null,
     },
   };
 }
@@ -143,9 +166,20 @@ export const KENNEL = {
    * Profiles that are genuinely ours — Google Business Profile, Instagram,
    * Facebook, TikTok, AKC Marketplace, Good Dog. Empty until confirmed: each
    * one strengthens the entity search and AI engines resolve, but a wrong one
-   * merges us with someone else.
+   * merges us with someone else. Built from the social URLs saved in
+   * /admin/settings, so it is empty until an admin enters them.
    */
-  sameAs: [] as string[],
+  get sameAs(): string[] {
+    return SOCIAL_KEYS.map((k) => live.socials[k]).filter((u): u is string => !!u);
+  },
+
+  /** Saved social profile URLs, in display order; unset ones are omitted. */
+  get socials(): { key: SocialKey; href: string }[] {
+    return SOCIAL_KEYS.flatMap((key) => {
+      const href = live.socials[key];
+      return href ? [{ key, href }] : [];
+    });
+  },
 
   get usdaLicence() {
     return live.usdaLicence;

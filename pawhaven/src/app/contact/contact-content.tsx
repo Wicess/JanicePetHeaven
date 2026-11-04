@@ -4,7 +4,7 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { Clock, Mail, MapPin, Phone, Sparkles } from "lucide-react";
 import { ContactForm } from "@/app/contact/contact-form";
-import { SocialLinks } from "@/components/layout/socials";
+import { SocialLinks, type SocialLink } from "@/components/layout/socials";
 import { fadeUp, stagger } from "@/lib/motion";
 
 export function ContactContent({
@@ -12,13 +12,16 @@ export function ContactContent({
   email,
   phone,
   address,
+  socials,
 }: {
   defaultSubject?: string;
   /* Passed from the server page: the kennel's details are admin-edited, so
      they must come from KENNEL rather than being written in here. */
   email: string;
-  phone: string;
-  address: string;
+  /** Null until saved in /admin/settings, so no placeholder is shown. */
+  phone: string | null;
+  address: string | null;
+  socials: SocialLink[];
 }) {
   return (
     <main className="grain relative isolate flex-1 overflow-hidden bg-cream-100">
@@ -86,19 +89,23 @@ export function ContactContent({
                 >
                   {email}
                 </ContactRow>
-                <ContactRow
-                  icon={<Phone className="h-4 w-4" />}
-                  href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                >
-                  {phone}
-                </ContactRow>
-                <ContactRow
-                  icon={<MapPin className="h-4 w-4" />}
-                  href={`https://maps.google.com/?q=${encodeURIComponent(address)}`}
-                  external
-                >
-                  {address}
-                </ContactRow>
+                {phone ? (
+                  <ContactRow
+                    icon={<Phone className="h-4 w-4" />}
+                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                  >
+                    {phone}
+                  </ContactRow>
+                ) : null}
+                {address ? (
+                  <ContactRow
+                    icon={<MapPin className="h-4 w-4" />}
+                    href={`https://maps.google.com/?q=${encodeURIComponent(address)}`}
+                    external
+                  >
+                    {address}
+                  </ContactRow>
+                ) : null}
               </ul>
 
               <div className="mt-5 border-t border-ink/10 pt-4">
@@ -147,13 +154,15 @@ export function ContactContent({
               </div>
             </motion.a>
 
-            {/* Social row */}
-            <motion.div variants={fadeUp} className="px-1">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
-                Follow us
-              </p>
-              <SocialLinks size="sm" className="mt-3" />
-            </motion.div>
+            {/* Social row — only when at least one profile is saved */}
+            {socials.length > 0 ? (
+              <motion.div variants={fadeUp} className="px-1">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                  Follow us
+                </p>
+                <SocialLinks links={socials} size="sm" className="mt-3" />
+              </motion.div>
+            ) : null}
           </motion.aside>
         </motion.div>
       </section>
