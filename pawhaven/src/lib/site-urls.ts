@@ -54,6 +54,7 @@ const STATIC_PAGES: {
   { path: "/apply", title: "Reserve a puppy", section: "Main pages", priority: 0.7, catalogue: true },
   { path: "/breeds", title: "Our breeds", section: "Main pages", priority: 0.8, catalogue: true },
   { path: "/puppies-for-sale", title: "Puppies for sale by state", section: "Main pages", priority: 0.8, catalogue: true },
+  { path: "/christmas-puppies-for-sale", title: "Christmas puppies for sale", section: "Main pages", priority: 0.7, catalogue: true },
   { path: "/guides", title: "Buyer guides", section: "Main pages", priority: 0.7 },
   { path: "/adoption-process", title: "How buying a puppy works", section: "Main pages", priority: 0.6 },
   { path: "/faq", title: "FAQ & health guarantee", section: "Main pages", priority: 0.6 },

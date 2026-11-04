@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPetAge } from "@/lib/utils";
 import type { Metadata } from "next";
+import { clampDescription, puppyTraits, usd } from "@/lib/seo-copy";
+import { KENNEL } from "@/lib/kennel";
 import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -39,35 +41,33 @@ export async function generateMetadata({
       ageMonths: true,
       color: true,
       status: true,
+      adoptionFeeCents: true,
     },
   });
   if (!pet) return { title: "Puppy not found", robots: { index: false } };
 
-  /* Long-tail by construction: breed + "puppy for sale" + the attributes
-     people filter on (sex, age, colour/coat), all of which differ per puppy,
-     so no two listings share a title or description. */
+  /* Long-tail by construction, in the order buyers type it: colour + breed +
+     "puppy for sale" ("blue french bulldog puppy for sale"), then the name, so
+     no two listings share a title. Price and traits lead the description. */
   const breed = pet.breedPrimary ?? "Puppy";
-  const sex = pet.sex === "FEMALE" ? "female" : pet.sex === "MALE" ? "male" : "";
+  const sex = pet.sex === "FEMALE" ? "Female" : pet.sex === "MALE" ? "Male" : "";
   const age = pet.ageMonths != null ? formatPetAge(pet.ageMonths) : "";
-  const traits = [sex, age && `${age} old`].filter(Boolean).join(", ");
-  // Title variant kept under ~60 chars: "Harmony — French Bulldog Puppy for
-  // Sale (Female, 2 mo)". The description carries the full wording.
-  const shortTraits = [
-    sex && sex[0].toUpperCase() + sex.slice(1),
-    pet.ageMonths != null ? `${pet.ageMonths} mo` : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const { size, colour, generation, coat } = puppyTraits(pet.color);
+  const subject = [size, colour, breed].filter(Boolean).join(" ") + " Puppy";
   const sold = pet.status === "ADOPTED";
-  const title = sold
-    ? `${pet.name} — ${breed} Puppy (Homed)`
-    : `${pet.name} — ${breed} Puppy for Sale${shortTraits ? ` (${shortTraits})` : ""}`;
-  const lead = [pet.color, traits].filter(Boolean).join(" · ");
-  const description = (
-    `${breed} puppy for sale: ${pet.name}${lead ? `, ${lead}` : ""}. Health-tested parents, vet records, ` +
-    `written health guarantee, delivered to all 50 states. ` +
-    (pet.bio ?? "")
-  ).slice(0, 158);
+  const base = sold ? `${pet.name} – ${subject} (Homed)` : `${subject} for Sale – ${pet.name}`;
+  // Add the sex only while the title still fits Google's ~60 characters.
+  const title = !sold && sex && base.length + sex.length + 3 <= 60 ? `${base} (${sex})` : base;
+  const price = KENNEL.publishPrices && pet.adoptionFeeCents > 0 && !sold ? `${usd(pet.adoptionFeeCents)}: ` : "";
+  const who = [colour.toLowerCase(), sex.toLowerCase()].filter(Boolean).join(" ");
+  const kind = [size, generation, breed].filter(Boolean).join(" ");
+  const description = clampDescription(
+    sold
+      ? `${pet.name}, our ${subject.toLowerCase()}, has gone home. See the ${breed} puppies for sale now: health-tested parents, delivered to all 50 states.`
+      : `${price}${kind} puppy for sale. ${pet.name} is ${/^[aeiou]/i.test(who || age) ? "an" : "a"} ${who ? `${who}, ` : ""}${age ? `${age} old` : ""}` +
+          `${coat ? ` with a ${coat.toLowerCase()}` : ""}. Health-tested parents, vet records, microchip and written ` +
+          `health guarantee; delivered to all 50 states.`,
+  );
 
   return {
     // Absolute: the attributes earn the characters, not the brand suffix.

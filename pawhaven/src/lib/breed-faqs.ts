@@ -36,6 +36,68 @@ const adultSize: Record<string, string> = {
     "Toy Poodles stand under 10 inches and usually weigh 4-6 lb; Miniature Poodles stand 10-15 inches and weigh 10-15 lb. Each puppy page states which size the puppy is and both parents' adult weights.",
 };
 
+/**
+ * The questions buyers type about each breed (US Google autocomplete,
+ * researched 2026-11-04): kids, potty training, flying, seniors. General breed
+ * facts only; nothing here depends on our own litters.
+ */
+const breedQuestions: Record<string, Faq[]> = {
+  "french-bulldog": [
+    {
+      question: "Are French Bulldogs good with kids?",
+      answer:
+        "Usually, yes. French Bulldogs are sturdy, affectionate and happy with short walks, which suits family life. Supervise them with young children: they overheat quickly in rough play, and should never be lifted by the front legs.",
+    },
+    {
+      question: "Are French Bulldogs easy to potty train?",
+      answer:
+        "Moderately. They are clever but can be stubborn, and a puppy's bladder is small. A fixed routine - out after every meal, nap and play session - crate training and praise get most Frenchies reliable by 4-6 months.",
+    },
+    {
+      question: "Can French Bulldogs fly?",
+      answer:
+        "Not in cargo: most US airlines ban short-nosed breeds from the hold because of breathing risk. They can fly in the cabin, in a carrier under the seat. That is how our flight nanny brings a French Bulldog puppy to you; we never ship cargo.",
+    },
+  ],
+  cavapoo: [
+    {
+      question: "Is a Cavapoo a good family dog?",
+      answer:
+        "Yes, for most families. Cavapoos are gentle, people-focused and usually good with children and other pets. They do not like being left alone for long, so they suit a home where someone is around for much of the day.",
+    },
+    {
+      question: "Is a Cavapoo good for seniors?",
+      answer:
+        "Often, yes. They are small, affectionate and need only 30-60 minutes of exercise a day. Plan for grooming every 6-8 weeks, and a Toy Cavapoo if lifting a heavier dog is a concern.",
+    },
+    {
+      question: "Is a Cavapoo easy to potty train?",
+      answer:
+        "Fairly easy. Cavapoos are bright and eager to please, though Toy-size puppies have small bladders and take a little longer. A routine, a crate and reward-based training usually work within a few months.",
+    },
+  ],
+  poodle: [
+    {
+      question: "Is a Toy Poodle a good dog?",
+      answer:
+        "For the right home, an excellent one: highly intelligent, easy to train, low-shedding and often living 14-17 years. Toy Poodles are delicate with very young children and need daily mental exercise as well as walks.",
+    },
+    {
+      question: "Are Poodles easy to potty train?",
+      answer:
+        "Yes, Poodles are among the easiest breeds to train. Toy Poodles have tiny bladders, so expect more frequent trips out in the first months; consistency matters more than any method.",
+    },
+  ],
+};
+
+/** A local-collection answer, only where we know the nearby city. */
+const NEARBY_CITY: Record<string, { city: string; drive: string }> = {
+  Waxhaw: { city: "Charlotte", drive: "about 30 minutes" },
+};
+export function nearbyCity() {
+  return NEARBY_CITY[KENNEL.postal.addressLocality] ?? null;
+}
+
 /** Shedding/allergy question — only asked of breeds where buyers ask it. */
 const shedding: Record<string, string> = {
   cavapoo:
@@ -90,6 +152,20 @@ export function faqsForBreed(
           },
         ]
       : []),
+    ...(breedQuestions[program.slug] ?? []),
+    ...(() => {
+      const near = nearbyCity();
+      return near
+        ? [
+            {
+              question: `Can I collect a ${breed} puppy near ${near.city}, ${region}?`,
+              answer:
+                `Yes. We are in ${city}, ${region}, ${near.drive} from ${near.city}. You can meet your puppy and collect in person ` +
+                `by appointment, or we deliver to your door anywhere in the US.`,
+            },
+          ]
+        : [];
+    })(),
     {
       question: `Are your ${breed} parents health tested?`,
       answer:

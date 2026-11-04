@@ -11,7 +11,7 @@ import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = {
-  title: "About Our Frenchie, Cavapoo & Poodle Program",
+  title: { absolute: "About Us | French Bulldog, Cavapoo & Poodle Breeder" },
   description:
     "How we raise French Bulldog, Cavapoo and Poodle puppies at home: the health tests every parent passes, our guarantees, and nationwide delivery.",
   alternates: { canonical: "/about" },

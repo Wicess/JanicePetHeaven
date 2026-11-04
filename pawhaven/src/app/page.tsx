@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getBreedStats } from "@/lib/breed-stats";
+import { clampDescription, fromPrice, overall, raisedIn } from "@/lib/seo-copy";
 import { db } from "@/lib/db";
 import { KENNEL } from "@/lib/kennel";
 import { getSession } from "@/lib/auth";
@@ -14,24 +16,31 @@ import { Reveal } from "@/components/motion/reveal";
 
 export const dynamic = "force-dynamic";
 
-/* Written for the query, not the brand: nobody searches our name yet, they
-   search the breed plus "puppies for sale". */
-const HOME_TITLE = "French Bulldog, Cavapoo & Poodle Puppies for Sale";
-const HOME_DESCRIPTION =
-  "Health-tested French Bulldog, Cavapoo & Poodle puppies from a licensed breeder. Delivered to all 50 states, never as cargo. Written health guarantee.";
+/* Wording from the 2026-11-04 keyword map: the head term "puppies for sale"
+   plus "with delivery", both real US searches; the live count and starting
+   price follow in the description (src/lib/seo-copy.ts). */
+const HOME_TITLE = "Puppies for Sale with Nationwide Delivery · PetBuddyHub";
 
-export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
-  description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: `${HOME_TITLE} — health-tested, delivered nationwide`,
-    description: HOME_DESCRIPTION,
-    url: "/",
-    type: "website",
-    locale: "en_US",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const all = overall(await getBreedStats());
+  const from = fromPrice(all);
+  const description = clampDescription(
+    `French Bulldog, Cavapoo & Poodle puppies raised in ${raisedIn()}${all ? `: ${all.count} available${from ? ` ${from}` : ""}` : ""}. ` +
+      `Delivered to all 50 states, never by air cargo.`,
+  );
+  return {
+    title: { absolute: HOME_TITLE },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title: HOME_TITLE,
+      description,
+      url: "/",
+      type: "website",
+      locale: "en_US",
+    },
+  };
+}
 
 export default async function Home() {
   const user = await getSession();

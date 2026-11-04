@@ -11,9 +11,9 @@ import {
 import { JsonLd } from "@/components/seo/json-ld";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 
-const TITLE = "Puppies for Sale Near You — Delivered to All 50 States";
+const TITLE = "Puppies for Sale by State: Delivered to Your Door, All 50 States";
 const DESCRIPTION =
-  "French Bulldog, Cavapoo & Poodle puppies delivered to every US state — driven to your door or flown in-cabin by flight nanny, never cargo.";
+  "Find French Bulldog, Cavapoo and Poodle puppies for sale in your state. Driven to your door or flown in-cabin with a flight nanny, never shipped as cargo.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

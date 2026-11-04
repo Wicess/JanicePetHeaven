@@ -1,6 +1,7 @@
 import { KENNEL } from "@/lib/kennel";
 import { confirmByPhone } from "@/lib/business-facts";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
+import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 
 /**
  * Buyer guides — the site's answer engine.
@@ -56,6 +57,8 @@ export interface Guide {
 }
 
 const UPDATED = "2026-10-17";
+/** Guides reworked from the 2026-11-04 keyword research. */
+const REVISED = "2026-11-04";
 
 export const GUIDES: Guide[] = [
   // ─────────────────────────────────────────────────────────────── Costs
@@ -560,15 +563,66 @@ export const GUIDES: Guide[] = [
   {
     slug: "how-to-avoid-puppy-scams",
     question: "How do I avoid puppy scams online?",
-    metaTitle: "How to Avoid Puppy Scams: 9 Red Flags Before You Pay",
+    metaTitle: "How Puppy Scams Work (and How to Avoid Them)",
     description:
-      "How online puppy scams work, the red flags to look for, and the checks that protect your deposit — before you pay any breeder, including us.",
+      "$200 French Bulldogs, fake shipping fees, Facebook puppy scams: the red flags, how to check a breeder, and how to pay a puppy deposit safely.",
     answer:
       "Never pay until you have seen the puppy and its mother on a live video call, verified the breeder's licence or registration yourself, and confirmed the payment details by phone on a number you found independently. Be wary of prices well below market, pressure to pay fast, and sudden 'shipping', 'insurance' or 'crate' fees after you pay.",
     breeds: ["french-bulldog", "cavapoo", "poodle"],
     category: "Buying safely",
-    updated: UPDATED,
+    updated: REVISED,
     sections: [
+      {
+        heading: "How puppy scams work",
+        blocks: [
+          {
+            type: "p",
+            text: "Almost every puppy scam follows the same script. A listing with stolen photos offers a popular breed at a low price. The 'breeder' answers quickly and warmly, takes a deposit, then invents costs one after another: shipping, a climate-controlled crate, insurance, vaccinations. The puppy never existed, and each new fee is the scam continuing.",
+          },
+        ],
+      },
+      {
+        heading: "Why a $200 French Bulldog is a scam",
+        blocks: [
+          {
+            type: "p",
+            text: "A French Bulldog puppy from a breeder who health tests the parents usually costs $3,500–$8,000 in the US. Frenchies are expensive to breed: most litters are delivered by caesarean, litters are small and the health tests cost money. A listing at $200–$800, often 'free to a good home, just pay shipping', is the most common bait in puppy fraud. The same goes for Cavapoos and Toy Poodles listed far below the usual range.",
+          },
+        ],
+      },
+      {
+        heading: "Puppy scams on Facebook and social media",
+        blocks: [
+          {
+            type: "ul",
+            items: [
+              "Posts in buy-and-sell groups or Marketplace that move the conversation straight to text or WhatsApp.",
+              "Brand-new pages with hundreds of puppy photos and no history, address or licence.",
+              "'Rehoming' posts for purebred puppies that only ask you to cover delivery.",
+              "Comments from 'happy buyers' that are other accounts run by the same person.",
+            ],
+          },
+          {
+            type: "p",
+            text: "Reverse-search the photos, ask for a live video call with the puppy and its mother, and never pay through a link sent in a message.",
+          },
+        ],
+      },
+      {
+        heading: "How to pay a puppy deposit safely",
+        blocks: [
+          {
+            type: "p",
+            text: "Putting down a deposit to hold a puppy is normal with reputable breeders. What protects it: a written contract stating the amount, what it comes off and when it is refundable; payment details you have confirmed by phone; and a payment method with a record, such as a bank transfer. Never gift cards, crypto or 'friends and family' payments.",
+          },
+          {
+            type: "callout",
+            get text() {
+              return `Our deposit is $${DEPOSIT_CENTS / 100}, deducted from the puppy's price and refundable within ${DEPOSIT_REFUND_DAYS} days. ${PAYMENT_METHODS_LINE}`;
+            },
+          },
+        ],
+      },
       {
         heading: "Nine red flags",
         blocks: [
@@ -613,6 +667,8 @@ export const GUIDES: Guide[] = [
     ],
     faqs: [
       { q: "Is it safe to buy a puppy online?", a: "It can be, if you verify the breeder, see the puppy live on video, get a written contract and confirm payment details by phone before paying. Most scams fail at least one of those checks." },
+      { q: "Is it normal to put a deposit on a puppy?", a: "Yes. Reputable breeders usually take a deposit to hold a puppy, deducted from the final price. Pay it only against a written contract, after a live video call, using payment details confirmed by phone." },
+      { q: "What does a puppy deposit scam look like?", a: "A deposit taken for a puppy that does not exist, usually followed by demands for shipping, crate or insurance fees. If new fees appear after you pay, stop and call your bank." },
       { q: "What should I do if I've been scammed?", a: "Contact your bank immediately to try to stop or reverse the payment, then report it to the FTC at reportfraud.ftc.gov, the BBB Scam Tracker and your local police." },
     ],
     related: ["questions-to-ask-a-dog-breeder", "how-flight-nanny-puppy-delivery-works", "puppy-health-guarantee-explained"],
@@ -741,15 +797,37 @@ export const GUIDES: Guide[] = [
   {
     slug: "how-flight-nanny-puppy-delivery-works",
     question: "How does flight nanny puppy delivery work?",
-    metaTitle: "How Flight Nanny Puppy Delivery Works (vs Cargo)",
+    metaTitle: "Puppy Flight Nanny: How In-Cabin Delivery Works",
     description:
-      "How a flight nanny flies a puppy to you in the airplane cabin, how it compares with cargo and ground transport, and what to expect on the day.",
+      "Can puppies be shipped safely? How a flight nanny flies your puppy in the cabin to your nearest airport, how the cost is set, and why we never use cargo.",
     answer:
       "A flight nanny is a person who buys a seat on a commercial flight, carries your puppy in an airline-approved carrier under the seat in front, and hands the puppy to you at your nearest major airport. The puppy stays with a person the whole way, unlike air cargo. It is the safest way to fly a puppy long distances.",
     breeds: ["french-bulldog", "cavapoo", "poodle"],
     category: "Delivery",
-    updated: UPDATED,
+    updated: REVISED,
     sections: [
+      {
+        heading: "Can puppies be shipped?",
+        blocks: [
+          {
+            type: "p",
+            text: "Yes. Puppies are delivered across the US every day, but how matters. A puppy can travel with a person, by flight nanny or by car, or alone in an airline's cargo hold. Cargo is the cheapest and the riskiest: the puppy is alone for hours, and most airlines refuse short-nosed breeds such as French Bulldogs. If you are having a puppy shipped to you, ask who will be with it the whole way.",
+          },
+        ],
+      },
+      {
+        heading: "What does a puppy flight nanny cost?",
+        blocks: [
+          {
+            type: "p",
+            text: "The cost is the nanny's own flight, the airline's in-cabin pet fee and their time, so it moves with airfare, distance and season; holiday weeks cost more and book up early. Be wary of a 'pet transport fee' from a company you have never heard of: confirm any transport directly with the breeder.",
+          },
+          {
+            type: "callout",
+            text: "We quote delivery for each puppy in its information pack, so you see the full cost before you pay a deposit.",
+          },
+        ],
+      },
       {
         heading: "Flight nanny vs ground delivery vs cargo",
         blocks: [
@@ -788,6 +866,8 @@ export const GUIDES: Guide[] = [
       },
     ],
     faqs: [
+      { q: "What is a flight nanny for dogs?", a: "A person who flies with your puppy in the airplane cabin, in a carrier under the seat in front, and hands the puppy to you at the airport. The puppy is never alone and never in cargo." },
+      { q: "Can French Bulldogs fly?", a: "Not in cargo; most US airlines ban short-nosed breeds from the hold. In the cabin with a flight nanny, yes, and that is how we fly them." },
       { q: "How old does a puppy have to be to fly?", a: "At least 8 weeks and fully weaned under US federal rules; some airlines set a higher minimum age." },
       { q: "Is flying stressful for a puppy?", a: "Less than you might expect when a person is with them. Most puppies sleep through the flight in their carrier; cargo, where they are alone in the hold, is far more stressful." },
       { q: "Is a flight nanny legit or a scam?", a: "Flight nannies are a real and common service, but scammers also invent 'pet transport' companies that demand extra fees. Only deal with transport arranged and confirmed by the breeder you have verified." },

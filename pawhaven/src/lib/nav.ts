@@ -130,6 +130,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
         })),
         { label: "All available puppies", href: "/adopt" },
         { label: "Puppies by state", href: "/puppies-for-sale" },
+        { label: "Christmas puppies", href: "/christmas-puppies-for-sale" },
       ];
     },
   },

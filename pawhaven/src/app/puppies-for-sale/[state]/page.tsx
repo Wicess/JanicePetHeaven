@@ -8,8 +8,9 @@ import { businessFacts, confirmByPhone } from "@/lib/business-facts";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
-import { faqJsonLd, type Faq } from "@/lib/breed-faqs";
+import { faqJsonLd, nearbyCity, type Faq } from "@/lib/breed-faqs";
 import { getBreedStats } from "@/lib/breed-stats";
+import { clampDescription, fromPrice, overall } from "@/lib/seo-copy";
 import {
   CLIMATE_NOTES,
   DELIVERY_STATES,
@@ -37,7 +38,6 @@ export function generateStaticParams() {
   return DELIVERY_STATES.map((s) => ({ state: s.slug }));
 }
 
-const BREED_LIST = "French Bulldog, Cavapoo & Poodle";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state: slug } = await params;
@@ -46,12 +46,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [city1, city2] = state.cities;
   const method = deliveryMethodFor(state) === "ground" ? "driven to your door" : "flown in-cabin by flight nanny";
-  // Absolute: the query is "<breed> puppies for sale <state>", not our name.
-  const title = `${BREED_LIST} Puppies for Sale in ${state.name}`;
-  // Under ~155 characters so it is not truncated in results.
-  const description =
-    `Health-tested French Bulldog, Cavapoo & Poodle puppies for sale in ${state.name}` +
-    `${city2 ? ` — ${city1}, ${city2} & more` : ""}. ${method[0].toUpperCase()}${method.slice(1)}, never cargo.`;
+  /* The query is "puppies for sale in <state>" or "<breed> puppies for sale
+     <state>", so the state goes first and the breeds follow; a long state
+     name only truncates the last breed. The live count and starting price
+     lead the description. */
+  // Our own state also carries the nearby city ("puppies for sale charlotte nc").
+  const near = state.abbr === KENNEL.postal.addressRegion ? nearbyCity() : null;
+  const title = near
+    ? `Puppies for Sale in ${state.name}, near ${near.city}`
+    : `Puppies for Sale in ${state.name}: French Bulldog, Cavapoo, Poodle`;
+  const all = overall(await getBreedStats());
+  const from = fromPrice(all);
+  const description = clampDescription(
+    `French Bulldog, Cavapoo & Poodle puppies for sale in ${state.name}` +
+      `${city2 ? ` (${city1}, ${city2} & more)` : ""}${all ? `: ${all.count} available${from ? ` ${from}` : ""}` : ""}. ` +
+      `${method[0].toUpperCase()}${method.slice(1)}, never cargo.`,
+  );
   const url = `/puppies-for-sale/${state.slug}`;
 
   return {
@@ -132,6 +142,7 @@ export default async function StatePage({ params }: PageProps) {
   ]);
 
   const miles = milesFromKennel(state);
+  const homeNear = state.abbr === KENNEL.postal.addressRegion ? nearbyCity() : null;
   const method = deliveryMethodFor(state);
   const climate = CLIMATE_NOTES[state.climate];
   const faqs = stateFaqs(state, method, miles);
@@ -215,6 +226,31 @@ export default async function StatePage({ params }: PageProps) {
             Every puppy comes from OFA- and DNA-tested parents, with a full vet
             record and a written health guarantee.
           </p>
+
+          {homeNear ? (
+            <div className="mt-6 max-w-3xl rounded-2xl border border-teal/25 bg-teal-soft/50 px-5 py-4">
+              <h2 className="font-display text-lg tracking-tight text-ink">
+                Puppies near {homeNear.city}, {state.abbr}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                We raise our puppies in {KENNEL.postal.addressLocality}, {homeNear.drive} from {homeNear.city}. Meet your
+                French Bulldog, Cavapoo or Toy Poodle puppy in person and collect by appointment, or have a member of our
+                team drive the puppy to your door anywhere in {state.name}.
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {BREED_PROGRAMS.map((b) => (
+                  <li key={b.slug}>
+                    <Link
+                      href={`/breeds/${b.slug}`}
+                      className="inline-flex rounded-full border border-ink/15 bg-cream-50 px-3.5 py-1.5 text-xs font-medium transition hover:border-ink"
+                    >
+                      {b.breed} puppies, {state.abbr}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {state.note ? (
             <p className="mt-5 max-w-3xl rounded-2xl border border-terracotta/30 bg-terracotta/[0.06] px-5 py-4 text-sm leading-relaxed text-ink-soft">

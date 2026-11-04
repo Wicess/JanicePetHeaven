@@ -14,6 +14,7 @@ import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { faqsForBreed, faqJsonLd } from "@/lib/breed-faqs";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { getBreedStats } from "@/lib/breed-stats";
+import { breedDescription, breedTitle } from "@/lib/seo-copy";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { guidesForBreed } from "@/lib/guides";
 import { PetCard } from "@/components/marketing/pet-card";
@@ -34,12 +35,10 @@ export async function generateMetadata({
   const program = programBySlug(slug);
   if (!program) return {};
 
-  // Nationwide delivery, so the title targets the breed query, not one state.
-  // ≤60 chars for the longest breed name, so results do not truncate it.
-  const title = `${program.breed} Puppies for Sale | Health-Tested, Nationwide`;
-  const description =
-    `${program.breed} puppies for sale from a USDA-licensed breeder: health-tested parents, vet records, ` +
-    `written guarantee. Delivered to all 50 states, never as cargo.`;
+  // Wording from the 2026-11-04 keyword map (src/lib/seo-copy.ts).
+  const range = (await getBreedStats()).get(program.breed);
+  const title = breedTitle(slug, program.breed);
+  const description = breedDescription(slug, program.breed, range);
 
   return {
     title: { absolute: title },

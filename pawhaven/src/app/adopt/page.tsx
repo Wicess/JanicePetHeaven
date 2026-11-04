@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { getBreedStats } from "@/lib/breed-stats";
+import { clampDescription, fromPrice, overall } from "@/lib/seo-copy";
 import { getSession } from "@/lib/auth";
 import {
   parseFilters,
@@ -23,30 +25,35 @@ import { JsonLd } from "@/components/seo/json-ld";
 
 export const dynamic = "force-dynamic";
 
-const ADOPT_TITLE = "Puppies for Sale: French Bulldog, Cavapoo & Poodle";
-const ADOPT_DESCRIPTION =
-  "Every French Bulldog, Cavapoo and Poodle puppy for sale right now, from health-tested parents. Filter by breed, size and age; delivered to all 50 states.";
+const ADOPT_TITLE = "Puppies for Sale Now: French Bulldogs, Cavapoos & Poodles";
 
 export async function generateMetadata({
   searchParams,
 }: AdoptPageProps): Promise<Metadata> {
   const sp = await searchParams;
   const page = Number(typeof sp.page === "string" ? sp.page : 1) || 1;
+  const stats = await getBreedStats();
+  const all = overall(stats);
+  const from = fromPrice(all);
+  const description = clampDescription(
+    `${all ? `${all.count} ` : ""}French Bulldog, Cavapoo and Poodle puppies for sale${from ? ` ${from}` : ""}. ` +
+      `Adopt yours from our home-raised litters, delivered to all 50 states.`,
+  );
   /* Page 2+ is self-canonical, so the puppies on it stay discoverable;
      filtered and sorted views fold into the unfiltered list. */
   const canonical = page > 1 ? `/adopt?page=${page}` : "/adopt";
   return {
-  title: { absolute: page > 1 ? `${ADOPT_TITLE} — Page ${page}` : ADOPT_TITLE },
-  description: ADOPT_DESCRIPTION,
-  alternates: { canonical },
-  openGraph: {
-    title: ADOPT_TITLE,
-    description: ADOPT_DESCRIPTION,
-    url: "/adopt",
-    type: "website",
-    // Own openGraph block drops the inherited site card; restore it.
-    images: ["/opengraph-image"],
-  },
+    title: { absolute: page > 1 ? `${ADOPT_TITLE} (Page ${page})` : ADOPT_TITLE },
+    description: page > 1 ? clampDescription(`Page ${page}. ${description}`) : description,
+    alternates: { canonical },
+    openGraph: {
+      title: ADOPT_TITLE,
+      description,
+      url: "/adopt",
+      type: "website",
+      // Own openGraph block drops the inherited site card; restore it.
+      images: ["/opengraph-image"],
+    },
   };
 }
 

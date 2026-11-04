@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PetCard } from "@/components/marketing/pet-card";
 
 export const metadata: Metadata = {
-  title: "Reserve a puppy",
+  title: { absolute: "Reserve a French Bulldog, Cavapoo or Poodle Puppy" },
   description:
     "Choose a French Bulldog, Cavapoo or Poodle puppy and send your details — it takes about two minutes, and the full information pack arrives by email.",
   alternates: { canonical: "/apply" },
