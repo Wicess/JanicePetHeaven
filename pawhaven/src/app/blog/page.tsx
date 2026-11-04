@@ -22,9 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
      guides live at /guides. */
   const published = await db.blogPost.count({ where: { status: "PUBLISHED" } });
   return {
-    title: "Journal: French Bulldog, Cavapoo & Poodle news and stories",
+    title: { absolute: "Puppy Blog: French Bulldog, Cavapoo & Poodle Advice" },
     description:
-      "News, litter announcements and stories from our French Bulldog, Cavapoo and Poodle breeding program. For buying advice, see our puppy guides.",
+      "Advice for puppy buyers and new owners: breed comparisons, a first-week plan, buying from another state, Christmas puppies and keeping a Frenchie cool.",
     alternates: { canonical: "/blog" },
     ...(published === 0 ? { robots: { index: false, follow: true } } : {}),
   };

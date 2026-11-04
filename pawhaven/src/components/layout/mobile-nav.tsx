@@ -11,6 +11,7 @@ const PRIMARY = [
   { label: "Breeds", href: "/breeds" },
   { label: "Delivery", href: "/puppies-for-sale" },
   { label: "Guides", href: "/guides" },
+  { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;

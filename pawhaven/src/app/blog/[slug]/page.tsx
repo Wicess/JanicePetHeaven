@@ -18,6 +18,7 @@ import { StoryFeedCard } from "@/components/marketing/story-feed-card";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { ShareButtons } from "@/components/marketing/share-buttons";
 import { AuthorRailCard } from "@/components/marketing/author-rail-card";
+import { blogMeta } from "@/lib/blog-seo";
 
 export const dynamic = "force-dynamic";
 
@@ -36,13 +37,15 @@ export async function generateMetadata({
   if (!post || post.status !== "PUBLISHED") {
     return { title: "Post not found" };
   }
+  const meta = blogMeta({ slug, title: post.title, excerpt: post.excerpt });
   return {
-    title: post.title,
-    description: post.excerpt ?? undefined,
+    title: { absolute: meta.title },
+    description: meta.description,
     alternates: { canonical: `/blog/${slug}` },
+    twitter: { title: meta.title, description: meta.description },
     openGraph: {
-      title: post.title,
-      description: post.excerpt ?? undefined,
+      title: meta.title,
+      description: meta.description,
       url: `/blog/${slug}`,
       type: "article",
     },

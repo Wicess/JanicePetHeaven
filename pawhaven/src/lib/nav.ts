@@ -153,6 +153,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "FAQ & health guarantee", href: "/faq" },
       { label: "Puppy guides", href: "/guides" },
       { label: "Cost guides", href: "/guides#costs" },
+      { label: "Blog", href: "/blog" },
     ],
   },
   {

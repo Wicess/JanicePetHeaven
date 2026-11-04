@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { BlogPostCard } from "@/components/marketing/blog-post-card";
+import { blogCategoryMeta } from "@/lib/blog-seo";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const cat = await db.blogCategory.findUnique({ where: { slug } });
   if (!cat) return { title: "Category not found" };
+  const meta = blogCategoryMeta(cat);
   return {
-    title: cat.name,
-    description: cat.description ?? `${cat.name}: guides for French Bulldog, Cavapoo and Poodle owners.`,
+    title: { absolute: meta.title },
+    description: meta.description,
     alternates: { canonical: `/blog/category/${slug}` },
   };
 }
