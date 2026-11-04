@@ -220,11 +220,11 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
           <h2 id={titleId} className="truncate font-display text-[17px] font-semibold leading-tight tracking-tight">
             {KENNEL.name}
           </h2>
-          {/* Not a live presence light: the team is alerted on their phones and
-              replies here, so the header says exactly that and costs no request. */}
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-cream-50/80">
-            <span aria-hidden className="size-1.5 rounded-full bg-sage-light" />
-            A real person replies here
+          {/* Always shown, by the owner's choice: a decorative light, not live
+              presence. The team is alerted on their phones, so it costs no request. */}
+          <p className="mt-0.5 flex items-center gap-2 text-xs font-medium text-cream-50/90">
+            <span aria-hidden className="chat-online" />
+            Admin online
           </p>
         </div>
         <button
