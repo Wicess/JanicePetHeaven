@@ -8,7 +8,7 @@ A lot of our enquiries come from people in their sixties and seventies. Usually 
 
 Here's what we tell them, breed by breed, and what the research does and doesn't say.
 
-[[image n="1" alt="An older woman reading in an armchair with a small curly-coated dog asleep on her lap" caption="Small, calm, and happy to share a quiet afternoon."]]
+[[image n="1" alt="A small curly-coated dog asleep in an armchair beside an open book, reading glasses and a cup of tea" caption="Small, calm, and happy to share a quiet afternoon."]]
 
 ## What the research actually says
 
@@ -34,7 +34,7 @@ The trade-off is that a Poodle needs mental exercise every day and a groom every
 
 Frenchies are wonderful companions: quiet, funny and low on exercise. For many older owners they're a great fit. But they're heavier than they look (16–28 lb, all muscle), they struggle in heat, and their vet bills tend to run higher because of breathing and spine issues. Budget for insurance from day one. Our [BOAS guide](/guides/french-bulldog-breathing-problems-boas) explains what to check in the parents.
 
-[[image n="2" alt="An older man walking a small dog on a lead along a quiet suburban sidewalk in the morning" caption="Short daily walks are where most of the health benefit comes from."]]
+[[image n="2" alt="A small curly-coated dog on a lead waiting on a front porch for its morning walk" caption="Short daily walks are where most of the health benefit comes from."]]
 
 ## The practical checklist
 

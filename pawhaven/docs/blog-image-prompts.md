@@ -61,11 +61,13 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 ## 4. `best-small-dog-for-seniors`
 
-**cover (16:9):** Real photograph of an older couple in their early seventies sitting close together on a weathered wooden garden bench in a backyard in soft early-morning light, the woman's hand resting on a small curly-coated dog sitting between them, both smiling naturally and looking at the dog, not the camera. Real wrinkles and grey hair, casual cardigans, dew on the grass, a flower border softly out of focus. Nikon Z7 II, 50mm f/1.8, ISO 320, natural skin texture, true-to-life colour, candid lifestyle photography.
+No people in this post's images. The setting carries the later-life feel.
 
-**1 (3:2):** Intimate photograph of an older woman in her seventies reading a paperback in a well-worn armchair by a window, reading glasses on, a small curly-coated dog asleep across her lap, a cup of tea with steam on a side table and a knitted throw over the chair arm. Soft overcast window light from the side, gentle shadows. Sony A7 III, 35mm f/1.8, ISO 800, shallow depth of field, real skin texture and natural hands, quiet, unposed.
+**cover (16:9):** A small curly-coated dog with a soft apricot coat sitting alone on a weathered wooden garden bench in a quiet backyard in soft early-morning light, a folded wool cardigan and a pair of reading glasses resting on the bench beside it, a ceramic mug on the armrest, dew on the grass, a flower border and a picket fence softly out of focus. Nikon Z7 II, 50mm f/1.8, ISO 320. No people, no hands.
 
-**2 (3:2):** Real photograph from slightly behind and to the side of an older man in his seventies in a light jacket and flat cap, walking a small curly-coated dog on a loose lead along a quiet tree-lined suburban sidewalk in early morning, the dog looking up at him mid-step. Long shadows, slightly uneven pavement, parked cars and houses softly blurred. Canon R6, 85mm f/2, ISO 400, natural colour, documentary street style.
+**1 (3:2):** A small curly-coated dog curled up asleep on a well-worn floral armchair by a window, an open paperback face-down on the armrest beside reading glasses, a cup of tea with a wisp of steam on a side table, a knitted throw over the chair back. Soft overcast side light. Sony A7 III, 35mm f/1.8, ISO 800. No people, no hands.
+
+**2 (3:2):** A small curly-coated dog on a loose red lead sitting patiently on the front porch of a quiet suburban house in early morning, waiting for a walk, the lead trailing toward the open front door, a walking cane and a flat cap on a hook by the door, potted plants on the steps, a tree-lined street blurred behind. Canon R6, 85mm f/2, ISO 400. No people, no hands.
 
 ## 5. `best-dog-for-first-time-owners`
 
