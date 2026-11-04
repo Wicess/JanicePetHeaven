@@ -43,7 +43,8 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Number(sp.page) || 1);
   const day = new Date(Date.now() - 86_400_000);
 
-  const humans: Prisma.VisitorWhereInput = { isLikelyBot: false };
+  // Real people only: no likely bots, and none of the team's own (Cameroon) traffic.
+  const humans: Prisma.VisitorWhereInput = { isLikelyBot: false, OR: [{ country: null }, { country: { not: "CM" } }] };
   const winWhere: Record<Win, Prisma.VisitorWhereInput> = {
     all: humans,
     new: { ...humans, firstSeenAt: { gte: day } },

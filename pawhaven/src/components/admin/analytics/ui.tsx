@@ -1,3 +1,4 @@
+import * as React from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -215,9 +216,25 @@ export function Collapsible({
 }
 
 export function Table({ head, children }: { head: React.ReactNode[]; children: React.ReactNode }) {
+  // Each cell is labelled with its column heading, so on phones (globals.css
+  // .rtable) a row becomes a small card: the name across the top, the numbers
+  // underneath with their labels. No sideways scrolling, nothing cut off.
+  const labelled = React.Children.map(children, (row) =>
+    React.isValidElement<{ children?: React.ReactNode }>(row)
+      ? React.cloneElement(
+          row,
+          undefined,
+          React.Children.map(row.props.children, (cell, i) =>
+            React.isValidElement(cell)
+              ? React.cloneElement(cell as React.ReactElement<Record<string, unknown>>, { "data-label": typeof head[i] === "string" ? head[i] : "" })
+              : cell,
+          ),
+        )
+      : row,
+  );
   return (
-    <div className="-mx-5 overflow-x-auto sm:-mx-6">
-      <table className="w-full min-w-[520px] text-sm">
+    <div className="-mx-5 sm:-mx-6 sm:overflow-x-auto">
+      <table className="rtable w-full text-sm sm:min-w-[520px]" style={{ ["--rt-cols" as string]: Math.max(1, head.length - 1) }}>
         <thead className="bg-cream-100/80 text-left text-[10px] font-bold uppercase tracking-wider text-ink-muted/80">
           <tr>
             {head.map((h, i) => (
@@ -227,7 +244,7 @@ export function Table({ head, children }: { head: React.ReactNode[]; children: R
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-ink/[0.06]">{children}</tbody>
+        <tbody className="divide-y divide-ink/[0.06]">{labelled}</tbody>
       </table>
     </div>
   );

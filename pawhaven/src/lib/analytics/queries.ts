@@ -44,7 +44,11 @@ export const parsePeriod = (v: string | undefined): Period =>
 const HUMAN = Prisma.sql`
   FROM "PageView" pv
   LEFT JOIN "Visitor" v ON v."visitorId" = pv."visitorId"
-  WHERE COALESCE(v."isLikelyBot", false) = false`;
+  WHERE COALESCE(v."isLikelyBot", false) = false
+    AND COALESCE(pv.country, '') <> 'CM'`;
+
+/** Visitor-table equivalent: real people only, team's own country excluded. */
+const REAL_VISITOR = Prisma.sql`"isLikelyBot" = false AND COALESCE("country", '') <> 'CM'`;
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -56,7 +60,9 @@ async function trafficBetween(start: Date, end: Date) {
 }
 
 async function newVisitorsBetween(start: Date, end: Date) {
-  return db.visitor.count({ where: { isLikelyBot: false, firstSeenAt: { gte: start, lt: end } } });
+  return db.visitor.count({
+    where: { isLikelyBot: false, firstSeenAt: { gte: start, lt: end }, OR: [{ country: null }, { country: { not: "CM" } }] },
+  });
 }
 
 async function leadsBetween(start: Date, end: Date) {
@@ -198,7 +204,7 @@ export async function getLandingPages(r: Range, limit = 10) {
   const rows = await db.$queryRaw<{ page: string; visitors: bigint; enquiries: bigint }[]>`
     SELECT "firstLandingPage" AS page, COUNT(*) AS visitors, COUNT("firstEnquiryAt") AS enquiries
     FROM "Visitor"
-    WHERE "isLikelyBot" = false AND "firstSeenAt" >= ${r.start} AND "firstLandingPage" IS NOT NULL
+    WHERE ${REAL_VISITOR} AND "firstSeenAt" >= ${r.start} AND "firstLandingPage" IS NOT NULL
     GROUP BY 1 ORDER BY visitors DESC LIMIT ${limit}`;
   return rows.map((x) => ({ page: x.page, visitors: n(x.visitors), enquiries: n(x.enquiries) }));
 }
@@ -216,7 +222,7 @@ export async function getConversionsBySource(r: Range) {
            COUNT(*) AS visitors, COUNT("firstEnquiryAt") AS enquiries,
            COUNT("firstReservationAt") AS reservations, COUNT("newsletterSubAt") AS subs
     FROM "Visitor"
-    WHERE "isLikelyBot" = false AND "firstSeenAt" >= ${r.start}
+    WHERE ${REAL_VISITOR} AND "firstSeenAt" >= ${r.start}
     GROUP BY 1, 2, 3`;
   const byChannel = new Map<Channel, { visitors: number; enquiries: number; reservations: number; subs: number }>();
   const bySource = new Map<string, { visitors: number; enquiries: number; reservations: number }>();

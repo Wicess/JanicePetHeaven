@@ -16,6 +16,13 @@ import { rememberKnownEmail } from "@/lib/chat/known-email";
  */
 
 export const VISITOR_COOKIE = "pbh_vid";
+
+/**
+ * Countries whose traffic is the team's own (the owner works from Cameroon),
+ * never a buyer. Not recorded at all, so every count is real customers.
+ */
+export const INTERNAL_COUNTRIES = new Set(["CM"]);
+export const isInternalCountry = (cc: string | null | undefined) => !!cc && INTERNAL_COUNTRIES.has(cc.toUpperCase());
 const SESSION_GAP_MS = 30 * 60_000;
 /** After this many real page views a visitor is human, whatever the UA said. */
 const HUMAN_PAGEVIEW_THRESHOLD = 4;
@@ -58,6 +65,7 @@ export async function recordPageView(input: {
   const h = await headers();
   const ua = h.get("user-agent");
   if (isBotUserAgent(ua)) return { recorded: false };
+  if (isInternalCountry(h.get("x-vercel-ip-country"))) return { recorded: false };
 
   const { device, browser, os } = parseUserAgent(ua);
   const g = geo(h);

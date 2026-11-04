@@ -35,6 +35,32 @@ export function sendPageView(kind: "page" | "404", page: string) {
   }).catch(() => {});
 }
 
+/*
+ * Bots that dress as browsers load a page and leave without touching it, so
+ * nothing is recorded until a real interaction (pointer, scroll, touch, key).
+ * After the first one this tab is trusted and later pages send at once.
+ */
+const HUMAN_EVENTS = ["pointermove", "pointerdown", "scroll", "touchstart", "keydown", "wheel"] as const;
+let humanSeen = false;
+function whenHuman(fn: () => void) {
+  try {
+    if (humanSeen || sessionStorage.getItem("pbh_human") === "1") {
+      humanSeen = true;
+      return fn();
+    }
+  } catch {}
+  const go = () => {
+    HUMAN_EVENTS.forEach((e) => window.removeEventListener(e, go));
+    humanSeen = true;
+    try {
+      sessionStorage.setItem("pbh_human", "1");
+    } catch {}
+    fn();
+  };
+  HUMAN_EVENTS.forEach((e) => window.addEventListener(e, go, { passive: true, once: true }));
+  return () => HUMAN_EVENTS.forEach((e) => window.removeEventListener(e, go));
+}
+
 export function PageViewTracker() {
   const pathname = usePathname();
   useEffect(() => {
@@ -43,7 +69,7 @@ export function PageViewTracker() {
     // before any effect runs, however the 404 was reached (full load or a
     // client navigation). A broken link is logged as a 404, not a page view.
     if (document.querySelector("[data-pbh-404]")) return;
-    sendPageView("page", pathname);
+    return whenHuman(() => sendPageView("page", pathname)) ?? undefined;
   }, [pathname]);
   return null;
 }

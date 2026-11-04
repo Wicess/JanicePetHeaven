@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useViewportHeight } from "@/components/chat/use-viewport-height";
 import {
   ArrowLeft,
   Ban,
@@ -107,6 +109,8 @@ function stamp(iso: string): string {
 
 export function ChatInbox() {
   const params = useSearchParams();
+  // Publishes the space the phone keyboard leaves (--app-vh) for .admin-chat-app.
+  useViewportHeight();
   const [threads, setThreads] = useState<ThreadRow[]>([]);
   const [totalUnread, setTotalUnread] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
@@ -423,7 +427,9 @@ export function ChatInbox() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 lg:h-dvh">
+    // Phones: a full-screen layer over the admin bar, sized to the space above
+    // the keyboard (globals.css), so the conversation scrolls while typing.
+    <div className="admin-chat-app flex min-h-0 lg:h-dvh">
       {/* ── The list ───────────────────────────────────────────────────── */}
       <section
         aria-label="Conversations"
@@ -433,8 +439,17 @@ export function ChatInbox() {
         )}
       >
         <header className="shrink-0 border-b border-ink/10 px-4 pb-3 pt-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h1 className="font-display text-3xl tracking-tight">Messages</h1>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Link
+                href="/admin"
+                aria-label="Back to admin"
+                className="-ml-2 grid size-9 flex-none place-items-center rounded-full text-ink-muted hover:bg-ink/5 hover:text-ink lg:hidden"
+              >
+                <ArrowLeft className="size-5" />
+              </Link>
+              <h1 className="font-display text-3xl tracking-tight">Messages</h1>
+            </div>
             <p className="text-xs text-ink-muted" aria-live="polite">
               {totalUnread > 0 ? `${totalUnread} unread` : "All read"}
             </p>
@@ -706,7 +721,7 @@ export function ChatInbox() {
                   </button>
                 </p>
               ) : null}
-              <div className="flex items-end gap-1.5 rounded-[24px] bg-cream-200/70 p-1.5 ring-teal/40 focus-within:ring-2">
+              <div className="flex min-w-0 items-end gap-1.5 rounded-[24px] bg-cream-200/70 p-1.5 ring-teal/40 focus-within:ring-2">
                 <input
                   ref={fileRef}
                   type="file"
@@ -746,7 +761,7 @@ export function ChatInbox() {
                   }}
                   placeholder={profile?.isOpen === false ? "Reply to reopen this conversation" : "Write a reply"}
                   aria-label="Reply"
-                  className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] leading-snug text-ink placeholder:text-ink-muted/70 focus:shadow-none focus:outline-none focus-visible:shadow-none md:text-[15px]"
+                  className="max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] leading-snug text-ink placeholder:text-ink-muted/70 focus:shadow-none focus:outline-none focus-visible:shadow-none md:text-[15px]"
                 />
                 <button
                   type="submit"
