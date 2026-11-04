@@ -1,6 +1,7 @@
 import { KENNEL } from "@/lib/kennel";
 import type { BreedProgramMeta } from "@/lib/breed-programs";
 import { businessFacts, confirmByPhone } from "@/lib/business-facts";
+import { answersForBreed } from "@/lib/breed-answers";
 
 /**
  * Question-and-answer content for the breed hubs.
@@ -15,7 +16,8 @@ import { businessFacts, confirmByPhone } from "@/lib/business-facts";
  * program gets a complete hub the day it is added.
  */
 
-export type Faq = { question: string; answer: string };
+/** `topic` groups questions on the breed page; untopiced ones come first. */
+export type Faq = { question: string; answer: string; topic?: string };
 
 const ownershipCost: Record<string, string> = {
   "french-bulldog":
@@ -219,6 +221,8 @@ export function faqsForBreed(
         `hereditary conditions diagnosed before the second birthday. And a lifetime take-back - if you ever cannot keep the dog, at any ` +
         `age and for any reason, they come back to us at no fee.`,
     },
+    // Colour, coat, health, living and comparison questions (lib/breed-answers).
+    ...answersForBreed(program.slug),
   ];
 }
 

@@ -3,6 +3,7 @@ import { businessFacts } from "@/lib/business-facts";
 import { guideBySlug } from "@/lib/guides";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import type { PriceRange } from "@/lib/breed-faqs";
+import { buyerAnswerGroups } from "@/lib/buyer-answers";
 
 const usd = (cents: number) =>
   `$${Math.round(cents / 100).toLocaleString("en-US")}`;
@@ -147,6 +148,8 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
     ],
   },
+  // Cross-breed and first-weeks questions (general advice, no stock claims).
+  ...buyerAnswerGroups(),
   ];
 }
 

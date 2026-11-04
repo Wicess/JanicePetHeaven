@@ -313,18 +313,52 @@ export default async function BreedHubPage({ params }: PageProps) {
           <h2 className="font-display text-3xl tracking-tight md:text-4xl">
             {program.breed} questions, answered
           </h2>
+          {/* The essentials (no topic) stay open; the long tail is grouped by
+              topic and collapsible. Collapsed answers are still in the HTML,
+              so crawlers and answer engines read every one. */}
           <dl className="mt-10 max-w-4xl divide-y divide-cream-300 border-y border-cream-300">
-            {faqs.map((faq) => (
-              <div key={faq.question} className="py-7">
-                <dt className="font-display text-xl tracking-tight md:text-2xl">
-                  {faq.question}
-                </dt>
-                <dd className="mt-3 leading-relaxed text-ink-soft">
-                  {faq.answer}
-                </dd>
-              </div>
-            ))}
+            {faqs
+              .filter((faq) => !faq.topic)
+              .map((faq) => (
+                <div key={faq.question} className="py-7">
+                  <dt className="font-display text-xl tracking-tight md:text-2xl">
+                    {faq.question}
+                  </dt>
+                  <dd className="mt-3 leading-relaxed text-ink-soft">
+                    {faq.answer}
+                  </dd>
+                </div>
+              ))}
           </dl>
+          {[...new Set(faqs.flatMap((f) => (f.topic ? [f.topic] : [])))].map(
+            (topic) => (
+              <div key={topic} className="mt-14 max-w-4xl">
+                <h3 className="font-display text-2xl tracking-tight md:text-3xl">
+                  {topic}
+                </h3>
+                <div className="mt-6 divide-y divide-cream-300 border-y border-cream-300">
+                  {faqs
+                    .filter((faq) => faq.topic === topic)
+                    .map((faq) => (
+                      <details key={faq.question} className="group py-5">
+                        <summary className="flex cursor-pointer list-none items-start justify-between gap-6 font-display text-lg tracking-tight md:text-xl [&::-webkit-details-marker]:hidden">
+                          <span>{faq.question}</span>
+                          <span
+                            aria-hidden="true"
+                            className="mt-1 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+                          >
+                            +
+                          </span>
+                        </summary>
+                        <p className="mt-3 leading-relaxed text-ink-soft">
+                          {faq.answer}
+                        </p>
+                      </details>
+                    ))}
+                </div>
+              </div>
+            ),
+          )}
         </div>
       </section>
 
