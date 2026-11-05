@@ -45,7 +45,7 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<slug>/`). Export as WebP or JPG, then run `npm run blog:images`.
 
-## 11. `puppy-vaccination-schedule`
+## 1. `puppy-vaccination-schedule`
 
 **cover (16:9):** Real photograph of a small black Toy Poodle puppy in a short even puppy cut sitting calmly on a non-slip rubber mat on a veterinary exam table, ears hanging close to its head, a digital pet weighing scale display beside it showing no readable text, pale blue clinic walls blurred behind. Soft diffused daylight, gentle shadows, crisp focus on the eyes, realistic tight curls. Sony A7 IV, 55mm f/1.8, ISO 500, candid, documentary veterinary photography.
 
@@ -53,7 +53,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Overhead flat-lay photograph on a worn oak table: a small paper vaccination record booklet lying closed, a thin red nylon puppy collar, a blank plastic microchip registration card with no text, a small brown glass bottle and a sprig of eucalyptus. Soft window light from the top left, natural shadows, visible wood grain and small scratches, nothing legible on any paper. Fujifilm X-T5, 33mm f/1.4, ISO 400, realistic still-life photography, muted natural colour.
 
-## 12. `how-to-potty-train-a-small-breed-puppy`
+## 2. `how-to-potty-train-a-small-breed-puppy`
 
 **cover (16:9):** Real photograph of a fawn French Bulldog puppy standing on a small square of artificial grass turf on a light wooden apartment balcony floor, looking up toward the camera, a potted olive tree and glass balustrade softly blurred behind, overcast daylight. Canon R8, 35mm f/2, ISO 400, eye level at puppy height, realistic short coat and bat ears, candid, documentary feel.
 
@@ -61,7 +61,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a small puppy sitting inside an open wire playpen in a bright living room, a soft round bed at one end and a tray of artificial grass in the far corner, a steel water bowl and a chew toy on the floor, honey-coloured oak boards and a sofa edge blurred behind. Soft window light from the right, natural shadows. Sony A7C, 28mm f/2, ISO 640, slightly high angle, realistic, unposed.
 
-## 13. `puppy-socialization-checklist`
+## 3. `puppy-socialization-checklist`
 
 **cover (16:9):** Real photograph of a small red Cavapoo puppy sitting inside a soft-sided pet carrier with the front mesh panel rolled open, placed on a café terrace bench, watching a blurred city street with parked bicycles and shop fronts behind, overcast daylight. Fujifilm X100V, 23mm f/2, ISO 500, eye level with the carrier, candid street photography, realistic fur, no people in frame.
 
@@ -69,7 +69,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a small black curly-coated puppy lying on a soft mat on a living-room floor chewing a rubber toy, beside an upright vacuum cleaner that is switched off, a rug and a sofa leg in the background. Soft afternoon light from a window, natural shadows, realistic curls and dust-free but lived-in room. Canon R6, 35mm f/1.8, ISO 800, floor-level angle, candid.
 
-## 14. `best-small-dog-for-apartment-living`
+## 4. `best-small-dog-for-apartment-living`
 
 **cover (16:9):** Real photograph of an adult apricot Cavapoo curled up on the cushion of a compact grey sofa in a small studio apartment, a narrow kitchen counter and pendant lamp blurred in the background, a folded throw blanket under the dog. Soft window light, warm and calm mood. Canon R8, 50mm f/1.8, ISO 640, eye level, realistic wavy coat, candid.
 
@@ -77,7 +77,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of an adult silver Miniature Poodle in a short even puppy cut sitting beside an apartment's front door on a doormat, a red leash hanging from a brass wall hook above it, a narrow hallway with a pale wood floor. Soft daylight from a side window, gentle shadows. Nikon Z6 II, 35mm f/1.8, ISO 500, eye level with the dog, realistic tight curls, documentary feel.
 
-## 15. `best-small-dog-for-families-with-kids`
+## 5. `best-small-dog-for-families-with-kids`
 
 **cover (16:9):** Real photograph of an adult fawn French Bulldog sitting patiently on a kitchen floor beside a small child-size wooden chair and a pair of small rubber rain boots by the back door, a garden visible through the glass door. Soft overcast daylight, realistic short coat, a slightly worn wooden floor. Canon R6 II, 35mm f/2, ISO 500, eye level with the dog, candid, no people in frame.
 
@@ -85,7 +85,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a small French Bulldog puppy resting inside a wire crate with its door open, set in a quiet corner of a family kitchen, a soft grey bed and a rubber chew toy inside, a light linen crate cover draped over the top. Soft window light, natural shadows, a calm uncluttered corner. Fujifilm X-T5, 33mm f/1.4, ISO 800, eye level with the crate, realistic.
 
-## 16. `how-much-to-feed-a-small-breed-puppy`
+## 6. `how-much-to-feed-a-small-breed-puppy`
 
 **cover (16:9):** Real photograph of an adult fawn French Bulldog sitting attentively in front of a slow-feeder bowl with a maze pattern on a tiled kitchen floor, looking up expectantly just off camera. Warm morning light, realistic short coat and facial folds. Nikon Z6 II, 50mm f/1.8, ISO 500, eye level with the dog, documentary feel.
 
@@ -93,7 +93,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a small apricot Toy Poodle puppy eating from a shallow stainless steel bowl on a grey silicone non-slip mat in a quiet kitchen corner, its ears hanging forward toward the bowl, a water bowl beside it. Soft diffused window light, natural shadows, realistic curls. Canon R8, 50mm f/1.8, ISO 640, floor-level angle, candid.
 
-## 17. `pet-insurance-for-a-new-puppy`
+## 7. `pet-insurance-for-a-new-puppy`
 
 **cover (16:9):** Real photograph of an adult chocolate Miniature Poodle in a short even puppy cut resting on a fleece-lined bed in a veterinary recovery kennel with the door open, a soft blanket under it, pale tiled walls behind. Gentle overhead light, calm mood, realistic curls, no visible bandages or medical equipment attached. Fujifilm X-T5, 33mm f/1.4, ISO 1000, eye level, documentary veterinary photography.
 
@@ -101,7 +101,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a small red Cavapoo puppy sitting on a hardwood floor next to an open cardboard folder holding a few blank printed pages with no readable text, a small paper envelope and a pen lying beside it. Soft afternoon window light, realistic wavy fur, a sofa edge blurred behind. Canon R6, 35mm f/1.8, ISO 500, floor-level angle, candid, no people in frame.
 
-## 18. `first-year-cost-of-a-puppy`
+## 8. `first-year-cost-of-a-puppy`
 
 **cover (16:9):** Real photograph of a small cream Cavapoo puppy sitting inside an open cardboard shipping box on a living-room floor, surrounded by new toys and a folded blanket, looking up at the camera, no labels or text on the box. Warm afternoon light, realistic fur, candid. Canon R8, 35mm f/2, ISO 640, eye level with the puppy.
 
@@ -109,7 +109,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Real photograph of a freshly groomed apricot Cavapoo standing on a grey grooming table in a bright, clean grooming salon, a grooming loop around its neck, slicker brushes, a steel comb and curved scissors laid out on a towel beside it, small curls of trimmed fur on the table. Cool daylight from a side window mixed with warm overhead light. Fujifilm X-T5, 33mm f/1.4, ISO 800, eye level, realistic, no people in frame.
 
-## 19. `how-to-choose-a-puppy-from-a-litter`
+## 9. `how-to-choose-a-puppy-from-a-litter`
 
 **cover (16:9):** Real photograph of a litter of three Miniature Poodle puppies, black, silver and apricot, sitting together in a low-sided whelping box lined with a clean fleece, each looking in a different direction, one yawning. Soft diffused daylight, realistic tight curls, cosy home setting. Canon R6 II, 50mm f/1.8, ISO 800, slightly high angle, candid.
 
@@ -117,7 +117,7 @@ Same sizes and file names as above (`cover`, `1`, `2` in `public/images/blog/<sl
 
 **2 (3:2):** Close-up real photograph of a fawn French Bulldog puppy standing alert on a clean cream blanket, face toward the camera, showing clear bright eyes, clean upright bat ears and wide open nostrils, soft background. Soft window light from the side, crisp focus on the nose and eyes, realistic short coat and skin folds. Nikon Z6 II, 85mm f/1.8, ISO 400, eye level, real photograph.
 
-## 20. `how-long-can-a-puppy-be-left-alone`
+## 10. `how-long-can-a-puppy-be-left-alone`
 
 **cover (16:9):** Real photograph of an adult fawn French Bulldog asleep on its side on a sofa in a cool, shaded living room, a small pet camera on a shelf in the background with no visible branding, closed blinds letting in soft striped light. Calm afternoon mood, realistic short coat. Fujifilm X-T5, 33mm f/1.4, ISO 1000, eye level, documentary feel.
 
