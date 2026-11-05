@@ -1,7 +1,7 @@
 # PetBuddyHub — URLs to submit for indexing (Google Search Console / Bing)
-# Generated: 2026-11-04T17:20:39.060Z
+# Generated: 2026-11-05T17:31:50.988Z
 # Site: https://petbuddyhub.com
-# Total URLs: 167
+# Total URLs: 177
 # Regenerate any time with:  npm run urls
 #
 # Only indexable pages are listed. Admin, account, cart, checkout and the
@@ -108,17 +108,27 @@ https://petbuddyhub.com/puppies-for-sale/west-virginia
 https://petbuddyhub.com/puppies-for-sale/wisconsin
 https://petbuddyhub.com/puppies-for-sale/wyoming
 
-# ── Journal (14) ──
+# ── Journal (24) ──
 https://petbuddyhub.com/blog
+https://petbuddyhub.com/blog/puppy-vaccination-schedule
+https://petbuddyhub.com/blog/puppy-socialization-checklist
 https://petbuddyhub.com/blog/puppy-first-week-home
+https://petbuddyhub.com/blog/pet-insurance-for-a-new-puppy
 https://petbuddyhub.com/blog/mini-vs-toy-cavapoo
 https://petbuddyhub.com/blog/male-or-female-puppy
+https://petbuddyhub.com/blog/how-to-potty-train-a-small-breed-puppy
+https://petbuddyhub.com/blog/how-to-choose-a-puppy-from-a-litter
+https://petbuddyhub.com/blog/how-much-to-feed-a-small-breed-puppy
+https://petbuddyhub.com/blog/how-long-can-a-puppy-be-left-alone
 https://petbuddyhub.com/blog/getting-a-puppy-for-christmas
 https://petbuddyhub.com/blog/french-bulldogs-in-hot-states
 https://petbuddyhub.com/blog/french-bulldog-vs-cavapoo-vs-miniature-poodle
+https://petbuddyhub.com/blog/first-year-cost-of-a-puppy
 https://petbuddyhub.com/blog/charlotte-nc-puppy-pickup-or-delivery
 https://petbuddyhub.com/blog/buying-a-puppy-from-another-state
 https://petbuddyhub.com/blog/best-small-dog-for-seniors
+https://petbuddyhub.com/blog/best-small-dog-for-families-with-kids
+https://petbuddyhub.com/blog/best-small-dog-for-apartment-living
 https://petbuddyhub.com/blog/best-dog-for-first-time-owners
 https://petbuddyhub.com/blog/category/choosing-a-breed
 https://petbuddyhub.com/blog/category/buying-a-puppy
