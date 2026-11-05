@@ -1,4 +1,6 @@
-# Blog image prompts: 10 posts × 3 images (ultra-realistic)
+# Blog image prompts: only images not yet made (ultra-realistic)
+
+This file lists only the images still to be generated. When you save an image and run `npm run blog:images`, delete its prompt here.
 
 Written to produce images that read as real photographs: specific camera and lens, real light, candid moments, and the small imperfections real photos have. Paste each prompt as written. Each one is complete, with the realism and anatomy notes built in.
 
@@ -35,9 +37,9 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 ---
 
-## 1. `french-bulldog-vs-cavapoo-vs-miniature-poodle`
+## Batch 1: in-article images for the first 10 posts (covers already done)
 
-**cover (16:9):** Candid lifestyle photograph of three small dogs on a cream wool rug in a sunlit living room: a fawn French Bulldog with upright bat ears sitting square to the camera, an apricot Cavapoo with a soft wavy coat lying down, and a black Miniature Poodle in a short even puppy cut standing slightly behind. Late-afternoon window light from the left, soft natural shadows, a few dog hairs on the rug, a linen sofa edge and a houseplant softly out of focus, the dogs not perfectly posed, one glancing away. Shot on a Sony A7 IV, 35mm f/2, ISO 400, eye level at dog height, shallow depth of field, true-to-life colour, subtle film grain, real photograph.
+## 1. `french-bulldog-vs-cavapoo-vs-miniature-poodle`
 
 **1 (3:2):** Real photograph of the same three small dogs sharing a light grey linen sofa on a quiet afternoon: the Cavapoo curled asleep on a cushion, the French Bulldog sitting upright looking out of frame, the Miniature Poodle lying with its chin on the armrest. Slightly rumpled throw blanket, soft overcast light from a large window, natural shadows. Canon R6, 50mm f/1.8, ISO 640, candid, unposed, realistic fur texture with individual hairs visible, muted natural colour.
 
@@ -45,15 +47,11 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 ## 2. `mini-vs-toy-cavapoo`
 
-**cover (16:9):** Real photograph of two Cavapoos side by side on a honey-coloured oak floor in a bright room, clearly different sizes: a small toy-size Cavapoo (about 10 lb) and a larger mini-size Cavapoo (about 20 lb), both with soft wavy red-apricot coats and long feathered ears, the small one leaning slightly toward the larger one. Morning sunlight streaming across the floor with long soft shadows and dust in the light, a woven basket in the background. Nikon Z6 II, 35mm f/1.8, ISO 320, low angle at floor level, shallow depth of field, natural colour, real photograph.
-
 **1 (3:2):** Eye-level photograph at floor height of a toy Cavapoo and a mini Cavapoo sitting next to each other on a pale wooden floor against a plain warm-white wall, the size difference obvious, both looking up at someone off camera. Soft diffused window light, slight unevenness on the wall, a stray toy at the edge of frame. Sony A7C, 55mm f/1.8, ISO 500, crisp focus on the eyes, realistic coat texture, candid.
 
 **2 (3:2):** Real photograph of a mini Cavapoo trotting on a leaf-covered woodland trail in early autumn beside a person's brown walking boots and the lower part of their jeans, the lead slack, ears bouncing mid-stride, damp earth and fallen leaves, low golden morning sun through the trees with soft haze. Canon R8, 85mm f/2, 1/1000s, ISO 400, slight motion blur on one paw, natural colour grading, documentary feel.
 
 ## 3. `getting-a-puppy-for-christmas`
-
-**cover (16:9):** Real photograph of a cosy living room at Christmas: a small fluffy puppy on a cream knit blanket curiously sniffing a wrapped gift with brown paper and twine, a real fir tree with warm white lights softly out of focus behind, a few needles on the floor, a mug on a side table. Warm evening lamplight mixed with the tree lights, natural shadows, no staged perfection. Sony A7 IV, 35mm f/1.4, ISO 1600, shallow depth of field with soft bokeh from the tree lights, subtle grain, realistic.
 
 **1 (3:2):** Candid photograph of a family of four, two parents and two children of about 7 and 10, sitting cross-legged on a living-room rug near a decorated Christmas tree, quietly watching a small puppy explore a folded blanket in front of them. The children are leaning forward but not touching it, and the parents are smiling. Real-world clutter: a pair of slippers, an opened card. Warm lamp light and daylight from a window. Canon R6 II, 28mm f/2, ISO 1250, natural expressions, real skin texture, unposed, documentary family photography.
 
@@ -63,15 +61,11 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 No people in this post's images. The setting carries the later-life feel.
 
-**cover (16:9):** A small curly-coated dog with a soft apricot coat sitting alone on a weathered wooden garden bench in a quiet backyard in soft early-morning light, a folded wool cardigan and a pair of reading glasses resting on the bench beside it, a ceramic mug on the armrest, dew on the grass, a flower border and a picket fence softly out of focus. Nikon Z7 II, 50mm f/1.8, ISO 320. No people, no hands.
-
 **1 (3:2):** A small curly-coated dog curled up asleep on a well-worn floral armchair by a window, an open paperback face-down on the armrest beside reading glasses, a cup of tea with a wisp of steam on a side table, a knitted throw over the chair back. Soft overcast side light. Sony A7 III, 35mm f/1.8, ISO 800. No people, no hands.
 
 **2 (3:2):** A small curly-coated dog on a loose red lead sitting patiently on the front porch of a quiet suburban house in early morning, waiting for a walk, the lead trailing toward the open front door, a walking cane and a flat cap on a hook by the door, potted plants on the steps, a tree-lined street blurred behind. Canon R6, 85mm f/2, ISO 400. No people, no hands.
 
 ## 5. `best-dog-for-first-time-owners`
-
-**cover (16:9):** Candid photograph of a young couple in their late twenties kneeling on the floor of a bright, modern apartment, laughing as a small fluffy puppy runs toward them mid-stride, ears flying. A few toys scattered on the floor, a monstera plant and a sofa in soft focus, big windows with daylight. Sony A7 IV, 24mm f/1.8, 1/800s, ISO 500, slight motion in the puppy's paws, natural genuine expressions, real skin texture, lifestyle photography.
 
 **1 (3:2):** Real photograph of the same couple sitting on the apartment floor, one holding a small training treat between their fingers, a small puppy sitting attentively in front of them looking up at the treat, the other partner smiling and watching. Soft daylight, a puppy pen partly visible at the edge of frame. Canon R8, 35mm f/1.8, ISO 640, candid, natural colour, unposed.
 
@@ -79,15 +73,11 @@ No people in this post's images. The setting carries the later-life feel.
 
 ## 6. `buying-a-puppy-from-another-state`
 
-**cover (16:9):** Real photograph of a family, a mother, a father and a girl of about nine, squeezed together on a sofa smiling at a tablet held between them, the screen glow lighting their faces and showing a soft, out-of-focus image of a puppy. A cosy living room in the evening with lamplight and a throw blanket. Sony A7 IV, 35mm f/1.8, ISO 1600, focus on the family's faces, natural expressions, real skin texture, candid lifestyle photography.
-
 **1 (3:2):** Over-the-shoulder photograph of a woman holding a tablet on a live video call. The screen shows, slightly soft, an adult dog lying on a blanket with a small puppy beside her in a home setting. The woman's smiling profile is partly visible at the edge of frame. Natural daylight, a kitchen table with a coffee mug in the foreground. Canon R6, 50mm f/1.8, ISO 500, realistic screen reflection, candid.
 
 **2 (3:2):** Real photograph of a small puppy asleep inside a soft-sided mesh travel carrier on a car's back seat, a person's hand resting gently on top of the carrier, a seatbelt threaded through the carrier handle, soft daylight through the side window and the passing scenery blurred. Nikon Z6, 35mm f/2, ISO 800, natural colour, documentary feel, realistic fabric and fur texture.
 
 ## 7. `charlotte-nc-puppy-pickup-or-delivery`
-
-**cover (16:9):** Real photograph of a quiet North Carolina suburban front yard with tall loblolly pines and a brick ranch-style house, soft golden-hour light, a young family crouching on the lawn as a small puppy walks toward them across the grass, pine needles and a few leaves on the lawn. Sony A7 IV, 35mm f/2, ISO 320, low angle, warm natural light, true-to-life colour, candid documentary style, real photograph.
 
 **1 (3:2):** Close, eye-level photograph of a mother and son of about eight crouching on a green lawn, hands held out low and palms up, as a small puppy walks toward them cautiously, tail up. Soft late-afternoon light, a garden hose and flower bed in the background. Canon R6 II, 85mm f/1.8, ISO 400, shallow depth of field, natural expressions, real photograph.
 
@@ -95,23 +85,17 @@ No people in this post's images. The setting carries the later-life feel.
 
 ## 8. `french-bulldogs-in-hot-states`
 
-**cover (16:9):** Real photograph of an adult fawn French Bulldog lying stretched out flat on its belly on cool terracotta floor tiles in a shaded, air-conditioned room, back legs splayed behind ("frog pose"), relaxed. Bright sunlight and a palm tree visible through a glass door in the background, overexposed outside and cool inside. Sony A7 III, 35mm f/1.8, ISO 640, floor-level angle, natural colour, realistic short coat and skin folds, candid.
-
 **1 (3:2):** Real photograph of a brindle French Bulldog lying on a blue gel cooling mat on a tiled floor next to a stainless-steel water bowl with a few drops on the tile, a ceiling-fan shadow on the floor, soft diffused light from blinds. Canon R8, 50mm f/1.8, ISO 800, shallow depth of field, realistic texture, true-to-life colour.
 
 **2 (3:2):** Real photograph on a shaded sidewalk at early morning in a Florida neighbourhood: a person's hands pouring water from a stainless travel bottle into a collapsible silicone bowl as a fawn French Bulldog on a harness drinks, droplets in mid-air, palm trees and a pastel house softly blurred behind, low warm sun and long shadows. Nikon Z6 II, 50mm f/2, 1/1000s, ISO 400, natural colour, documentary feel.
 
 ## 9. `male-or-female-puppy`
 
-**cover (16:9):** Real photograph of two Cavapoo puppies from the same litter sitting side by side on a light wool rug, showing different personalities: one bold, sitting tall and looking straight into the camera, the other shy, leaning back slightly and looking away. Soft window light, a toy between them. Sony A7 IV, 50mm f/1.8, ISO 500, floor-level angle, shallow depth of field, realistic fluffy puppy coats, candid.
-
 **1 (3:2):** Action photograph of two small puppies playing tug-of-war with a knotted cotton rope toy on a soft rug, both mid-pull with paws braced and ears flying, slight motion blur, natural daylight. Canon R6 II, 35mm f/2, 1/800s, ISO 640, playful, real photograph, realistic fur and paws.
 
 **2 (3:2):** Real photograph of an adult curly-coated Miniature Poodle and an adult French Bulldog curled up together on a round grey dog bed in a corner of a living room, the Frenchie's head resting on the Poodle's back, both relaxed and half asleep, warm late-afternoon light. Fujifilm X-T5, 33mm f/1.4, ISO 800, natural colour, candid, realistic texture.
 
 ## 10. `puppy-first-week-home`
-
-**cover (16:9):** Real photograph of a small fluffy puppy peeking out of an open wire crate lined with a soft fleece blanket, beside a playpen with a few chew toys and a water bowl, in a bright tidy living room in the morning. Soft window light, a puppy pad slightly crumpled on the floor, the room lived-in. Sony A7 IV, 35mm f/1.8, ISO 500, floor-level angle, shallow depth of field, true-to-life colour, candid.
 
 **1 (3:2):** Real photograph at night of a small puppy asleep curled on a fleece blanket inside a covered crate placed right beside a bed, the edge of the duvet and a person's hand resting near the crate door, warm light from a bedside lamp, the rest of the room dark. Canon R6, 35mm f/1.4, ISO 3200, natural grain, soft shadows, peaceful, realistic.
 
