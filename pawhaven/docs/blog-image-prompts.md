@@ -41,7 +41,7 @@ Export at about 80% JPEG quality, **under about 400 KB** each (squoosh.app helps
 
 ## 1. `french-bulldog-vs-cavapoo-vs-miniature-poodle`
 
-**1 (3:2):** Real photograph of the same three small dogs sharing a light grey linen sofa on a quiet afternoon: the Cavapoo curled asleep on a cushion, the French Bulldog sitting upright looking out of frame, the Miniature Poodle lying with its chin on the armrest. Slightly rumpled throw blanket, soft overcast light from a large window, natural shadows. Canon R6, 50mm f/1.8, ISO 640, candid, unposed, realistic fur texture with individual hairs visible, muted natural colour.
+**1 (3:2):** Real photograph of three small dogs, a fawn French Bulldog, an apricot Cavapoo and a black Miniature Poodle in a short puppy cut, sharing a light grey linen sofa on a quiet afternoon: the Cavapoo curled asleep on a cushion, the French Bulldog sitting upright looking out of frame, the Miniature Poodle lying with its chin on the armrest. Slightly rumpled throw blanket, soft overcast light from a large window, natural shadows. Canon R6, 50mm f/1.8, ISO 640, candid, unposed, realistic fur texture with individual hairs visible, muted natural colour.
 
 **2 (3:2):** Documentary-style photograph inside a small, clean grooming salon: a groomer's hands holding curved scissors, trimming around the eyes of a curly-coated small dog standing calmly on a grey grooming table with a grooming loop. Loose curls of fur on the table, a wall of brushes and spray bottles blurred behind, cool daylight from a side window mixed with warm overhead light. Fujifilm X-T5, 33mm f/1.4, ISO 800, natural skin texture on the hands, realistic, slight motion in the scissors.
 
@@ -67,7 +67,7 @@ No people in this post's images. The setting carries the later-life feel.
 
 ## 5. `best-dog-for-first-time-owners`
 
-**1 (3:2):** Real photograph of the same couple sitting on the apartment floor, one holding a small training treat between their fingers, a small puppy sitting attentively in front of them looking up at the treat, the other partner smiling and watching. Soft daylight, a puppy pen partly visible at the edge of frame. Canon R8, 35mm f/1.8, ISO 640, candid, natural colour, unposed.
+**1 (3:2):** Real photograph of a young couple sitting on the floor of a bright apartment, one holding a small training treat between their fingers, a small puppy sitting attentively in front of them looking up at the treat, the other partner smiling and watching. Soft daylight, a puppy pen partly visible at the edge of frame. Canon R8, 35mm f/1.8, ISO 640, candid, natural colour, unposed.
 
 **2 (3:2):** Close-up photograph in a home kitchen of a small puppy sitting on a tiled floor looking up intently at a person's hand holding a tiny training treat at the top of the frame, the focus sharp on the puppy's eyes and nose and the hand slightly soft. Natural window light, a cabinet and a water bowl blurred behind. Fujifilm X-S20, 56mm f/1.2, ISO 800, very shallow depth of field, realistic fur detail, real photograph.
 
