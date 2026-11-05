@@ -24,7 +24,7 @@ Choose a Poodle if you'd enjoy training as a hobby, or if you need a very low-sh
 
 ## French Bulldog: the easiest daily routine, the most to watch
 
-A Frenchie is the lowest-effort dog of the three day to day. They need short walks, almost no grooming and they rarely bark. They're a superb apartment dog. What first-time owners don't always expect is the **health management**: keeping them lean, never letting them overheat, cleaning facial folds and budgeting for higher vet costs. A Frenchie is a great first dog for someone organised who has read up. Start with our [BOAS guide](/guides/french-bulldog-breathing-problems-boas).
+A Frenchie is the lowest-effort dog of the three day to day. They need short walks, almost no grooming and they rarely bark. They're a superb apartment dog, as our [apartment dog comparison](/blog/best-small-dog-for-apartment-living) explains. What first-time owners don't always expect is the **health management**: keeping them lean, never letting them overheat, cleaning facial folds and budgeting for higher vet costs. A Frenchie is a great first dog for someone organised who has read up. Start with our [BOAS guide](/guides/french-bulldog-breathing-problems-boas).
 
 [[image n="2" alt="A puppy sitting attentively in front of a person holding a training treat in a kitchen" caption="Short, daily training sessions work better than long weekend ones."]]
 
@@ -34,7 +34,7 @@ A Frenchie is the lowest-effort dog of the three day to day. They need short wal
 
 **2. Socialisation has a deadline.** Between about 3 and 14 weeks, puppies form their view of what's normal. Calm, positive exposure to people, sounds, car rides and surfaces in that window pays off for life.
 
-**3. Vet costs arrive early.** Expect a vaccine visit every 3–4 weeks until about 16 weeks. Get insurance before or on the day the puppy comes home, because conditions that appear before cover starts are excluded.
+**3. Vet costs arrive early.** Expect a vaccine visit every 3–4 weeks until about 16 weeks. Get insurance before or on the day the puppy comes home, because conditions that appear before cover starts are excluded. Our [pet insurance guide](/blog/pet-insurance-for-a-new-puppy) explains what to check, and our [first-year cost guide](/blog/first-year-cost-of-a-puppy) budgets the whole year.
 
 **4. Time alone has to be taught.** Start with a few minutes in the crate while you're in the next room, and build up. Puppies left alone too long too soon are the ones that develop separation anxiety.
 

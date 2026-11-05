@@ -33,11 +33,11 @@ Feed meals in the crate with the door open. Toss treats in. Let the puppy nap in
 
 ## Day 4: Vet visit and gentle handling
 
-Take your paperwork to the first vet check: the vaccination record, deworming record and microchip details. At home, start **handling practice**: touch the paws, look in the ears, lift the lip, a few seconds at a time with a treat. For Cavapoos and Poodles, add a few strokes of a soft brush. You're building the calm that makes grooming and vet visits easy for life.
+Take your paperwork to the first vet check: the vaccination record, deworming record and microchip details. At home, start **handling practice**: touch the paws, look in the ears, lift the lip, a few seconds at a time with a treat. For Cavapoos and Poodles, add a few strokes of a soft brush. You're building the calm that makes grooming and vet visits easy for life. Our [puppy vaccination schedule](/blog/puppy-vaccination-schedule) shows which shots come next.
 
 ## Day 5: First short alone-time
 
-Leave the puppy in its pen with a chew while you're in another room for **two to five minutes**, then come back calmly. Repeat a few times. Building time alone gradually from the first week is the single best protection against separation anxiety, which Cavapoos and Poodles are prone to.
+Leave the puppy in its pen with a chew while you're in another room for **two to five minutes**, then come back calmly. Repeat a few times. Building time alone gradually from the first week is the single best protection against separation anxiety, which Cavapoos and Poodles are prone to. Our guide to [how long a puppy can be left alone](/blog/how-long-can-a-puppy-be-left-alone) explains how to build up from here.
 
 ## Day 6: The world, carefully
 

@@ -10,7 +10,7 @@ Buying a puppy you've only seen on a screen feels like a leap. Most of the famil
 
 ## Week 1: Looking, and asking hard questions
 
-Start with the breed, not the puppy. Our [side-by-side comparison](/blog/french-bulldog-vs-cavapoo-vs-miniature-poodle) helps if you're undecided. Once you've found a puppy you like, **request its information pack.** Ours includes both parents' health results, the contract and the delivery options, so you can read everything before talking money.
+Start with the breed, not the puppy. Our [side-by-side comparison](/blog/french-bulldog-vs-cavapoo-vs-miniature-poodle) helps if you're undecided. Once you've found a puppy you like, **request its information pack.** Ours includes both parents' health results, the contract and the delivery options, so you can read everything before talking money. Our guide to [choosing a puppy from a litter](/blog/how-to-choose-a-puppy-from-a-litter) explains what to look for in each puppy.
 
 This is the moment to ask the questions in our [questions to ask a breeder](/guides/questions-to-ask-a-dog-breeder) guide. A good breeder answers them easily. A breeder who goes vague on health testing or won't name the parents is telling you something.
 
@@ -33,7 +33,7 @@ Our [scam guide](/guides/how-to-avoid-puppy-scams) explains why the payment step
 
 ## Weeks 2–6: Waiting, and getting ready
 
-Puppies go home at 8 weeks at the earliest. In the meantime, ask for photo and video updates. You'll see the puppy grow, and it's another check that the puppy is real and is the one you reserved. Use the time to set up the house with our [new puppy checklist](/guides/bringing-home-a-new-puppy-checklist), book a vet appointment for the first week, and arrange pet insurance to start on collection day.
+Puppies go home at 8 weeks at the earliest. In the meantime, ask for photo and video updates. You'll see the puppy grow, and it's another check that the puppy is real and is the one you reserved. Use the time to set up the house with our [new puppy checklist](/guides/bringing-home-a-new-puppy-checklist), book a vet appointment for the first week, and arrange [pet insurance](/blog/pet-insurance-for-a-new-puppy) to start on collection day.
 
 ## Go-home week: How the puppy reaches you
 
