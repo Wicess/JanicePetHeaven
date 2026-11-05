@@ -2,6 +2,12 @@
   "best-dog-for-first-time-owners": {
     "cover": "cover.webp"
   },
+  "best-small-dog-for-apartment-living": {
+    "cover": "cover.webp"
+  },
+  "best-small-dog-for-families-with-kids": {
+    "cover": "cover.webp"
+  },
   "best-small-dog-for-seniors": {
     "cover": "cover.webp"
   },
@@ -9,6 +15,9 @@
     "cover": "cover.webp"
   },
   "charlotte-nc-puppy-pickup-or-delivery": {
+    "cover": "cover.webp"
+  },
+  "first-year-cost-of-a-puppy": {
     "cover": "cover.webp"
   },
   "french-bulldog-vs-cavapoo-vs-miniature-poodle": {
@@ -20,13 +29,34 @@
   "getting-a-puppy-for-christmas": {
     "cover": "cover.webp"
   },
+  "how-long-can-a-puppy-be-left-alone": {
+    "cover": "cover.webp"
+  },
+  "how-much-to-feed-a-small-breed-puppy": {
+    "cover": "cover.webp"
+  },
+  "how-to-choose-a-puppy-from-a-litter": {
+    "cover": "cover.webp"
+  },
+  "how-to-potty-train-a-small-breed-puppy": {
+    "cover": "cover.webp"
+  },
   "male-or-female-puppy": {
     "cover": "cover.webp"
   },
   "mini-vs-toy-cavapoo": {
     "cover": "cover.webp"
   },
+  "pet-insurance-for-a-new-puppy": {
+    "cover": "cover.webp"
+  },
   "puppy-first-week-home": {
+    "cover": "cover.webp"
+  },
+  "puppy-socialization-checklist": {
+    "cover": "cover.webp"
+  },
+  "puppy-vaccination-schedule": {
     "cover": "cover.webp"
   }
 }
