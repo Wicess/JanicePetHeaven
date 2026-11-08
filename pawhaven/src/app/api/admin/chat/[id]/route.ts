@@ -8,6 +8,7 @@ import {
   postMessage,
   refreshThreadSummary,
 } from "@/lib/chat/core";
+import { emailReplyIfAway } from "@/lib/chat/contact-thread";
 import { requireChatAdmin } from "@/lib/chat/admin-guard";
 import { pingThread } from "@/lib/chat/live-topic";
 import { cleanBody } from "@/lib/chat/rules";
@@ -167,7 +168,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           body,
           authorName: user.name || user.email,
         });
-        return NextResponse.json({ ok: true, message: forAdmin(message) });
+        // Not in the chat right now (a contact-form sender, or a visitor who
+        // left): the reply goes to their email as well.
+        const emailed = await emailReplyIfAway(thread, body);
+        return NextResponse.json({ ok: true, message: forAdmin(message), emailed });
       }
 
       case "close":

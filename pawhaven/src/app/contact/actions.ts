@@ -7,6 +7,8 @@ import { guardFormSubmission } from "@/lib/security";
 import { sendEmail } from "@/lib/email";
 import { notify, firstName, maskEmail } from "@/lib/notify";
 import { KENNEL } from "@/lib/kennel";
+import { postContactToChat } from "@/lib/chat/contact-thread";
+import { clientIp } from "@/lib/chat/core";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import {
   contactAcknowledgementEmail,
@@ -64,6 +66,22 @@ export async function submitContact(
     },
   });
 
+  /* Into the live-chat inbox too, so the team can answer from Admin → Messages.
+     Best effort: the message is already saved above. */
+  let threadId: string | null = null;
+  try {
+    threadId = await postContactToChat({
+      name: data.name,
+      email,
+      phone: data.phone || null,
+      subject: data.subject || null,
+      body: data.body,
+      ip: await clientIp(),
+    });
+  } catch (err) {
+    console.error("[contact] could not post to the chat inbox", err);
+  }
+
   // Phone alert, like enquiries and orders. The email is masked: ntfy topics are
   // public to anyone who knows the name.
   notify({
@@ -73,7 +91,9 @@ export async function submitContact(
     message: `${firstName(data.name)} · ${maskEmail(email)}`,
     tags: ["envelope"],
     priority: 5,
-    path: "/admin",
+    path: threadId
+      ? `/admin/messages?thread=${encodeURIComponent(threadId)}`
+      : "/admin/messages",
   });
 
   /* The message is stored above, so the send is best-effort from here on. A
