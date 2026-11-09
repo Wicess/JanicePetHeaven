@@ -23,7 +23,7 @@ export type SendResult =
 
 /**
  * KENNEL.fromEmail is stored in the RFC 5322 form Resend accepted
- * (`PetBuddyHub <puppies@petbuddyhub.com>`). Brevo wants the parts separately, so
+ * (`PetBuddyHub <contact@petbuddyhub.com>`). Brevo wants the parts separately, so
  * split it here rather than making every config site remember the difference.
  * A bare address is fine too — the kennel name is then used as the label.
  */

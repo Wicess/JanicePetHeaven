@@ -157,9 +157,11 @@ export const KENNEL = {
    */
   publishPrices: true,
 
-  // Enquiries land here; the buyer is copied on their own pack.
-  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "puppies@petbuddyhub.com",
-  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <puppies@petbuddyhub.com>",
+  // Enquiries land here; the buyer is copied on their own pack. contact@ is
+  // the real Hostinger mailbox: puppies@ never existed and hard-bounced
+  // (Brevo blocked it on 2026-10-19), so every alert to it was lost.
+  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@petbuddyhub.com",
+  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <contact@petbuddyhub.com>",
   fraudEmail: "fraud@petbuddyhub.com",
 
   /**
