@@ -11,12 +11,14 @@ import {
   CheckCheck,
   ImagePlus,
   Inbox,
+  Mail,
   MessageCircle,
   Pencil,
   RotateCcw,
   Search,
   SendHorizontal,
   Trash2,
+  UserRound,
   X,
 } from "lucide-react";
 import { AttachmentViewer, type ViewerItem } from "@/components/chat/attachment-viewer";
@@ -80,8 +82,19 @@ interface Profile {
   customerLastSeenAt: string | null;
   hasIp: boolean;
   blocked: boolean;
+  customer?: CustomerDetails | null;
   enquiries?: { id: string; pet: string; handled: boolean; createdAt: string }[];
   orders?: { number: string; status: string; totalCents: number; createdAt: string }[];
+}
+
+interface CustomerDetails {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  hasOrder: boolean;
 }
 
 const FALLBACK_MS = 20_000;
@@ -96,6 +109,16 @@ function relative(iso: string): string {
   const d = Math.round(h / 24);
   if (d < 7) return `${d}d`;
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/** "City, State" (or whichever is known); country only when it is not the US. */
+function locationLine(c: CustomerDetails | null | undefined): string | null {
+  if (!c) return null;
+  const place = [c.city, c.state].filter(Boolean).join(", ");
+  const parts = [place];
+  if (c.country && !/^(US|USA|United States)$/i.test(c.country)) parts.push(c.country);
+  const line = parts.filter(Boolean).join(" · ");
+  return line || null;
 }
 
 function stamp(iso: string): string {
@@ -127,6 +150,7 @@ export function ChatInbox() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showCustomer, setShowCustomer] = useState(false);
   const [viewing, setViewing] = useState<ViewerItem | null>(null);
   const closeViewer = useCallback(() => setViewing(null), []);
 
@@ -239,6 +263,7 @@ export function ChatInbox() {
     setMessages([]);
     setProfile(null);
     setEditingId(null);
+    setShowCustomer(false);
     setDraft("");
     const url = new URL(window.location.href);
     if (selectedId) url.searchParams.set("thread", selectedId);
@@ -372,6 +397,16 @@ export function ChatInbox() {
     if (!window.confirm("Remove this message from the conversation? The customer will no longer see it.")) return;
     const result = await act({ action: "delete", messageId: id });
     if (result) setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, deleted: true, body: "", attachment: null } : m)));
+  }
+
+  async function emailMessage(id: string) {
+    const to = profile?.email;
+    if (!to) {
+      setNotice("Add an email to this conversation first.");
+      return;
+    }
+    const result = await act({ action: "email-message", messageId: id });
+    if (result) setNotice(`Emailed to ${to}`);
   }
 
   async function toggleOpen() {
@@ -590,6 +625,20 @@ export function ChatInbox() {
               </div>
               <button
                 type="button"
+                onClick={() => setShowCustomer((v) => !v)}
+                disabled={!profile}
+                aria-pressed={showCustomer}
+                aria-label={showCustomer ? "Hide customer details" : "Show customer details"}
+                title="Customer details"
+                className={cn(
+                  "grid size-10 place-items-center rounded-full hover:bg-ink/5 disabled:opacity-40",
+                  showCustomer ? "bg-ink/5 text-ink" : "text-ink-soft",
+                )}
+              >
+                <UserRound className="size-[18px]" aria-hidden />
+              </button>
+              <button
+                type="button"
                 onClick={() => void toggleOpen()}
                 disabled={!profile}
                 aria-label={profile?.isOpen === false ? "Reopen conversation" : "Close conversation"}
@@ -622,12 +671,16 @@ export function ChatInbox() {
               </button>
             </header>
 
-            {profile ? (
-              <details className="group shrink-0 border-b border-ink/10 bg-cream-50 px-4 py-2 text-sm">
-                <summary className="cursor-pointer select-none py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                  Customer details
-                </summary>
-                <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 pb-2 pt-1 text-[13px]">
+            {profile && showCustomer ? (
+              <div className="shrink-0 border-b border-ink/10 bg-cream-50 px-4 py-3 text-sm">
+                <p className="pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Customer details</p>
+                <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-[13px]">
+                  {profile.customer?.name ? (
+                    <>
+                      <dt className="text-ink-muted">Name</dt>
+                      <dd className="truncate font-medium">{profile.customer.name}</dd>
+                    </>
+                  ) : null}
                   <dt className="text-ink-muted">Email</dt>
                   <dd className="truncate">
                     {profile.email ? (
@@ -638,6 +691,22 @@ export function ChatInbox() {
                       "Not given"
                     )}
                   </dd>
+                  <dt className="text-ink-muted">Phone</dt>
+                  <dd className="truncate">
+                    {profile.customer?.hasOrder ? (
+                      profile.customer.phone ? (
+                        <a className="text-teal underline underline-offset-4" href={`tel:${profile.customer.phone}`}>
+                          {profile.customer.phone}
+                        </a>
+                      ) : (
+                        <span className="text-ink-muted">Not on file</span>
+                      )
+                    ) : (
+                      <span className="text-ink-muted">Appears once they place an order</span>
+                    )}
+                  </dd>
+                  <dt className="text-ink-muted">Location</dt>
+                  <dd className="truncate">{locationLine(profile.customer) ?? <span className="text-ink-muted">Unknown</span>}</dd>
                   <dt className="text-ink-muted">First message</dt>
                   <dd>{stamp(profile.firstSeen)}</dd>
                   {profile.enquiries?.length ? (
@@ -675,7 +744,7 @@ export function ChatInbox() {
                     </>
                   ) : null}
                 </dl>
-              </details>
+              </div>
             ) : null}
 
             {notice ? (
@@ -700,6 +769,8 @@ export function ChatInbox() {
                       inputRef.current?.focus();
                     }}
                     onRemove={(id) => void removeMessage(id)}
+                    onEmail={(id) => void emailMessage(id)}
+                    canEmail={Boolean(profile?.email)}
                   />
                 ))
               )}
@@ -790,12 +861,16 @@ function AdminBubble({
   onOpen,
   onEdit,
   onRemove,
+  onEmail,
+  canEmail,
 }: {
   m: AdminMessage;
   threadId: string;
   onOpen: (item: ViewerItem) => void;
   onEdit: (m: AdminMessage) => void;
   onRemove: (id: string) => void;
+  onEmail: (id: string) => void;
+  canEmail: boolean;
 }) {
   if (m.sender === "SYSTEM") {
     return (
@@ -869,6 +944,18 @@ function AdminBubble({
               ) : null}
               {canChange ? (
                 <span className="ml-1 flex gap-0.5 opacity-100 transition md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                  {m.body ? (
+                    <button
+                      type="button"
+                      onClick={() => onEmail(m.id)}
+                      disabled={!canEmail}
+                      aria-label="Send this message to the customer's email"
+                      title={canEmail ? "Send to email" : "No email on this conversation"}
+                      className="grid size-7 place-items-center rounded-full hover:bg-ink/5 disabled:opacity-40"
+                    >
+                      <Mail className="size-3" aria-hidden />
+                    </button>
+                  ) : null}
                   {m.body ? (
                     <button
                       type="button"

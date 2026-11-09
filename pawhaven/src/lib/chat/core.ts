@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
+import { DELIVERY_STATES } from "@/lib/locations";
 import { clientIpFrom } from "@/lib/chat/client-ip";
 import { pingStaff, pingThread } from "@/lib/chat/live-topic";
 import { deleteChatObject } from "@/lib/chat/storage";
@@ -312,6 +313,87 @@ export async function deleteThreads(ids: readonly string[], actorId: string): Pr
   const failed = results.filter((r) => r.status === "rejected").length;
   if (failed > 0) console.warn(`[chat] ${failed} of ${keys.length} chat photo(s) not removed from storage`);
   return found.length;
+}
+
+/** A 2-letter US state code → its full name; anything else is returned as-is. */
+function fullStateName(value: string | null | undefined): string | null {
+  const v = value?.trim();
+  if (!v) return null;
+  if (/^[A-Za-z]{2}$/.test(v)) {
+    const match = DELIVERY_STATES.find((s) => s.abbr === v.toUpperCase());
+    if (match) return match.name;
+  }
+  return v;
+}
+
+export interface ChatCustomerDetails {
+  readonly name: string | null;
+  readonly email: string | null;
+  readonly phone: string | null;
+  readonly city: string | null;
+  readonly state: string | null;
+  readonly country: string | null;
+  /** Whether a matching order exists — gates name and phone in the card. */
+  readonly hasOrder: boolean;
+}
+
+/**
+ * The person behind a thread, assembled for the admin header card.
+ *
+ * Only ever called on a FULL thread load (never the ?since= polls), because it
+ * runs a couple of extra reads. Email and location always surface when known:
+ * the email is the one stored on the thread, the location is the visitor's own
+ * geo (recorded per chat cookie on the Visitor row). Name and phone are only
+ * shown once the person has actually ordered — resolved from their latest order
+ * by the email they gave — so until then the card promises the phone appears
+ * after a first order rather than leaving an empty row. Matching an order on a
+ * typed email is fine HERE: it only shows the team what they already handle, it
+ * never grants access to the conversation (that is the chat cookie alone).
+ */
+export async function getChatCustomerDetails(thread: {
+  readonly email: string | null;
+  readonly visitorId: string | null;
+}): Promise<ChatCustomerDetails> {
+  const [visitor, order] = await Promise.all([
+    thread.visitorId
+      ? db.visitor.findUnique({
+          where: { visitorId: thread.visitorId },
+          select: { country: true, region: true, city: true },
+        })
+      : Promise.resolve(null),
+    thread.email
+      ? db.order.findFirst({
+          where: { email: { equals: thread.email, mode: "insensitive" } },
+          orderBy: { createdAt: "desc" },
+          select: {
+            shippingName: true,
+            shippingCity: true,
+            shippingState: true,
+            shippingCountry: true,
+            // The order itself stores no phone; the only one tied to a purchase
+            // is the buyer's account, set only when they signed in.
+            user: { select: { name: true, phone: true } },
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const hasOrder = Boolean(order);
+  // Location is the visitor's own geo, with the order's shipping place as a
+  // fallback for threads with no geo row (e.g. a contact-form thread).
+  const city = visitor?.city ?? order?.shippingCity ?? null;
+  const state = fullStateName(visitor?.region ?? order?.shippingState);
+  const country = visitor?.country ?? order?.shippingCountry ?? null;
+
+  return {
+    name: hasOrder ? (order?.shippingName ?? order?.user?.name ?? null) : null,
+    email: thread.email,
+    phone: hasOrder ? (order?.user?.phone ?? null) : null,
+    city,
+    state,
+    country,
+    hasOrder,
+  };
 }
 
 /**

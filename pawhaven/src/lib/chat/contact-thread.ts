@@ -145,3 +145,45 @@ export async function emailReplyIfAway(thread: {
     return false;
   }
 }
+
+/**
+ * Email ONE team message to the customer, on demand.
+ *
+ * Unlike emailReplyIfAway this ignores presence and the away window: it fires
+ * because the operator picked a reply they had already sent in the chat and
+ * asked to forward it to the address on the thread. Returns whether the mail
+ * provider accepted it, so the caller can tell the operator it actually went.
+ */
+export async function emailChatMessageToCustomer(input: {
+  readonly to: string;
+  readonly body: string;
+  readonly customerName?: string | null;
+}): Promise<boolean> {
+  const site = KENNEL.siteUrl.replace(/\/$/, "");
+  const first = input.customerName?.trim().split(/\s+/)[0] || "there";
+  const html = renderEmail({
+    preheader: input.body.slice(0, 120),
+    heading: `Hi ${escapeHtml(first)}, a note from ${escapeHtml(KENNEL.name)}.`,
+    bodyHtml: `
+      <p style="margin:0 0 18px;white-space:normal">${escapeHtml(input.body).replace(/\r\n|\r|\n/g, "<br>")}</p>
+      <p style="margin:0;font-size:13px;color:#5C5A53">
+        Reply to this email, or carry on in the chat on ${escapeHtml(KENNEL.domain)}.
+      </p>`,
+    button: { label: `Open ${KENNEL.name}`, href: site },
+  });
+  const text = `Hi ${first},\n\n${input.body}\n\nReply to this email, or carry on in the chat on ${KENNEL.domain}.\n\n${KENNEL.name}\n${site}`;
+
+  try {
+    const res = await sendEmail({
+      to: input.to,
+      subject: `A message from ${KENNEL.name}`,
+      html,
+      text,
+      replyTo: KENNEL.inboxEmail,
+    });
+    return res.sent;
+  } catch (err) {
+    console.error("[chat] message email failed", err);
+    return false;
+  }
+}

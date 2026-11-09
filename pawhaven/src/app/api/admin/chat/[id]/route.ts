@@ -3,12 +3,13 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import {
   deleteThreads,
+  getChatCustomerDetails,
   isChatUnavailable,
   markRead,
   postMessage,
   refreshThreadSummary,
 } from "@/lib/chat/core";
-import { emailReplyIfAway } from "@/lib/chat/contact-thread";
+import { emailChatMessageToCustomer, emailReplyIfAway } from "@/lib/chat/contact-thread";
 import { requireChatAdmin } from "@/lib/chat/admin-guard";
 import { pingThread } from "@/lib/chat/live-topic";
 import { cleanBody } from "@/lib/chat/rules";
@@ -41,7 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const sinceDate = sinceRaw ? new Date(sinceRaw) : null;
     const since = sinceDate && !Number.isNaN(sinceDate.getTime()) ? sinceDate : null;
 
-    const [rows, enquiries, orders, blocked] = await Promise.all([
+    const [rows, enquiries, orders, blocked, customer] = await Promise.all([
       db.supportMessage.findMany({
         where: { threadId: id, ...(since ? { createdAt: { gt: since } } : {}) },
         orderBy: { createdAt: since ? "asc" : "desc" },
@@ -66,6 +67,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           })
         : Promise.resolve([]),
       thread.lastIp ? db.blockedIp.findUnique({ where: { ip: thread.lastIp } }) : Promise.resolve(null),
+      // The header customer card — only on a full load, never the ?since= polls.
+      !since ? getChatCustomerDetails(thread) : Promise.resolve(null),
     ]);
 
     if (thread.unreadForAdmin > 0) {
@@ -106,6 +109,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           ...(since
             ? {}
             : {
+                customer,
                 enquiries: enquiries.map((e) => ({
                   id: e.id,
                   pet: e.pet ? `${e.pet.name} (${e.pet.breedPrimary})` : "A puppy",
@@ -134,6 +138,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reply"), body: z.string().max(8000) }),
   z.object({ action: z.literal("edit"), messageId: z.string().min(1).max(60), body: z.string().max(8000) }),
   z.object({ action: z.literal("delete"), messageId: z.string().min(1).max(60) }),
+  z.object({ action: z.literal("email-message"), messageId: z.string().min(1).max(60) }),
   z.object({ action: z.literal("close") }),
   z.object({ action: z.literal("reopen") }),
   z.object({ action: z.literal("block"), reason: z.string().max(300).optional() }),
@@ -204,6 +209,37 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           await audit(user.id, "chat.unblock", "SupportThread", id, { publicId: thread.publicId });
         }
         return NextResponse.json({ ok: true });
+      }
+
+      case "email-message": {
+        // Forward one of the TEAM's own messages to the address on the thread.
+        if (!thread.email) {
+          return NextResponse.json(
+            { ok: false, error: "This conversation has no email address to send to." },
+            { status: 422 },
+          );
+        }
+        const message = await db.supportMessage.findFirst({
+          where: { id: input.messageId, threadId: id, fromCustomer: false, isSystem: false, deletedAt: null },
+          select: { id: true, body: true },
+        });
+        if (!message) return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
+        if (!message.body.trim()) {
+          return NextResponse.json({ ok: false, error: "There is no text in this message to email." }, { status: 422 });
+        }
+        const sent = await emailChatMessageToCustomer({
+          to: thread.email,
+          body: message.body,
+          customerName: thread.name,
+        });
+        if (!sent) {
+          return NextResponse.json(
+            { ok: false, error: "The email could not be sent. Check the mail settings and try again." },
+            { status: 502 },
+          );
+        }
+        await audit(user.id, "chat.email-message", "SupportMessage", message.id, { to: thread.email });
+        return NextResponse.json({ ok: true, to: thread.email });
       }
 
       case "edit":
