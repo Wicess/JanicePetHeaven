@@ -9,6 +9,10 @@ import { getSession } from "@/lib/auth";
 import { loadCart, clearCartCookie } from "@/lib/cart";
 import { notify, firstName } from "@/lib/notify";
 import { formatCurrency } from "@/lib/utils";
+import { sendEmail } from "@/lib/email";
+import { KENNEL } from "@/lib/kennel";
+import { refreshKennelSettings } from "@/lib/kennel-settings";
+import { orderConfirmationEmail, orderNotificationEmail, type OrderForEmail } from "@/lib/emails/order";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -133,6 +137,48 @@ export async function placeOrder(
     priority: 5,
     path: "/admin/shop",
   });
+
+  /* Our copy and the buyer's confirmation (the order page says one was sent).
+     The order is saved, so mail is best effort: sendEmail reports rather than
+     throws, and a failure here must never lose the redirect to the order. */
+  try {
+    await refreshKennelSettings();
+    const forEmail: OrderForEmail = {
+      number: order.number,
+      email: order.email,
+      name: data.name,
+      items: cart.items.map((i) => ({
+        productName: i.productName,
+        variantName: i.variantName ?? null,
+        quantity: i.quantity,
+        unitPriceCents: i.unitPriceCents,
+      })),
+      subtotalCents,
+      shippingCents,
+      totalCents,
+      address: [
+        data.name,
+        data.addressLine1,
+        ...(data.addressLine2 ? [data.addressLine2] : []),
+        `${data.city}, ${data.state.toUpperCase()} ${data.postalCode}`,
+      ],
+      notes: data.notes || null,
+    };
+    await sendEmail({
+      to: KENNEL.inboxEmail,
+      subject: `New order ${order.number} — ${formatCurrency(order.totalCents)} — ${data.name}`,
+      ...orderNotificationEmail(forEmail),
+      replyTo: order.email,
+    });
+    await sendEmail({
+      to: order.email,
+      subject: `Your order ${order.number} — ${KENNEL.name}`,
+      ...orderConfirmationEmail(forEmail),
+      replyTo: KENNEL.inboxEmail,
+    });
+  } catch (err) {
+    console.error("[checkout] order email failed", err);
+  }
 
   await clearCartCookie();
   revalidatePath("/", "layout");

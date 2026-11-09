@@ -162,7 +162,8 @@ export const KENNEL = {
   // (Brevo blocked it on 2026-10-19), so every alert to it was lost.
   inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@petbuddyhub.com",
   fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <contact@petbuddyhub.com>",
-  fraudEmail: "fraud@petbuddyhub.com",
+  // The real mailbox: fraud@ does not exist on Hostinger, so reports to it bounced.
+  fraudEmail: "contact@petbuddyhub.com",
 
   /**
    * Profiles that are genuinely ours — Google Business Profile, Instagram,
