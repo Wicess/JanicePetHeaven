@@ -8,7 +8,7 @@
  */
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing/legal-page";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 
 export const metadata: Metadata = {
   title: `${KENNEL.name} Terms: Puppy Deposits, Delivery & Guarantees`,
@@ -116,9 +116,10 @@ export default function TermsPage() {
               <Anchor id="about" />
               <p>
                 {KENNEL.name} is the trading name of {KENNEL.legalName}, a
-                licensed dog breeder raising French Bulldog, Cavapoo and
-                Poodle puppies in our home at {KENNEL.address}. We hold USDA
-                licence #{KENNEL.usdaLicence} and {KENNEL.statePermit}.
+                {isKennelPlaceholder("usdaLicence") ? "dog breeder" : "licensed dog breeder"} raising French Bulldog, Cavapoo and
+                Poodle puppies
+                {isKennelPlaceholder("address") ? "" : ` in our home at ${KENNEL.address}`}.
+                {licenceLine(" and ") ? ` We hold ${licenceLine(" and ")}.` : ""}
                 &ldquo;We&rdquo; and &ldquo;us&rdquo; means {KENNEL.legalName};
                 &ldquo;you&rdquo; means the person buying from us or using{" "}
                 {KENNEL.domain}.

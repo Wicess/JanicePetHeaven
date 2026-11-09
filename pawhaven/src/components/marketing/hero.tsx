@@ -37,6 +37,8 @@ interface HeroProps {
   /** Passed from the server: KENNEL's location is admin-edited and a client
    *  component would only ever see the defaults. */
   location: { city: string; region: string };
+  /** Only true once a real USDA licence number is saved in settings. */
+  licensed?: boolean;
 }
 
 /* Real delivery destinations, not invented buyers. The old ticker listed
@@ -56,7 +58,7 @@ const DELIVERY_TICKER = [
   { name: "Washington", slug: "washington" },
 ];
 
-export function Hero({ petCount, deckPets, railPets, location }: HeroProps) {
+export function Hero({ petCount, deckPets, railPets, location, licensed = false }: HeroProps) {
   // Always render exactly 3 cards. Pad with the same pet if we don't have enough.
   const cards: DeckPet[] = [];
   for (let i = 0; i < 3; i++) {
@@ -124,7 +126,7 @@ export function Hero({ petCount, deckPets, railPets, location }: HeroProps) {
 
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-cream-50/90 sm:text-lg md:mx-0 md:mt-6 md:max-w-xl md:text-base md:text-ink-muted lg:text-lg">
                 Health-tested French Bulldog, Cavapoo and Poodle puppies from a
-                licensed breeder in {location.city},{" "}
+                {licensed ? "licensed breeder" : "small home breeder"} in {location.city},{" "}
                 {location.region}. Meet your puppy on a live video
                 call, then we drive them to your door or fly them in the cabin
                 with a flight nanny — to any of the 50 states.

@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
 import { paymentSafetyText } from "@/lib/payment-safety";
 
 /**
@@ -115,9 +115,8 @@ export function renderEmail(opts: {
 
         <tr>
           <td style="padding:28px 36px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:${MUTED}">
-            <strong style="color:${INK_SOFT}">${escapeHtml(KENNEL.name)}</strong> · ${escapeHtml(KENNEL.phone)}<br>
-            ${escapeHtml(KENNEL.address)}<br>
-            <span style="color:${TERRACOTTA}">USDA ${escapeHtml(KENNEL.usdaLicence)}</span> · ${escapeHtml(KENNEL.statePermit)}
+            <strong style="color:${INK_SOFT}">${escapeHtml(KENNEL.name)}</strong>${contactLines().map((l) => `<br>${escapeHtml(l)}`).join("")}
+            ${licenceLine() ? `<br><span style="color:${TERRACOTTA}">${escapeHtml(licenceLine()!)}</span>` : ""}
             <p style="margin:14px 0 0;color:${MUTED}">
               You received this because you enquired at
               <a href="${escapeHtml(KENNEL.siteUrl)}" style="color:${MUTED}">${escapeHtml(KENNEL.domain)}</a>.

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Heart, Stethoscope, Users } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 import { db } from "@/lib/db";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
@@ -61,7 +61,7 @@ export default async function AboutPage() {
       />
       <PageHero
         eyebrow="About us"
-        title="A small, licensed breeder of French Bulldogs, Cavapoos and"
+        title={isKennelPlaceholder("usdaLicence") ? "A small home breeder of French Bulldogs, Cavapoos and" : "A small, licensed breeder of French Bulldogs, Cavapoos and"}
         accent="Poodles."
         description="We raise three breeds in our home, health test every parent before a mating, and deliver puppies to all 50 states. Every puppy leaves with a written guarantee, and we would rather lose a sale than place a dog in a home that was never told the truth."
       />
@@ -84,8 +84,7 @@ export default async function AboutPage() {
               before a mating is not something you can do across a dozen.
             </p>
             <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-              We hold USDA Class A licence #{KENNEL.usdaLicence} and{" "}
-              {KENNEL.statePermit}. Puppies go home to all 50 states — driven
+              {licenceLine(" and ") ? `We hold ${licenceLine(" and ")}. ` : ""}Puppies go home to all 50 states — driven
               to the door by one of us, or flown in the cabin with a flight
               nanny — and never as cargo.
             </p>

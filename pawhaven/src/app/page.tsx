@@ -4,7 +4,7 @@ import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { homeDescription, overall } from "@/lib/seo-copy";
 import { db } from "@/lib/db";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 import { getSession } from "@/lib/auth";
 import { Hero } from "@/components/marketing/hero";
 import { CategoryGrid } from "@/components/marketing/category-grid";
@@ -164,6 +164,7 @@ export default async function Home() {
         petCount={petCount}
         deckPets={heroDeck}
         railPets={allPetCards}
+        licensed={!isKennelPlaceholder("usdaLicence")}
         location={{
           city: KENNEL.postal.addressLocality,
           region: KENNEL.postal.addressRegion,

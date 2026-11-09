@@ -32,7 +32,7 @@ export function SiteFooter() {
           <div>
             <Logo tone="light" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
-              A licensed breeder of French Bulldog, Cavapoo and Poodle
+              {isKennelPlaceholder("usdaLicence") ? "A small home breeder" : "A licensed breeder"} of French Bulldog, Cavapoo and Poodle
               puppies, raised at home in {KENNEL.postal.addressLocality},{" "}
               {KENNEL.postal.addressRegion} and delivered to all 50 states.
               Every parent health tested, every claim verifiable.

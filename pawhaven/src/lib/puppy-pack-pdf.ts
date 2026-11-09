@@ -16,7 +16,7 @@ import {
   type PuppyPackValues,
 } from "@/lib/puppy-pack-schema";
 import { formatCurrency, formatPetAge } from "@/lib/utils";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 import { paymentSafetyText } from "@/lib/payment-safety";
 
 /**
@@ -581,13 +581,16 @@ export async function buildPuppyPackPdf(
 
   y3 -= 20;
   y3 = drawSectionHeading(p3, "Check us out before you pay anyone", y3, fonts);
-  const verify: [string, string][] = [
-    ["USDA licence", KENNEL.usdaLicence],
-    ["State kennel permit", KENNEL.statePermit],
-    ["Address", KENNEL.address],
-    ["Phone", KENNEL.phone],
-    ["Website", KENNEL.siteUrl],
-  ];
+  // Only details a buyer can actually check; placeholders are left out.
+  const verify: [string, string][] = (
+    [
+      ["USDA licence", isKennelPlaceholder("usdaLicence") ? null : KENNEL.usdaLicence],
+      ["State kennel permit", isKennelPlaceholder("statePermit") ? null : KENNEL.statePermit],
+      ["Address", isKennelPlaceholder("address") ? null : KENNEL.address],
+      ["Phone", isKennelPlaceholder("phone") ? null : KENNEL.phone],
+      ["Website", KENNEL.siteUrl],
+    ] as [string, string | null][]
+  ).filter((r): r is [string, string] => Boolean(r[1]));
   for (const [label, value] of verify) {
     p3.drawText(safe(label), { x: MARGIN, y: y3, font: fonts.regular, size: 10, color: INK_MUTED });
     p3.drawText(safe(value), { x: MARGIN + 150, y: y3, font: fonts.bold, size: 10, color: INK });
@@ -679,7 +682,7 @@ function drawHeader(page: PDFPage, fonts: Fonts, logo: LogoImage | null) {
     color: SAGE,
   });
 
-  const licence = `USDA ${KENNEL.usdaLicence}  ·  ${KENNEL.statePermit}`;
+  const licence = licenceLine("  ·  ") ?? "";
   page.drawText(safe(licence), {
     x: PAGE_W - MARGIN - fonts.regular.widthOfTextAtSize(licence, 8),
     y: PAGE_H - 60,

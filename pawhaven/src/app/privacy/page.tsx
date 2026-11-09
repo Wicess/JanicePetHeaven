@@ -9,7 +9,7 @@
  */
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing/legal-page";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 
 export const metadata: Metadata = {
   title: `${KENNEL.name} Privacy Policy: Puppy Buyer & Customer Data`,
@@ -113,7 +113,8 @@ export default function PrivacyPage() {
               <Anchor id="who-we-are" />
               <p>
                 {KENNEL.name} is the trading name of {KENNEL.legalName}, a
-                licensed dog breeder at {KENNEL.address}. We are responsible
+                {isKennelPlaceholder("usdaLicence") ? " dog breeder" : " licensed dog breeder"}
+                {isKennelPlaceholder("address") ? "" : ` at ${KENNEL.address}`}. We are responsible
                 for the information collected through {KENNEL.domain}, by
                 email and by phone. This policy applies to puppy buyers,
                 shop customers, newsletter subscribers and anyone who visits

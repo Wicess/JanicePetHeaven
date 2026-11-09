@@ -4,7 +4,7 @@ import { stampMilestone } from "@/lib/analytics/visitor";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { notify, firstName } from "@/lib/notify";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
@@ -254,10 +254,7 @@ Nothing in that pack asks you for money. The next step, whenever you are ready, 
 
 One thing worth reading twice: ${paymentSafetyText()}
 
-${KENNEL.name}
-${KENNEL.phone}
-${KENNEL.address}
-USDA ${KENNEL.usdaLicence}`;
+${[KENNEL.name, ...contactLines(), licenceLine()].filter(Boolean).join("\n")}`;
 }
 
 function buyerHtml(petName: string, breed: string, buyerName: string) {
@@ -270,9 +267,7 @@ function buyerHtml(petName: string, breed: string, buyerName: string) {
     ${escapeHtml(paymentSafetyText())}
   </div>
   <p style="color:#5C5A53;font-size:13px;margin-top:24px">
-    ${KENNEL.name} · ${KENNEL.phone}<br/>
-    ${KENNEL.address}<br/>
-    USDA ${KENNEL.usdaLicence} · ${KENNEL.statePermit}
+    ${[KENNEL.name, ...contactLines(), licenceLine()].filter(Boolean).map((l) => escapeHtml(l!)).join("<br/>")}
   </p>
 </div>`;
 }

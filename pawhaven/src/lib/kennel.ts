@@ -233,3 +233,25 @@ export function isKennelPlaceholder(
 ): boolean {
   return unreplacedKennelPlaceholders().includes(key);
 }
+
+/**
+ * The licence line for anything a person reads (pages, emails, the PDF), or
+ * null while the USDA licence and state permit are still placeholders. A
+ * licence number is a claim a buyer can look up; one we do not hold must
+ * never be printed.
+ */
+export function licenceLine(sep = " · "): string | null {
+  const parts = [
+    isKennelPlaceholder("usdaLicence") ? null : `USDA ${KENNEL.usdaLicence}`,
+    isKennelPlaceholder("statePermit") ? null : KENNEL.statePermit,
+  ].filter((p): p is string => Boolean(p));
+  return parts.length ? parts.join(sep) : null;
+}
+
+/** Phone and street address for footers, or null while they are placeholders. */
+export function contactLines(): string[] {
+  return [
+    isKennelPlaceholder("phone") ? null : KENNEL.phone,
+    isKennelPlaceholder("address") ? null : KENNEL.address,
+  ].filter((p): p is string => Boolean(p));
+}

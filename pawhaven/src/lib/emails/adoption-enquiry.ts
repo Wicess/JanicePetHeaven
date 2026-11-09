@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
 import { paymentSafetyText } from "@/lib/payment-safety";
 import {
   escapeHtml,
@@ -83,9 +83,9 @@ export function applicantEmail(opts: {
     `HOW WE TAKE PAYMENT`,
     paymentSafetyText(),
     ``,
-    `${KENNEL.name} · ${KENNEL.phone}`,
-    `${KENNEL.address}`,
-    `USDA ${KENNEL.usdaLicence} · ${KENNEL.statePermit}`,
+    KENNEL.name,
+    ...contactLines(),
+    ...(licenceLine() ? [licenceLine()!] : []),
   ].join("\n");
 
   return { html, text };

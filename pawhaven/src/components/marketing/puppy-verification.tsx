@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { licenceLine } from "@/lib/kennel";
 import type { BreedProgramMeta } from "@/lib/breed-programs";
 
 /**
@@ -17,11 +17,12 @@ export function PuppyVerification({
   microchipId: string | null;
   program?: BreedProgramMeta;
 }) {
-  const cards = [
+  const licence = licenceLine("\n");
+  const all = [
     {
       n: "01",
       title: "Breeding licence",
-      body: `USDA Class A · Lic. #${KENNEL.usdaLicence}\n${KENNEL.statePermit}`,
+      body: licence ?? "",
       link: "Look it up on the USDA public register",
       tone: "bg-cream-200",
     },
@@ -51,6 +52,10 @@ export function PuppyVerification({
       tone: "bg-cream-200",
     },
   ];
+  // The licence card only once a real licence is saved; renumber the rest.
+  const cards = all
+    .filter((c) => c.title !== "Breeding licence" || licence)
+    .map((c, i) => ({ ...c, n: String(i + 1).padStart(2, "0") }));
 
   return (
     <section className="border-t border-ink/10 bg-cream-50">
@@ -66,7 +71,7 @@ export function PuppyVerification({
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-muted">
             Open any of these before you send a cent. Each one links to the
-            issuing body — the USDA register, the microchip database, the OFA
+            issuing body — {licence ? "the USDA register, " : ""}the microchip database, the OFA
             and Embark result pages — not to a PDF we typed up ourselves.
           </p>
         </div>

@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
 import { escapeHtml, renderEmail } from "@/lib/email-layout";
 
 /**
@@ -170,9 +170,9 @@ export function contactAcknowledgementEmail(enquiry: ContactEnquiry): {
     ``,
     `${site}`,
     ``,
-    `${KENNEL.name} · ${KENNEL.phone}`,
-    `${KENNEL.address}`,
-    `USDA ${KENNEL.usdaLicence} · ${KENNEL.statePermit}`,
+    KENNEL.name,
+    ...contactLines(),
+    ...(licenceLine() ? [licenceLine()!] : []),
   ].join("\n");
 
   return { html, text };
