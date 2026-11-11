@@ -1,5 +1,4 @@
 import { Check } from "lucide-react";
-import { KENNEL } from "@/lib/kennel";
 
 /**
  * What the fee covers, and how money is actually taken.
@@ -25,7 +24,7 @@ const INCLUDED = [
 
 export function PuppyTrustCards({ petName }: { petName: string }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="mx-auto max-w-2xl">
       <div className="rounded-[1.5rem] border border-ink/10 bg-cream-50 p-7 md:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-display text-2xl tracking-tight md:text-3xl">
@@ -52,36 +51,6 @@ export function PuppyTrustCards({ petName }: { petName: string }) {
           The price shown above is the price — {petName}&rsquo;s information
           pack confirms it with the deposit and the delivery quote for your
           address. Nothing is added later.
-        </p>
-      </div>
-
-      {/* Naming the exact channels is what makes this useful rather than
-          reassuring noise. */}
-      <div className="rounded-[1.5rem] bg-ink p-7 text-cream-50 md:p-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl tracking-tight md:text-3xl">
-            How we take payment
-          </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-terracotta-light">
-            Read this
-          </span>
-        </div>
-
-        {/* Must match how deposits really move (lib/payment-safety.ts):
-            this card used to promise a card checkout and escrow that do
-            not exist. */}
-        <p className="mt-6 leading-relaxed text-cream-50/80">
-          Bank transfer, Zelle or cheque only — to the account named in a
-          reservation email from @{KENNEL.domain}, and we confirm the details
-          with you by phone before you send anything.
-        </p>
-
-        <p className="mt-5 border-t border-white/15 pt-5 leading-relaxed">
-          We never ask for Cash App, Venmo, gift cards or crypto, and never
-          change payment details by text or social media.{" "}
-          <span className="text-terracotta-light">
-            If anyone claiming to be us does — it is not us.
-          </span>
         </p>
       </div>
     </div>
