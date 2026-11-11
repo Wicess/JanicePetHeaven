@@ -133,9 +133,12 @@ export async function recordPageView(input: {
         lastUtmCampaign: clip(utm.campaign, 120),
         pageviews: 1,
         lastPage: page,
-        // Desktop Linux with no referrer is the classic headless fleet; it is
-        // cleared after a few real page views.
-        isLikelyBot: os === "Linux" && device === "desktop" && !external,
+        // A desktop with no referrer and no campaign tag is what scripted
+        // visits look like: cloud machines (often Singapore, no region) that
+        // land straight on a deep page, view one and leave. Hidden from the
+        // dashboards until it behaves like a person (more page views); Linux,
+        // the classic headless fleet, has to show more before it is believed.
+        isLikelyBot: device === "desktop" && !external && !utm.source,
       },
     }).catch(async () => {
       // Two tabs racing the first view: fall through to an update.
@@ -150,7 +153,7 @@ export async function recordPageView(input: {
         lastSeenAt: now,
         lastPage: page,
         ...g,
-        ...(existing.pageviews + 1 >= HUMAN_PAGEVIEW_THRESHOLD ? { isLikelyBot: false } : {}),
+        ...(existing.pageviews + 1 >= (os === "Linux" ? HUMAN_PAGEVIEW_THRESHOLD : 2) ? { isLikelyBot: false } : {}),
         ...(newSession
           ? {
               sessionCount: { increment: 1 },
