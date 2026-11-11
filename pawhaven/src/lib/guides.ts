@@ -225,6 +225,82 @@ export const GUIDES: Guide[] = [
 
   // ─────────────────────────────────────────────────── Breed comparisons
   {
+    slug: "french-bulldog-vs-cavapoo-vs-poodle",
+    question: "French Bulldog vs Cavapoo vs Poodle: which should you choose?",
+    metaTitle: "French Bulldog vs Cavapoo vs Poodle: How to Choose",
+    description:
+      "French Bulldog, Cavapoo or Poodle? Compare size, shedding, allergies, temperament, health, grooming and lifespan to pick the right small breed.",
+    answer:
+      "Choose a Poodle for the lowest shedding, the sharpest mind and the longest life; a Cavapoo for the softest, most easy-going lap companion; and a French Bulldog for the quietest, lowest-energy dog that is happiest in an apartment. Only the Poodle and Cavapoo suit allergy sufferers, and a Frenchie needs air conditioning in summer.",
+    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    category: "Breed comparisons",
+    updated: "2026-11-11",
+    sections: [
+      {
+        heading: "French Bulldog vs Cavapoo vs Poodle at a glance",
+        blocks: [
+          {
+            type: "table",
+            head: ["", "French Bulldog", "Cavapoo", "Toy / Miniature Poodle"],
+            rows: [
+              ["What it is", "Purebred brachycephalic (flat-faced) breed", "Cavalier King Charles Spaniel × Poodle cross", "Purebred Poodle"],
+              ["Adult weight", "16–28 lb", "8–25 lb (varies by generation)", "Toy 4–6 lb · Mini 10–15 lb"],
+              ["Coat & shedding", "Short, smooth; sheds year-round", "Wavy to curly; low (F1B lowest), varies in F1s", "Curly; very low and predictable"],
+              ["Best for allergies", "Not suited to most allergy sufferers", "Good (F1B best), but varies", "Best of the three"],
+              ["Temperament", "Calm, affectionate, comical", "Gentle, affectionate, people-focused", "Clever, lively, very trainable"],
+              ["Energy & exercise", "Low; short walks", "Moderate", "Moderate to high"],
+              ["Grooming", "Weekly brush; clean the face folds", "Professional groom every 6–8 weeks", "Professional clip every 4–6 weeks"],
+              ["Climate tolerance", "Poor; needs air conditioning in heat", "Good", "Good"],
+              ["Apartment living", "Excellent — the quietest of the three", "Good; dislikes being left alone", "Good"],
+              ["With young children", "Sturdy and patient", "Sturdy in Mini size; Toy is fragile", "Sturdy in Mini size; Toy is fragile"],
+              ["Trainability", "Moderate; can be stubborn", "Easy but easily distracted", "Among the most trainable of all breeds"],
+              ["Typical lifespan", "10–12 years", "12–15 years", "14–17 years"],
+              ["Main health watch-outs", "Breathing (BOAS), spine, skin folds, eyes, heat", "Heart (mitral valve), eyes, knees", "Knees, eyes (PRA), hips, teeth"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Which is best for allergies?",
+        blocks: [
+          { type: "p", text: "A Poodle is the best choice, then an F1B Cavapoo, then an F1 Cavapoo. The Poodle's low-shedding coat is the most consistent; a Cavapoo's depends on which genes it inherits, and F1 litters vary most. A French Bulldog sheds and does not suit most people with dog allergies. No breed is truly hypoallergenic, so meet the puppy before deciding if allergies are the deciding factor." },
+        ],
+      },
+      {
+        heading: "Which is best for a first-time owner?",
+        blocks: [
+          { type: "p", text: "A Cavapoo or a Miniature Poodle: both are eager to please, quick to learn and forgiving of beginner mistakes. A French Bulldog is also easy-going and low-exercise, but needs more care around heat, breathing and weight. Whichever you pick, budget time for training, and for the Cavapoo and Poodle, regular professional grooming." },
+        ],
+      },
+      {
+        heading: "Which is best for an apartment?",
+        blocks: [
+          { type: "p", text: "A French Bulldog is the quietest and needs the least exercise, which makes it the easiest of the three in a small space. Cavapoos and Toy or Miniature Poodles also suit apartments well. All three need daily walks rather than a yard, and a Frenchie needs air conditioning in summer." },
+        ],
+      },
+      {
+        heading: "Which copes best with heat?",
+        blocks: [
+          { type: "p", text: "A Cavapoo or a Poodle copes with heat far better than a French Bulldog. Flat-faced breeds overheat easily: a Royal Veterinary College study found French Bulldogs had about six times the heatstroke risk of Labradors. A Frenchie can live in a hot state, but only with air conditioning and walks in the cool hours." },
+        ],
+      },
+      {
+        heading: "Which lives the longest?",
+        blocks: [
+          { type: "p", text: "Toy and Miniature Poodles, which typically live 14–17 years. Cavapoos usually live 12–15 years, and French Bulldogs 10–12. Within any breed, lifespan depends heavily on the parents' health testing, keeping the dog lean, and good dental care." },
+          { type: "callout", text: "Still deciding? Pick by the factor that matters most to your home — allergies, climate, activity level or lifespan — rather than looks alone. Every puppy we raise lists its breed, generation and the parents' health results so you can compare like for like." },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Is a French Bulldog, Cavapoo or Poodle best for allergies?", a: "A Poodle, then an F1B Cavapoo. Poodles shed the least and most consistently; F1B Cavapoos are about 75% Poodle. French Bulldogs shed and are not suited to most allergy sufferers. No dog is fully hypoallergenic, so meet it first." },
+      { q: "Which of the three is the calmest, lowest-energy dog?", a: "The French Bulldog. It needs the least exercise and is the quietest indoors, which is why it suits apartments. It still needs short daily walks and, because it is flat-faced, air conditioning in hot weather." },
+      { q: "Which is the easiest to train?", a: "The Poodle, which ranks among the most trainable of all breeds. Cavapoos are eager to please but more easily distracted, and French Bulldogs can be a little stubborn, though all three train well with patience and rewards." },
+      { q: "Which is the healthiest of the three?", a: "Small Poodles and Cavapoos generally face fewer breed-wide problems than French Bulldogs, whose flat face brings breathing (BOAS), heat and spine risks. In every breed, health depends most on whether the specific parents were health-tested." },
+    ],
+    related: ["cavapoo-vs-poodle", "french-bulldog-breathing-problems-boas", "are-cavapoos-hypoallergenic", "how-much-does-a-french-bulldog-cost"],
+  },
+  {
     slug: "cavapoo-vs-poodle",
     question: "Cavapoo vs Poodle: which is right for you?",
     metaTitle: "Cavapoo vs Poodle: Size, Temperament, Shedding & Cost",
@@ -273,7 +349,7 @@ export const GUIDES: Guide[] = [
       { q: "Is a Cavapoo or a Poodle easier to train?", a: "The Poodle. Poodles consistently rank among the most trainable breeds. Cavapoos are eager to please but more easily distracted, and the Cavalier side can make them slower to house-train." },
       { q: "Do Cavapoos or Poodles live longer?", a: "Small Poodles usually do, often reaching 14–17 years. Cavapoos commonly live 12–15 years, with heart disease from the Cavalier side the main risk." },
     ],
-    related: ["f1-vs-f1b-cavapoo", "toy-vs-miniature-poodle", "are-cavapoos-hypoallergenic"],
+    related: ["french-bulldog-vs-cavapoo-vs-poodle", "f1-vs-f1b-cavapoo", "toy-vs-miniature-poodle"],
   },
   {
     slug: "f1-vs-f1b-cavapoo",
