@@ -353,7 +353,7 @@ export default function PrivacyPage() {
                 <li>stop sending you marketing emails.</li>
               </ul>
               <p>
-                Email {mail} or call {KENNEL.phone}. We&apos;ll confirm your
+                Email {mail}{isKennelPlaceholder("phone") ? "" : ` or call ${KENNEL.phone}`}. We&apos;ll confirm your
                 identity — usually by replying to the email address we have
                 for you — and respond within 45 days. Asking is free, and we
                 will never treat you differently for using your rights.

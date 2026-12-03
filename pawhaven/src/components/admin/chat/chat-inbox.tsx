@@ -499,7 +499,7 @@ export function ChatInbox() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Name, email, PB-… or words"
+              placeholder="Name, email, JP-… or words"
               className="h-10 w-full rounded-full border border-ink/15 bg-white pl-9 pr-3 text-[16px] md:text-sm"
             />
           </div>

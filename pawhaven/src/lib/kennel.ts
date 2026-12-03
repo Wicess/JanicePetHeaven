@@ -264,6 +264,11 @@ export function licenceLine(sep = " · "): string | null {
   return parts.length ? parts.join(sep) : null;
 }
 
+/** The phone number once saved in /admin/settings, otherwise null. */
+export function publicPhone(): string | null {
+  return isKennelPlaceholder("phone") ? null : KENNEL.phone;
+}
+
 /** Phone and street address for footers, or null while they are placeholders. */
 export function contactLines(): string[] {
   return [

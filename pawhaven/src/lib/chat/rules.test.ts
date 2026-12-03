@@ -20,15 +20,15 @@ import {
 import { normaliseIp } from "./client-ip";
 import { forAdmin, forCustomer, type StoredMessage } from "./serialize";
 
-test("publicId is PB- and five unambiguous characters", () => {
-  for (let i = 0; i < 200; i++) assert.match(newPublicId(), /^PB-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{5}$/);
+test("publicId is JP- and five unambiguous characters", () => {
+  for (let i = 0; i < 200; i++) assert.match(newPublicId(), /^JP-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{5}$/);
 });
 
 test("display name prefers a name, then the email, then the handle", () => {
   assert.equal(deriveDisplayName({ name: "  Jane Doe ", email: "x@y.com" }), "Jane Doe");
   assert.equal(deriveDisplayName({ email: "james.okafor92@gmail.com" }), "James Okafor");
   assert.equal(deriveDisplayName({ email: "j7@gmail.com" }), "j7");
-  assert.equal(deriveDisplayName({ publicId: "PB-ABCDE" }), "PB-ABCDE");
+  assert.equal(deriveDisplayName({ publicId: "JP-ABCDE" }), "JP-ABCDE");
   assert.equal(deriveDisplayName({}), "Visitor");
 });
 

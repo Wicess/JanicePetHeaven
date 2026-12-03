@@ -1,4 +1,4 @@
-import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine, publicPhone } from "@/lib/kennel";
 import { paymentSafetyText } from "@/lib/payment-safety";
 import {
   escapeHtml,
@@ -53,8 +53,9 @@ export function applicantEmail(opts: {
       </p>
 
       <p style="margin:0">
-        If anything is urgent, call us on
-        <a href="tel:${escapeHtml(KENNEL.phone.replace(/[^\d+]/g, ""))}" style="color:#C4674B">${escapeHtml(KENNEL.phone)}</a>.
+        ${publicPhone()
+          ? `If anything is urgent, call us on <a href="tel:${escapeHtml(publicPhone()!.replace(/[^\d+]/g, ""))}" style="color:#C4674B">${escapeHtml(publicPhone()!)}</a>.`
+          : `If anything is urgent, just reply to this email.`}
       </p>
 
       ${paymentWarningHtml()}
@@ -78,7 +79,7 @@ export function applicantEmail(opts: {
     `${petName} is not held or promised to anyone while you read.`,
     ``,
     `See ${petName} again: ${petUrl}`,
-    `Anything urgent: ${KENNEL.phone}`,
+    `Anything urgent: ${publicPhone() ?? "reply to this email"}`,
     ``,
     `HOW WE TAKE PAYMENT`,
     paymentSafetyText(),

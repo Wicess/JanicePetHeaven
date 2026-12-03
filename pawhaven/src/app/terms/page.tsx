@@ -223,7 +223,7 @@ export default function TermsPage() {
               <p>
                 <strong>Protect yourself from scams.</strong> Payment details
                 only ever come from an @{KENNEL.domain} email address, and we
-                will confirm them with you by phone on {KENNEL.phone}. Puppy
+                will confirm them with you by phone{isKennelPlaceholder("phone") ? "" : ` on ${KENNEL.phone}`}. Puppy
                 scammers often copy breeders&apos; names and photos. If anyone
                 asks you to pay for one of our puppies in a different way, by
                 gift card, or to an account you can&apos;t confirm with us by

@@ -54,7 +54,7 @@ export function SettingsForm({
         id={`${name}-hint`}
         className={`text-xs ${errors[name] ? "text-red-600" : "text-ink-muted"}`}
       >
-        {errors[name] ?? opts.hint ?? `Empty uses: ${defaults[name]}`}
+        {errors[name] ?? opts.hint ?? (defaults[name] ? `Empty uses: ${defaults[name]}` : "Not shown anywhere until you enter it.")}
       </span>
     </label>
   );

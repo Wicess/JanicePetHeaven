@@ -147,8 +147,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Developer credit */}
-        <div className="mt-4 flex justify-start sm:justify-end">
+        {/* Developer credit. Bottom margin on desktop keeps it clear of the
+            fixed "Chat with us" button when the page is scrolled to the end. */}
+        <div className="mt-4 flex justify-start sm:mb-16 sm:justify-end">
           <a
             href="mailto:kenj52974@gmail.com"
             aria-label="Contact the developer, W!CE"

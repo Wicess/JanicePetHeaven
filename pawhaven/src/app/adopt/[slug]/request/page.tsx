@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ChevronLeft, FileText, Lock, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { petPath, resolvePetSlug } from "@/lib/pet-url";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 import { programForBreed } from "@/lib/breed-programs";
 import { formatPetAge } from "@/lib/utils";
 import { PuppyPackForm } from "@/components/marketing/puppy-pack-form";
@@ -142,13 +142,27 @@ export default async function RequestPackPage({ params }: PageProps) {
             </div>
 
             <p className="mt-6 text-sm text-ink-muted">
-              Would rather talk? Call{" "}
-              <a
-                href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
-                className="font-semibold text-ink underline-offset-4 hover:underline"
-              >
-                {KENNEL.phone}
-              </a>
+              {isKennelPlaceholder("phone") ? (
+                <>
+                  Questions first? Email{" "}
+                  <a
+                    href={`mailto:${KENNEL.inboxEmail}`}
+                    className="font-semibold text-ink underline-offset-4 hover:underline"
+                  >
+                    {KENNEL.inboxEmail}
+                  </a>
+                </>
+              ) : (
+                <>
+                  Would rather talk? Call{" "}
+                  <a
+                    href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
+                    className="font-semibold text-ink underline-offset-4 hover:underline"
+                  >
+                    {KENNEL.phone}
+                  </a>
+                </>
+              )}
               .
             </p>
           </aside>

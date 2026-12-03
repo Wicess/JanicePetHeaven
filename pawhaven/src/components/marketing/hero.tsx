@@ -125,7 +125,7 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
               </h1>
 
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-cream-50/90 sm:text-lg md:mx-0 md:mt-6 md:max-w-xl md:text-base md:text-ink-muted lg:text-lg">
-                Health-tested French Bulldog, Cavapoo and Poodle puppies from a
+                Health-tested French Bulldog, Cavapoo and Poodle puppies from a{" "}
                 {licensed ? "licensed breeder" : "small home breeder"}
                 {location.city && location.region ? ` in ${location.city}, ${location.region}` : ""}. Meet your puppy on a live video
                 call, then we drive them to your door or fly them in the cabin

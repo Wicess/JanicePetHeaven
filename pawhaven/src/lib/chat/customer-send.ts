@@ -129,7 +129,7 @@ export async function afterCustomerSend(input: {
   ) {
     alertOperator({
       threadId: input.thread.id,
-      publicId: input.thread.publicId ?? "PB-?",
+      publicId: input.thread.publicId ?? "JP-?",
       displayName: input.thread.displayName ?? "Visitor",
       email: input.thread.email,
       preview: input.preview,

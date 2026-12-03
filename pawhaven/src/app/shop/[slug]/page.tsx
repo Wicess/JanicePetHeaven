@@ -6,7 +6,7 @@ import { ChevronLeft, Truck, RefreshCcw, BadgeCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { ProductPurchase } from "@/components/marketing/product-purchase";
 import { ProductCard } from "@/components/marketing/product-card";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, publicPhone } from "@/lib/kennel";
 
 export const dynamic = "force-dynamic";
 
@@ -225,7 +225,7 @@ const PRODUCT_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Contact & customer support",
-    a: `Reach a human at ${KENNEL.inboxEmail} or ${KENNEL.phone} — we reply within one business day, Monday through Friday.`,
+    a: `Reach a human at ${KENNEL.inboxEmail}${publicPhone() ? ` or ${publicPhone()}` : ""} — we reply within two business days.`,
   },
 ];
 

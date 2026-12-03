@@ -456,7 +456,7 @@ function SuccessPanel({
         <p className="mt-7 border-t border-cream-300 pt-5 text-sm text-ink-muted">
           Nothing has been charged and nothing is reserved. If the email
           hasn&rsquo;t arrived in ten minutes, check your spam folder — then
-          call us and we&rsquo;ll read it to you over the phone.
+          message us with the chat button and we&rsquo;ll send it again.
         </p>
       </div>
     </div>

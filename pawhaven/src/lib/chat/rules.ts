@@ -18,14 +18,14 @@ export const MAX_BODY = 4000;
 const ID_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 /**
- * A short, quotable handle — "PB-7K3M9". Every thread gets one, so even an
+ * A short, quotable handle — "JP-7K3M9". Every thread gets one, so even an
  * anonymous visitor has a stable name in the inbox and in an alert. It is not a
  * credential: a thread is found by the visitor cookie, never by this.
  */
 export function newPublicId(): string {
   let out = "";
   for (let i = 0; i < 5; i++) out += ID_ALPHABET[randomInt(ID_ALPHABET.length)];
-  return `PB-${out}`;
+  return `JP-${out}`;
 }
 
 /**

@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { db } from "@/lib/db";
-import { KENNEL, homeBase } from "@/lib/kennel";
+import { homeBase } from "@/lib/kennel";
 import { BREED_PROGRAMS, BREED_SOURCES } from "@/lib/breed-programs";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { JsonLd } from "@/components/seo/json-ld";

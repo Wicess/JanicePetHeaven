@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { programBySlug } from "@/lib/breed-programs";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
-import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
+import { homeBase, isKennelPlaceholder } from "@/lib/kennel";
 
 export const alt = "Breed program";
 export const size = OG_SIZE;

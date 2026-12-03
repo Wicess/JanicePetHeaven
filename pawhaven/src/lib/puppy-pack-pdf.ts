@@ -673,7 +673,7 @@ function drawHeader(page: PDFPage, fonts: Fonts, logo: LogoImage | null) {
     });
   }
 
-  const right = `${KENNEL.domain}  ·  ${KENNEL.phone}`;
+  const right = [KENNEL.domain, isKennelPlaceholder("phone") ? null : KENNEL.phone].filter(Boolean).join("  ·  ");
   page.drawText(safe(right), {
     x: PAGE_W - MARGIN - fonts.regular.widthOfTextAtSize(right, 9),
     y: PAGE_H - 46,

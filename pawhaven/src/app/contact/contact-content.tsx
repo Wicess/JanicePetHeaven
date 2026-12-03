@@ -109,16 +109,17 @@ export function ContactContent({
               </ul>
 
               <div className="mt-5 border-t border-ink/10 pt-4">
+                {/* No opening hours are published: visits are by appointment,
+                    and fixed hours would be a promise nobody has made. */}
                 <h3 className="inline-flex items-center gap-2 font-display text-base tracking-tight">
                   <Clock className="h-3.5 w-3.5 text-ink-muted" />
-                  Hours
+                  Visits &amp; replies
                 </h3>
                 <ul className="mt-2 grid gap-1 text-sm text-ink-muted">
                   {(
                     [
-                      ["Mon–Fri", "10am–6pm"],
-                      ["Sat", "10am–4pm"],
-                      ["Sun", "By appointment"],
+                      ["Visits", "By appointment"],
+                      ["Email replies", "Within two business days"],
                     ] as const
                   ).map(([day, hours]) => (
                     <li key={day} className="flex justify-between gap-4">

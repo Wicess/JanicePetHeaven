@@ -28,7 +28,7 @@ export function VerificationBar() {
     "Delivered to all 50 states · never cargo",
     "Refundable deposit · balance at handover",
     "Meet the puppy and its mother on a live video call",
-    `Raised in our home in ${base}`,
+    base ? `Raised in our home in ${base}` : "Raised in our home, not a kennel block",
   ];
 
   const list = (hidden: boolean) => (

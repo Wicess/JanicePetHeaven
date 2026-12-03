@@ -1,4 +1,4 @@
-import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine, publicPhone } from "@/lib/kennel";
 import { escapeHtml, renderEmail } from "@/lib/email-layout";
 
 /**
@@ -145,11 +145,12 @@ export function contactAcknowledgementEmail(enquiry: ContactEnquiry): {
         </tr>
       </table>
 
-      <p style="margin:0">
+      ${publicPhone()
+        ? `<p style="margin:0">
         If it cannot wait, call us on
-        <a href="tel:${escapeHtml(telHref(KENNEL.phone))}" style="color:#C4674B">${escapeHtml(KENNEL.phone)}</a>
-        — Mon–Fri 10am–6pm, Sat 10am–4pm.
-      </p>
+        <a href="tel:${escapeHtml(telHref(publicPhone()!))}" style="color:#C4674B">${escapeHtml(publicPhone()!)}</a>.
+      </p>`
+        : ""}
     `,
     button: { label: "Back to the site", href: site },
   });
@@ -165,9 +166,7 @@ export function contactAcknowledgementEmail(enquiry: ContactEnquiry): {
     `WHAT YOU SENT US`,
     body,
     ``,
-    `If it cannot wait, call us on ${KENNEL.phone} — Mon–Fri 10am–6pm,`,
-    `Sat 10am–4pm.`,
-    ``,
+    ...(publicPhone() ? [`If it cannot wait, call us on ${publicPhone()}.`, ``] : []),
     `${site}`,
     ``,
     KENNEL.name,

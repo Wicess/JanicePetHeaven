@@ -69,7 +69,7 @@ async function reservePublicId(): Promise<string> {
     });
     if (!taken) return candidate;
   }
-  return `PB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  return `JP-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 }
 
 /** Find or create this visitor's thread, then backfill whatever identity has been learned. */

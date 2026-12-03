@@ -116,7 +116,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
     questions: [
       {
         q: "Do you deliver puppies to my state?",
-        a: `Yes — to all 50 states and DC. Within about ${KENNEL.delivery.groundMaxMiles} miles of ${base} a staff member drives the puppy to your door; further away, a flight nanny flies with the puppy in the cabin and hands over at your nearest major airport.`,
+        a: `Yes — to all 50 states and DC. Within about ${KENNEL.delivery.groundMaxMiles} miles of ${base ?? "us"} a staff member drives the puppy to your door; further away, a flight nanny flies with the puppy in the cabin and hands over at your nearest major airport.`,
       },
       {
         q: "Do you ship puppies as air cargo?",
@@ -124,7 +124,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
       {
         q: "How does puppy delivery work?",
-        a: `It depends on distance from ${base}. Within about ${KENNEL.delivery.groundMaxMiles} miles, a staff member drives the puppy to your door, stopping every 2–3 hours. Further away, a flight nanny buys a seat on a commercial flight, carries the puppy in the cabin under the seat in front, and hands over at your nearest major airport. You can also collect in person by appointment. We never ship puppies as air cargo.`,
+        a: `It depends on distance${base ? ` from ${base}` : ""}. Within about ${KENNEL.delivery.groundMaxMiles} miles, a staff member drives the puppy to your door, stopping every 2–3 hours. Further away, a flight nanny buys a seat on a commercial flight, carries the puppy in the cabin under the seat in front, and hands over at your nearest major airport. You can also collect in person by appointment. We never ship puppies as air cargo.`,
       },
       {
         q: "How much does delivery cost?",

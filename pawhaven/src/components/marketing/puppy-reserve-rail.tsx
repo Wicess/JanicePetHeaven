@@ -3,7 +3,7 @@ import { ArrowRight, Phone } from "lucide-react";
 import { SavePetButton } from "@/components/marketing/save-pet-button";
 import { ShareButton } from "@/components/marketing/share-button";
 import { CompatibilityGrid } from "@/components/marketing/compatibility-grid";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, publicPhone } from "@/lib/kennel";
 import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
 import { DEPOSIT_CENTS } from "@/lib/pricing";
 import { petPath } from "@/lib/pet-path";
@@ -270,12 +270,14 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
             title={`${pet.name} — ${pet.breedPrimary ?? "puppy"} for sale`}
             path={petPath(pet)}
           />
-          <a
-            href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
-            className="flex items-center gap-1.5 text-ink-soft underline-offset-4 hover:underline"
-          >
-            <Phone className="h-4 w-4" /> {KENNEL.phone}
-          </a>
+          {publicPhone() ? (
+            <a
+              href={`tel:${publicPhone()!.replace(/[^\d+]/g, "")}`}
+              className="flex items-center gap-1.5 text-ink-soft underline-offset-4 hover:underline"
+            >
+              <Phone className="h-4 w-4" /> {publicPhone()}
+            </a>
+          ) : null}
         </div>
       </div>
     </div>

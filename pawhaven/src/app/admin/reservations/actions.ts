@@ -7,7 +7,7 @@ import type { Prisma, ReservationState } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, can } from "@/lib/admin";
 import { sendEmail } from "@/lib/email";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, publicPhone } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -494,7 +494,7 @@ export async function reservationAction(
               ? `We have refunded your ${formatCurrency(reservation.depositCents)} deposit for ${reservation.pet.name} (reference ${reservation.reference}). Depending on your bank it can take a few working days to show.`
               : `Your reservation for ${reservation.pet.name} (reference ${reservation.reference}) has been cancelled.`,
             ...(data.reason ? [data.reason] : []),
-            `If this is a surprise or you would like another puppy, reply to this email or call ${KENNEL.phone}.`,
+            `If this is a surprise or you would like another puppy, reply to this email${publicPhone() ? ` or call ${publicPhone()}` : ""}.`,
           ],
         });
 
@@ -541,12 +541,12 @@ async function sendBuyerUpdate(input: {
     `Hello ${input.buyerName},`,
     ``,
     ...input.paragraphs.flatMap((p) => [p, ""]),
-    `${KENNEL.name} · ${KENNEL.phone}`,
+    [KENNEL.name, publicPhone()].filter(Boolean).join(" · "),
   ].join("\n");
   const html = `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;color:#11110F;line-height:1.6">
       <p>Hello ${escapeHtml(input.buyerName)},</p>
       ${input.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
-      <p style="color:#5C5A53;font-size:14px">${escapeHtml(KENNEL.name)} · ${escapeHtml(KENNEL.phone)}</p>
+      <p style="color:#5C5A53;font-size:14px">${escapeHtml([KENNEL.name, publicPhone()].filter(Boolean).join(" · "))}</p>
     </div>`;
   // Never blocks the state change: the money is already recorded.
   await sendEmail({
@@ -597,7 +597,7 @@ async function sendDetailsEmail(input: {
     ``,
     input.instructions,
     ``,
-    `Questions: reply to this email or call ${KENNEL.phone}.`,
+    `Questions: reply to this email${publicPhone() ? ` or call ${publicPhone()}` : ""}.`,
     `${KENNEL.legalName}`,
   ].join("\n");
 
@@ -627,7 +627,7 @@ async function sendDetailsEmail(input: {
           .map((l) => `<li>${escapeHtml(l)}</li>`)
           .join("")}
       </ol>
-      <p style="color:#5C5A53;font-size:14px">Questions: reply to this email or call ${escapeHtml(KENNEL.phone)}.</p>
+      <p style="color:#5C5A53;font-size:14px">Questions: reply to this email${publicPhone() ? ` or call ${escapeHtml(publicPhone()!)}` : ""}.</p>
       <p style="color:#5C5A53;font-size:14px">${escapeHtml(KENNEL.legalName)}</p>
     </div>
   `;

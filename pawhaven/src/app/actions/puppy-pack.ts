@@ -4,7 +4,7 @@ import { stampMilestone } from "@/lib/analytics/visitor";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { notify, firstName } from "@/lib/notify";
-import { KENNEL, contactLines, licenceLine } from "@/lib/kennel";
+import { KENNEL, contactLines, licenceLine, publicPhone } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
@@ -229,7 +229,7 @@ export async function requestPuppyPack(
     return {
       status: "error",
       message:
-        `We could not record your enquiry just now. Please call us on ${KENNEL.phone} ` +
+        `We could not record your enquiry just now. Please ${publicPhone() ? `call us on ${publicPhone()}` : `email ${KENNEL.inboxEmail}`} ` +
         `and we will send ${pet.name}'s pack straight over.`,
     };
   }
