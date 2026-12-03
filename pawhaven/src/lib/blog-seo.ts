@@ -93,7 +93,7 @@ const CATEGORY_META: Record<string, { title: string; description: string }> = {
   "buying-a-puppy": {
     title: "Buying a Puppy Safely: Deposits, Delivery & Scam Checks",
     description:
-      "How buying a puppy from a breeder works: video calls, deposits, delivery from another state, collecting near Charlotte, and a Christmas puppy done right.",
+      "How buying a puppy from a breeder works: video calls, deposits, delivery from another state, collecting in person, and a Christmas puppy done right.",
   },
   "choosing-a-breed": {
     title: "Choosing a Small Dog Breed: Frenchie vs Cavapoo vs Poodle",

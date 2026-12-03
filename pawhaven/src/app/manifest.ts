@@ -38,7 +38,7 @@ export default function manifest(): MetadataRoute.Manifest {
     screenshots: [
       { src: "/screenshots/home-phone.jpg", sizes: "780x1688", type: "image/jpeg", form_factor: "narrow", label: "Puppies available now" },
       { src: "/screenshots/breeds-phone.jpg", sizes: "780x1688", type: "image/jpeg", form_factor: "narrow", label: "French Bulldogs, Cavapoos and Poodles" },
-      { src: "/screenshots/home-wide.jpg", sizes: "1440x900", type: "image/jpeg", form_factor: "wide", label: "PetBuddyHub on desktop" },
+      { src: "/screenshots/home-wide.jpg", sizes: "1440x900", type: "image/jpeg", form_factor: "wide", label: "Janice Pet Heaven on desktop" },
     ],
   };
 }

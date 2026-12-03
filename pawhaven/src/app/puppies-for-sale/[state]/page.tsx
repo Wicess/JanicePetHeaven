@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Car, MapPin, Plane, ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { businessFacts, confirmByPhone } from "@/lib/business-facts";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
@@ -69,8 +69,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const airports = state.airports.slice(0, 2).map((a) => a.code);
   const cities = city2 ? `${city1} and ${city2}` : city1;
   // Longest first; the state's own delivery sentence must always fit.
+  const metaMethod = deliveryMethodFor(state);
   const hows =
-    deliveryMethodFor(state) === "ground"
+    metaMethod === null
+      ? [
+          `Driven to your door in ${cities} or flown in-cabin by a flight nanny, never cargo.`,
+          "Driven to your door or flown in-cabin with a flight nanny, never cargo.",
+        ]
+      : metaMethod === "ground" && miles !== null
       ? [
           `Driven ${miles.toLocaleString("en-US")} miles to your door in ${cities} or anywhere in ${state.abbr}, never cargo.`,
           `Driven ${miles.toLocaleString("en-US")} miles to your door, never cargo.`,
@@ -101,24 +107,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function stateFaqs(state: DeliveryState, method: "ground" | "flight", miles: number): Faq[] {
+function stateFaqs(state: DeliveryState, method: "ground" | "flight" | null, miles: number | null): Faq[] {
   const { pickup, ground, flightNanny } = KENNEL.delivery.methods;
   const airport = state.airports[0];
   const city = state.cities[0];
-  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const base = homeBase();
 
   return [
     {
       question: `Do you sell puppies in ${state.name}?`,
       answer:
         `Yes. We deliver French Bulldog, Cavapoo and Poodle puppies anywhere in ${state.name}, including ` +
-        `${state.cities.join(", ")}. Every puppy is raised in our home in ${base}, comes from health-tested parents, ` +
+        `${state.cities.join(", ")}. Every puppy is raised in our home${base ? ` in ${base}` : ""}, comes from health-tested parents, ` +
         `and leaves with a full vet record and a written health guarantee.`,
     },
     {
       question: `How does a puppy get to ${city}?`,
       answer:
-        method === "ground"
+        method === null || miles === null
+          ? `It depends on the distance, and we agree it with you before you pay anything. For shorter trips: ${ground.charAt(0).toLowerCase()}${ground.slice(1)}. ` +
+            `For longer ones: ${flightNanny.charAt(0).toLowerCase()}${flightNanny.slice(1)} — for ${state.name} that is usually ${airport.name} (${airport.code}). We never ship a puppy as air cargo.`
+          : method === "ground"
           ? `${city} is about ${miles} miles from us in a straight line, so we drive. ${ground}. ` +
             `If you would rather fly the last stretch or collect, either is possible.`
           : `${city} is about ${miles} miles from us in a straight line, so the puppy flies. ${flightNanny} — ` +
@@ -136,7 +145,7 @@ function stateFaqs(state: DeliveryState, method: "ground" | "flight", miles: num
     {
       question: `Can I pick up my puppy instead of having it delivered to ${state.name}?`,
       answer:
-        `Yes. ${pickup}, at our home in ${base}. Many buyers combine collection with meeting the parents; ` +
+        `Yes. ${pickup}${base ? `, at our home in ${base}` : ""}. Many buyers combine collection with meeting the parents; ` +
         `we would rather you came if you can.`,
     },
     {
@@ -173,7 +182,7 @@ export default async function StatePage({ params }: PageProps) {
   const nearby = nearbyStates(state);
   const totalAvailable = [...stats.values()].reduce((n, s) => n + s.count, 0);
   const url = `${SITE.url}/puppies-for-sale/${state.slug}`;
-  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const base = homeBase();
   const [city1, ...otherCities] = state.cities;
 
   const serviceLd = {
@@ -243,7 +252,9 @@ export default async function StatePage({ params }: PageProps) {
             Yes — we deliver health-tested French Bulldog, Cavapoo and Poodle
             puppies to {state.name}
             {otherCities.length ? `, including ${state.cities.join(", ")}` : ""}.{" "}
-            {method === "ground"
+            {method === null || miles === null || !base
+              ? `Your puppy is either driven to your door by a member of our team or flown in the cabin with a flight nanny and handed to you at ${state.airports[0].name} (${state.airports[0].code}) — whichever suits the distance.`
+              : method === "ground"
               ? `${city1} is about ${miles} miles from our home in ${base}, close enough that we drive your puppy to your door ourselves.`
               : `${city1} is about ${miles} miles from our home in ${base}, so your puppy flies in the cabin with a flight nanny and is handed to you at ${state.airports[0].name} (${state.airports[0].code}).`}{" "}
             Every puppy comes from OFA- and DNA-tested parents, with a full vet
@@ -256,7 +267,7 @@ export default async function StatePage({ params }: PageProps) {
                 Puppies near {homeNear.city}, {state.abbr}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                We raise our puppies in {KENNEL.postal.addressLocality}, {homeNear.drive} from {homeNear.city}. Meet your
+                We raise our puppies {homeNear.drive} from {homeNear.city}. Meet your
                 French Bulldog, Cavapoo or Toy Poodle puppy in person and collect by appointment, or have a member of our
                 team drive the puppy to your door anywhere in {state.name}.
               </p>
@@ -304,15 +315,15 @@ export default async function StatePage({ params }: PageProps) {
           <div className="mt-8">
             <table className="w-full border-collapse text-left">
               <tbody className="text-sm md:text-base">
-                {[
-                  ["Distance", `About ${miles} miles from ${base} to ${city1} (straight line)`],
-                  ["How your puppy travels", method === "ground" ? "Driven by our staff, door to door" : "In the cabin with a flight nanny — never cargo"],
-                  ["Handover", method === "ground" ? `Your home, anywhere in ${state.name}` : state.airports.map((a) => `${a.name} (${a.code})`).join(" · ")],
+                {([
+                  miles !== null && base ? ["Distance", `About ${miles} miles from ${base} to ${city1} (straight line)`] : null,
+                  ["How your puppy travels", method === null ? "Driven by our team, or in the cabin with a flight nanny — never cargo" : method === "ground" ? "Driven by our staff, door to door" : "In the cabin with a flight nanny — never cargo"],
+                  ["Handover", method === null ? `Your door, or ${state.airports.map((a) => `${a.name} (${a.code})`).join(" · ")}` : method === "ground" ? `Your home, anywhere in ${state.name}` : state.airports.map((a) => `${a.name} (${a.code})`).join(" · ")],
                   ["Cities we deliver to", `${state.cities.join(", ")} and everywhere else in ${state.name}`],
                   ["Breeds available", BREED_PROGRAMS.map((b) => `${b.breed} (${stats.get(b.breed)?.count ?? 0})`).join(", ")],
                   ["Climate to plan for", climate.label],
-                  ["Collect in person instead", `Yes, at our home in ${base}, by appointment`],
-                ].map(([label, value]) => (
+                  ["Collect in person instead", base ? `Yes, at our home in ${base}, by appointment` : "Yes, by appointment"],
+                ] as ([string, string] | null)[]).filter((r): r is [string, string] => r !== null).map(([label, value]) => (
                   <tr key={label} className="block border-b border-cream-300 py-3 sm:table-row sm:py-0">
                     <th scope="row" className="block text-xs font-medium uppercase tracking-wide text-ink-muted sm:table-cell sm:w-56 sm:py-3.5 sm:pr-6 sm:align-top sm:text-sm sm:normal-case sm:tracking-normal md:text-base">
                       {label}

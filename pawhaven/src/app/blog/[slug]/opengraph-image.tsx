@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 
-export const alt = "PetBuddyHub blog post";
+export const alt = "Janice Pet Heaven blog post";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -19,8 +19,8 @@ export default async function PostOgImage({ params }: Props) {
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow={`Journal · ${post?.category?.name ?? "PetBuddyHub"}`}
-        title={post?.title ?? "PetBuddyHub Journal"}
+        eyebrow={`Journal · ${post?.category?.name ?? "Janice Pet Heaven"}`}
+        title={post?.title ?? "Janice Pet Heaven Journal"}
         badge={post?.readingTimeMin ? `${post.readingTimeMin} min read` : "Read"}
         metaLine={post?.excerpt ?? undefined}
         imageUrl={await ogPhoto(post?.coverImage)}

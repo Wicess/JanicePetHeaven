@@ -52,8 +52,8 @@ async function main() {
    */
   await db.user.create({
     data: {
-      email: "admin@pawhaven.local",
-      name: "PawHaven Admin",
+      email: "admin@janicepetheaven.com",
+      name: "Janice Pet Heaven Admin",
       role: "ADMIN",
     },
   });
@@ -71,7 +71,7 @@ async function main() {
       `  medical:      ${r.medical}`,
       "",
       "Set an admin password before signing in:",
-      "  npm run admin:password -- admin@pawhaven.local '<a-long-passphrase>'",
+      "  npm run admin:password -- admin@janicepetheaven.com '<a-long-passphrase>'",
       "",
       "Then add the other breeds without wiping:",
       "  npm run db:seed:breeds",

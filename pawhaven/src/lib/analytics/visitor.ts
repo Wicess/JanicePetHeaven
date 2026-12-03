@@ -61,7 +61,7 @@ function geo(h: Headers) {
 /** Our own host, so internal navigation never counts as a referral. */
 function isOwnDomain(domain: string | null, host: string | null) {
   if (!domain) return false;
-  const own = [host?.replace(/^www\./, ""), "petbuddyhub.com", "localhost"].filter(Boolean);
+  const own = [host?.replace(/^www\./, ""), "janicepetheaven.com", "localhost"].filter(Boolean);
   return own.some((o) => domain === o || domain.endsWith(`.${o}`));
 }
 

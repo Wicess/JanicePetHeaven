@@ -14,7 +14,7 @@ export default function OfflinePage() {
         <PawMark size={72} />
         <h1 className="mt-8 font-display text-4xl tracking-tight md:text-5xl">You&apos;re offline.</h1>
         <p className="mt-4 max-w-md text-base text-ink-muted md:text-lg">
-          PetBuddyHub needs a connection to show the latest puppies. Check your signal, then try again.
+          Janice Pet Heaven needs a connection to show the latest puppies. Check your signal, then try again.
         </p>
         {/* A full page load on purpose: it is what re-tests the connection. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

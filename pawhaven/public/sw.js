@@ -1,4 +1,4 @@
-/* PetBuddyHub service worker.
+/* Janice Pet Heaven service worker.
  *
  * Deliberately small. Pages always come from the network, so a deploy is
  * live immediately and nothing goes stale; the cache holds only the offline

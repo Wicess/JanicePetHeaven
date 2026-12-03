@@ -107,16 +107,26 @@ function haversineMiles([lat1, lng1]: [number, number], [lat2, lng2]: [number, n
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-const KENNEL_COORDS: [number, number] = [KENNEL.geo.latitude, KENNEL.geo.longitude];
-
-export function milesFromKennel(state: DeliveryState): number {
-  return Math.round(haversineMiles(KENNEL_COORDS, state.coords) / 10) * 10;
+/**
+ * Straight-line miles from the premises, or null while KENNEL.geo is unset —
+ * a distance from an unknown point would be invented.
+ */
+export function milesFromKennel(state: DeliveryState): number | null {
+  const g = KENNEL.geo;
+  if (!g) return null;
+  return Math.round(haversineMiles([g.latitude, g.longitude], state.coords) / 10) * 10;
 }
 
-/** How a puppy reaches the state's largest city. Hawaii and Alaska always fly. */
-export function deliveryMethodFor(state: DeliveryState): "ground" | "flight" {
+/**
+ * How a puppy reaches the state's largest city. Hawaii and Alaska always fly.
+ * Null when the premises are not set: then the method is "whichever suits the
+ * distance", quoted in the information pack.
+ */
+export function deliveryMethodFor(state: DeliveryState): "ground" | "flight" | null {
   if (state.abbr === "HI" || state.abbr === "AK") return "flight";
-  return milesFromKennel(state) <= KENNEL.delivery.groundMaxMiles ? "ground" : "flight";
+  const miles = milesFromKennel(state);
+  if (miles === null) return null;
+  return miles <= KENNEL.delivery.groundMaxMiles ? "ground" : "flight";
 }
 
 /** Nearest other delivery states, for "nearby" internal links. */

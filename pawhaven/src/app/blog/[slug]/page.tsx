@@ -84,20 +84,20 @@ export default async function StoryDetailPage({ params }: PageProps) {
     dateModified: post.updatedAt.toISOString(),
     author: {
       "@type": post.author ? "Person" : "Organization",
-      name: post.author?.name ?? "PetBuddyHub",
+      name: post.author?.name ?? "Janice Pet Heaven",
     },
     // Points at the site-wide Organization node so engines join the article
     // to the same entity (with its logo, address and licence).
     publisher: {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "PetBuddyHub",
+      name: "Janice Pet Heaven",
       logo: { "@type": "ImageObject", url: `${siteUrl}/apple-icon` },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };
 
-  const authorName = post.author?.name ?? "PetBuddyHub";
+  const authorName = post.author?.name ?? "Janice Pet Heaven";
   const handle = `@${authorName.toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
 
   return (

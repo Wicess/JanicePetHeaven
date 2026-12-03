@@ -109,7 +109,6 @@ export const primaryNav: NavGroup[] = [
     href: "/about",
     items: [
       { label: "About us", href: "/about" },
-      { label: "Meet the team", href: "/team" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -141,7 +140,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { label: "Florida", href: "/puppies-for-sale/florida" },
       { label: "California", href: "/puppies-for-sale/california" },
       { label: "New York", href: "/puppies-for-sale/new-york" },
-      { label: "North Carolina", href: "/puppies-for-sale/north-carolina" },
+      { label: "Illinois", href: "/puppies-for-sale/illinois" },
       { label: "All 50 states", href: "/puppies-for-sale" },
     ],
   },

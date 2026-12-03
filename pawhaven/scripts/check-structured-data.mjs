@@ -14,7 +14,7 @@
  * site-wide Organization block listed each breed as an unpriced Product.
  *
  *   node scripts/check-structured-data.mjs http://localhost:3124
- *   node scripts/check-structured-data.mjs https://petbuddyhub.com
+ *   node scripts/check-structured-data.mjs https://janicepetheaven.com
  *
  * Exits 1 when anything fails.
  */

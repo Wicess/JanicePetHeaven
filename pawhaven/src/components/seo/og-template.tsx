@@ -104,7 +104,7 @@ export function OgTemplate({
           position: "relative",
         }}
       >
-        {/* Brand: the PetBuddyHub paw mark (inlined from
+        {/* Brand: the Janice Pet Heaven paw mark (inlined from
             components/brand/paw-mark.tsx) and the name set in type. */}
         <div
           style={{

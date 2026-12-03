@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
 import { DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 
 /**
@@ -87,15 +87,30 @@ export function ReservationProcess({ petName }: { petName: string }) {
         </ol>
 
         <p className="mt-10 text-sm text-sage">
-          Questions before you start? Call us on{" "}
-          <a
-            href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
-            className="font-semibold text-cream-50 underline-offset-4 hover:underline"
-          >
-            {KENNEL.phone}
-          </a>
-          . Visits to {KENNEL.address.split(",").slice(-2).join(",").trim()} are
-          by appointment — we want you to come.
+          Questions before you start?{" "}
+          {isKennelPlaceholder("phone") ? (
+            <>
+              Email{" "}
+              <a
+                href={`mailto:${KENNEL.inboxEmail}`}
+                className="font-semibold text-cream-50 underline-offset-4 hover:underline"
+              >
+                {KENNEL.inboxEmail}
+              </a>
+            </>
+          ) : (
+            <>
+              Call us on{" "}
+              <a
+                href={`tel:${KENNEL.phone.replace(/[^\d+]/g, "")}`}
+                className="font-semibold text-cream-50 underline-offset-4 hover:underline"
+              >
+                {KENNEL.phone}
+              </a>
+            </>
+          )}
+          . Visits{homeBase() ? ` to ${homeBase()}` : ""} are by appointment — we
+          want you to come.
         </p>
       </div>
     </section>

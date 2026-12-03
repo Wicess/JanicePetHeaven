@@ -9,7 +9,7 @@ import { businessFacts, siteDescription } from "@/lib/business-facts";
  * This used to be a second, contradictory business: "AdoptSphere, Inc." of
  * Austin, TX, described as a rescue network. It fed every <title>, Open Graph
  * tag and Organization JSON-LD on the site, while every page a human read said
- * PetBuddyHub of Waxhaw, NC — a breeder. Search engines and LLMs resolve an
+ * the breeder actually trading here. Search engines and LLMs resolve an
  * entity from exactly those signals, so we were telling them the wrong name,
  * the wrong business model and the wrong state. With proximity worth roughly
  * 55% of local ranking weight, being geo-located 1,100 miles from the premises
@@ -20,7 +20,8 @@ import { businessFacts, siteDescription } from "@/lib/business-facts";
  */
 export const SITE = {
   name: KENNEL.name,
-  shortName: KENNEL.name,
+  // Home-screen label: the full name is cut off under an app icon.
+  shortName: "Janice Pets",
   tagline: "French Bulldog, Cavapoo & Poodle puppies for sale",
   // Getters below: location, phone and legal name are admin-editable.
   // From lib/business-facts: says "licensed" only once a real licence is
@@ -65,8 +66,8 @@ export const SITE = {
       return KENNEL.phone;
     },
     email: KENNEL.inboxEmail,
-    geoLat: KENNEL.geo.latitude,
-    geoLng: KENNEL.geo.longitude,
+    geoLat: KENNEL.geo?.latitude ?? null,
+    geoLng: KENNEL.geo?.longitude ?? null,
   },
 
   // Meta keywords do not rank, but they document intent for the team and are
@@ -81,7 +82,7 @@ export const SITE = {
     "puppies for sale near me",
     "health tested puppies",
     "puppy delivery flight nanny",
-    `puppies for sale ${KENNEL.postal.addressRegion}`,
+    ...(KENNEL.postal.addressRegion ? [`puppies for sale ${KENNEL.postal.addressRegion}`] : []),
   ] as string[],
 } as const;
 
@@ -89,9 +90,14 @@ export const SITE = {
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   // Ownership proof for Google Search Console and Bing Webmaster Tools.
+  // Set the tokens each console issues for this domain; unset, no tag is sent.
   verification: {
-    google: "05rJ-9BJFI0bnMchyOdxBZW3_1BwKaZOd9weDS8_cDU",
-    other: { "msvalidate.01": "A8C9495020F192A25CD68B7F02D73D38" },
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+      : {}),
   },
   /* No brand in titles: nobody searches the name yet, so every character goes
      to what buyers type. Each page writes its own full title. */
@@ -160,11 +166,20 @@ export const baseMetadata: Metadata = {
   },
 
   // Geo + region tags help Bing, DuckDuckGo, and some crawlers target US users.
+  // Only once the real location is saved; until then no place is claimed.
   other: {
-    "geo.region": `US-${SITE.organization.state}`,
-    "geo.placename": `${SITE.organization.city}, ${SITE.organization.state}`,
-    "geo.position": `${SITE.organization.geoLat};${SITE.organization.geoLng}`,
-    ICBM: `${SITE.organization.geoLat}, ${SITE.organization.geoLng}`,
+    ...(SITE.organization.state
+      ? { "geo.region": `US-${SITE.organization.state}` }
+      : {}),
+    ...(SITE.organization.city && SITE.organization.state
+      ? { "geo.placename": `${SITE.organization.city}, ${SITE.organization.state}` }
+      : {}),
+    ...(SITE.organization.geoLat !== null && SITE.organization.geoLng !== null
+      ? {
+          "geo.position": `${SITE.organization.geoLat};${SITE.organization.geoLng}`,
+          ICBM: `${SITE.organization.geoLat}, ${SITE.organization.geoLng}`,
+        }
+      : {}),
     "DC.language": SITE.language,
     "DC.coverage": "United States",
     "audience": "United States",
@@ -187,8 +202,8 @@ export function siteJsonLd() {
   const fullAddress = {
     "@type": "PostalAddress",
     ...(f.streetAddress ? { streetAddress: f.streetAddress } : {}),
-    addressLocality: f.locality,
-    addressRegion: f.region,
+    ...(f.locality ? { addressLocality: f.locality } : {}),
+    ...(f.region ? { addressRegion: f.region } : {}),
     ...(f.postalCode ? { postalCode: f.postalCode } : {}),
     addressCountry: SITE.organization.country,
   };
@@ -226,7 +241,7 @@ export function siteJsonLd() {
     description: SITE.description,
     address: fullAddress,
     // Coordinates only for real premises; the default is a town centre.
-    ...(f.streetAddress
+    ...(f.streetAddress && SITE.organization.geoLat !== null
       ? {
           geo: {
             "@type": "GeoCoordinates",

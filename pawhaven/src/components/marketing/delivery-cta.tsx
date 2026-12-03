@@ -12,7 +12,7 @@ const POPULAR = [
   { name: "California", slug: "california" },
   { name: "New York", slug: "new-york" },
   { name: "Georgia", slug: "georgia" },
-  { name: "North Carolina", slug: "north-carolina" },
+  { name: "Pennsylvania", slug: "pennsylvania" },
 ];
 
 /**

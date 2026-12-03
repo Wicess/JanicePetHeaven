@@ -89,7 +89,7 @@ export async function generateMetadata({
   const description = sold
     ? fitSentences([
         `${pet.name}, our ${lookText}, has gone home.`,
-        `See the ${breed} puppies for sale now, raised in ${raisedIn()} and delivered to all 50 states.`,
+        `See the ${breed} puppies for sale now, raised${raisedIn()} and delivered to all 50 states.`,
       ])
     : fitSentences([
         `${pet.name} is ${article(lead)} ${lead}${weight ? ` at ${weight} lb` : ""}${price ? `, ${price}` : ""}.`,

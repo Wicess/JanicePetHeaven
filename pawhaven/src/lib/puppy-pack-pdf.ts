@@ -707,7 +707,7 @@ function drawFooter(
     height: 0.8,
     color: CREAM_200,
   });
-  page.drawText(safe(`${KENNEL.legalName} · ${KENNEL.address}`), {
+  page.drawText(safe([KENNEL.legalName, isKennelPlaceholder("address") ? null : KENNEL.address].filter(Boolean).join(" · ")), {
     x: MARGIN,
     y: 42,
     font: fonts.regular,

@@ -37,7 +37,7 @@ export function StoryFeedCard({
   story: StoryFeedCardData;
   pinned?: boolean;
 }) {
-  const authorName = story.author?.name ?? "PetBuddyHub";
+  const authorName = story.author?.name ?? "Janice Pet Heaven";
   const handle = `@${authorName.toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
 
   return (

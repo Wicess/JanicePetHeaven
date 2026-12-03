@@ -2,7 +2,7 @@
  * TEMPLATE — NOT LEGAL ADVICE. This policy was drafted from the data the code
  * actually collects (PuppyEnquiry, Application, Reservation, Order,
  * Subscriber, ContactMessage, the session and cart cookies, Turnstile and the
- * IP-based rate limiter) and must be reviewed by a North Carolina attorney
+ * IP-based rate limiter) and must be reviewed by an attorney in the business's home state
  * before launch. Re-check it whenever a vendor changes or anything new is
  * collected — especially if analytics, ad pixels or a chat widget are added,
  * which would change the "no tracking" statements below.
@@ -457,8 +457,8 @@ export default function PrivacyPage() {
                 tell buyers and subscribers by email.
               </p>
               <p>
-                Questions or requests: {KENNEL.legalName}, {KENNEL.address} ·{" "}
-                {KENNEL.phone} · {mail}.
+                Questions or requests: {[KENNEL.legalName, isKennelPlaceholder("address") ? null : KENNEL.address, isKennelPlaceholder("phone") ? null : KENNEL.phone].filter(Boolean).join(" · ")}{" "}
+                · {mail}.
               </p>
             </>
           ),

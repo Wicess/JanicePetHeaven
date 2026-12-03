@@ -1,6 +1,7 @@
 /*
  * TEMPLATE — NOT LEGAL ADVICE. This text was drafted from common US breeder
- * contract practice and must be reviewed by a North Carolina attorney before
+ * contract practice and must be reviewed by an attorney in the business's home
+ * state before
  * launch. In particular: the post-window deposit rule, the guarantee remedies
  * and exclusions, the take-back terms, the liability cap and the venue clause.
  * Keep it consistent with src/lib/faq.ts, src/lib/pricing.ts and the written
@@ -8,7 +9,8 @@
  */
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/marketing/legal-page";
-import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
+import { DELIVERY_STATES } from "@/lib/locations";
 
 export const metadata: Metadata = {
   title: `${KENNEL.name} Terms: Puppy Deposits, Delivery & Guarantees`,
@@ -57,6 +59,8 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 const title = (id: SectionId) => SECTIONS.find((s) => s.id === id)!.title;
 
 export default function TermsPage() {
+  const homeStateName =
+    DELIVERY_STATES.find((st) => st.abbr === KENNEL.postal.addressRegion)?.name ?? null;
   const mail = (
     <a href={`mailto:${KENNEL.inboxEmail}`} className={link}>
       {KENNEL.inboxEmail}
@@ -240,8 +244,8 @@ export default function TermsPage() {
               <p>We deliver to all 50 states and DC in one of three ways:</p>
               <ul className={list}>
                 <li>
-                  <strong>Collection</strong> from our home in Waxhaw, NC, by
-                  appointment. Free.
+                  <strong>Collection</strong> from our home
+                  {homeBase() ? ` in ${homeBase()}` : ""}, by appointment. Free.
                 </li>
                 <li>
                   <strong>Ground delivery</strong> within about{" "}
@@ -332,8 +336,8 @@ export default function TermsPage() {
                 often called &ldquo;puppy lemon laws&rdquo; — that give buyers
                 set rights if a puppy turns out to be ill. They vary in which
                 sellers they cover, how long they last and what remedies they
-                give. North Carolina, where we&apos;re based, does not have a
-                dedicated puppy lemon law, but general consumer protection and
+                give. Whether or not the state where we&apos;re based has a
+                dedicated puppy lemon law, general consumer protection and
                 sale-of-goods law still apply.
               </p>
               <p>
@@ -518,16 +522,17 @@ export default function TermsPage() {
             <>
               <Anchor id="law" />
               <p>
-                These terms are governed by the laws of North Carolina,
+                These terms are governed by the laws of{" "}
+                {homeStateName ? `the State of ${homeStateName}` : "the US state in which we are based"},
                 without affecting any consumer protection rights you have
                 under the law of the state where you live.
               </p>
               <p>
-                If something goes wrong, please talk to us first — call{" "}
-                {KENNEL.phone} or email {mail}. Most problems are solved in a
-                phone call. If we can&apos;t resolve it, either of us may take
-                the dispute to the state courts of Union County, North
-                Carolina, or you may bring a claim in the small claims court
+                If something goes wrong, please talk to us first —{" "}
+                {isKennelPlaceholder("phone") ? "" : <>call {KENNEL.phone} or </>}email {mail}. Most problems are solved in a
+                conversation. If we can&apos;t resolve it, either of us may take
+                the dispute to the state courts of the county where we are
+                based, or you may bring a claim in the small claims court
                 where you live, if that court has jurisdiction.
               </p>
             </>
@@ -546,7 +551,7 @@ export default function TermsPage() {
                 was confirmed.
               </p>
               <p>
-                Questions? {KENNEL.legalName}, {KENNEL.address} · {KENNEL.phone}{" "}
+                Questions? {[KENNEL.legalName, isKennelPlaceholder("address") ? null : KENNEL.address, isKennelPlaceholder("phone") ? null : KENNEL.phone].filter(Boolean).join(" · ")}{" "}
                 · {mail}.
               </p>
             </>

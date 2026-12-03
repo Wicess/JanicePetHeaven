@@ -18,15 +18,18 @@
  * email and PDF picks up an edit without a deploy.
  */
 export const KENNEL_DEFAULTS = {
-  legalName: "PetBuddyHub LLC",
-  usdaLicence: "43-A-0912",
-  statePermit: "NC kennel permit #NC-1188",
-  phone: "(704) 555-0188",
+  legalName: "Janice Pet Heaven",
+  // Blank until an admin saves the real values in /admin/settings. A blank
+  // value counts as a placeholder (see isKennelPlaceholder), so nothing is
+  // printed — no invented licence, phone or address ever reaches a visitor.
+  usdaLicence: "",
+  statePermit: "",
+  phone: "",
   postal: {
-    streetAddress: "1140 Ridge Hollow Road",
-    addressLocality: "Waxhaw",
-    addressRegion: "NC",
-    postalCode: "28173",
+    streetAddress: "",
+    addressLocality: "",
+    addressRegion: "",
+    postalCode: "",
     addressCountry: "US",
   },
   /** No defaults: a profile is shown only once an admin saves its URL. */
@@ -90,16 +93,17 @@ export function applyKennelSettings(
 }
 
 export const KENNEL = {
-  name: "PetBuddyHub",
+  name: "Janice Pet Heaven",
   get legalName() {
     return live.legalName;
   },
-  domain: "petbuddyhub.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://petbuddyhub.com",
+  domain: "janicepetheaven.com",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://janicepetheaven.com",
 
   get address() {
     const p = live.postal;
-    return `${p.streetAddress}, ${p.addressLocality}, ${p.addressRegion} ${p.postalCode}`;
+    const regionZip = [p.addressRegion, p.postalCode].filter((x) => x.trim()).join(" ");
+    return [p.streetAddress, p.addressLocality, regionZip].filter((x) => x.trim()).join(", ");
   },
   get phone() {
     return live.phone;
@@ -115,8 +119,13 @@ export const KENNEL = {
   get postal() {
     return live.postal;
   },
-  // PLACEHOLDER — approximate centre of Waxhaw, NC, not the premises.
-  geo: { latitude: 34.9246, longitude: -80.7434 },
+  /**
+   * Coordinates of the premises, for LocalBusiness schema and the
+   * straight-line delivery distances on the state pages. Null until the real
+   * location is known: a guessed pin would place the business somewhere it is
+   * not, and every "N miles from us" figure would be invented.
+   */
+  geo: null as { latitude: number; longitude: number } | null,
 
   /**
    * Where we deliver: all 50 states and DC. The state pages under
@@ -157,13 +166,11 @@ export const KENNEL = {
    */
   publishPrices: true,
 
-  // Enquiries land here; the buyer is copied on their own pack. contact@ is
-  // the real Hostinger mailbox: puppies@ never existed and hard-bounced
-  // (Brevo blocked it on 2026-10-19), so every alert to it was lost.
-  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@petbuddyhub.com",
-  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "PetBuddyHub <contact@petbuddyhub.com>",
-  // The real mailbox: fraud@ does not exist on Hostinger, so reports to it bounced.
-  fraudEmail: "contact@petbuddyhub.com",
+  // Enquiries land here; the buyer is copied on their own pack. Set
+  // KENNEL_INBOX_EMAIL / KENNEL_FROM_EMAIL once the mailbox exists.
+  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@janicepetheaven.com",
+  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "Janice Pet Heaven <contact@janicepetheaven.com>",
+  fraudEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@janicepetheaven.com",
 
   /**
    * Profiles that are genuinely ours — Google Business Profile, Instagram,
@@ -197,7 +204,7 @@ export const KENNEL = {
    * to a typeset wordmark, which is why no placeholder is set here — a dark
    * logo on a dark band reads as a broken document.
    */
-  logoFile: "petbuddyhub-logo-light.png",
+  logoFile: "janicepetheaven-logo-light.png",
 };
 
 /**
@@ -210,17 +217,26 @@ export const KENNEL = {
  * not a cosmetic one — so this fails loudly at startup rather than shipping
  * quietly.
  */
-const PLACEHOLDERS: [string, string][] = [
-  ["usdaLicence", "43-A-0912"],
-  ["statePermit", "NC kennel permit #NC-1188"],
-  ["phone", "(704) 555-0188"],
-  ["address", "1140 Ridge Hollow Road, Waxhaw, NC 28173"],
-];
+const PLACEHOLDER_KEYS = ["usdaLicence", "statePermit", "phone", "address"] as const;
 
+/** A detail is a placeholder while it is blank (nothing saved in /admin/settings). */
 export function unreplacedKennelPlaceholders(): string[] {
-  return PLACEHOLDERS.filter(
-    ([key, value]) => (KENNEL as unknown as Record<string, unknown>)[key] === value,
-  ).map(([key]) => key);
+  return PLACEHOLDER_KEYS.filter((key) =>
+    key === "address"
+      ? !live.postal.streetAddress.trim() || !homeBase()
+      : !String(live[key] ?? "").trim(),
+  );
+}
+
+/**
+ * "City, ST" once an admin has saved the town and state, otherwise null.
+ * Every sentence that names where the puppies are raised reads this and
+ * falls back to location-free wording, so the site never states a home town
+ * it does not have.
+ */
+export function homeBase(): string | null {
+  const { addressLocality: city, addressRegion: region } = live.postal;
+  return city.trim() && region.trim() ? `${city.trim()}, ${region.trim()}` : null;
 }
 
 /**

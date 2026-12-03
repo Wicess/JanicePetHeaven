@@ -93,9 +93,10 @@ const breedQuestions: Record<string, Faq[]> = {
 };
 
 /** A local-collection answer, only where we know the nearby city. */
-const NEARBY_CITY: Record<string, { city: string; drive: string }> = {
-  Waxhaw: { city: "Charlotte", drive: "about 30 minutes" },
-};
+// Keyed by the home town saved in /admin/settings, e.g.
+//   Waxhaw: { city: "Charlotte", drive: "about 30 minutes" }
+// Empty until the real premises are known.
+const NEARBY_CITY: Record<string, { city: string; drive: string }> = {};
 export function nearbyCity() {
   return NEARBY_CITY[KENNEL.postal.addressLocality] ?? null;
 }
@@ -191,7 +192,7 @@ export function faqsForBreed(
             question: `Are you a licensed ${breed} breeder?`,
             answer:
               `Yes. We hold USDA Class A licence #${facts.usdaLicence}${facts.statePermit ? ` and ${facts.statePermit}` : ""}, and the USDA licence is searchable on their ` +
-              `public register under that number. We are based in ${city}, ${region}, visits are by appointment, and we would rather you came.`,
+              `public register under that number. ${city && region ? `We are based in ${city}, ${region}, v` : "V"}isits are by appointment, and we would rather you came.`,
           },
         ]
       : []),
@@ -208,7 +209,7 @@ export function faqsForBreed(
     {
       question: `Do you ship ${breed} puppies to my state?`,
       answer:
-        `Yes - we deliver ${breed} puppies to all 50 states. Within about ${delivery.groundMaxMiles} miles of ${city}, ${region} ` +
+        `Yes - we deliver ${breed} puppies to all 50 states. Within about ${delivery.groundMaxMiles} miles of ${city && region ? `${city}, ${region}` : "us"} ` +
         `a staff member drives the puppy to your door; further away, a flight nanny flies with the puppy in the cabin and hands ` +
         `over at your nearest major airport. You can also collect in person. We never ship puppies as air cargo. ` +
         `The delivery fee is quoted per puppy in the information pack.`,

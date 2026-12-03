@@ -19,8 +19,7 @@ export default async function ContactPage({ searchParams }: PageProps) {
   const sp = await searchParams;
   const defaultSubject = sp.subject?.replace(/\+/g, " ");
 
-  const p = KENNEL.postal;
-  const address = `${p.streetAddress}, ${p.addressLocality}, ${p.addressRegion} ${p.postalCode}`;
+  const address = KENNEL.address;
 
   return (
     <>

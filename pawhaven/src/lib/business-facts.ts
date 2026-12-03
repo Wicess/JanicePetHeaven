@@ -1,4 +1,4 @@
-import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 import { PAYMENT_METHODS_LINE, paymentSafetyText } from "@/lib/payment-safety";
@@ -27,10 +27,10 @@ export function businessFacts() {
     domain: KENNEL.domain,
     url: KENNEL.siteUrl.replace(/\/$/, ""),
     breeds: BREED_PROGRAMS.map((b) => b.breed),
-    /** Town and state the site names as home. */
-    locality: postal.addressLocality,
-    region: postal.addressRegion,
-    base: `${postal.addressLocality}, ${postal.addressRegion}`,
+    /** Town and state the site names as home — null until saved in /admin/settings. */
+    locality: postal.addressLocality || null,
+    region: postal.addressRegion || null,
+    base: homeBase(),
     /** Street-level address only once it is the real premises. */
     streetAddress: addressVerified ? postal.streetAddress : null,
     postalCode: addressVerified ? postal.postalCode : null,
@@ -60,7 +60,7 @@ export function businessFacts() {
 
 export type BusinessFacts = ReturnType<typeof businessFacts>;
 
-/** "by phone" or "by phone on (704) …" — never a placeholder number. */
+/** "by phone" or "by phone on (555) …" — never a placeholder number. */
 export function confirmByPhone(): string {
   const { phone } = businessFacts();
   return phone ? `by phone on ${phone}` : "by phone";
@@ -77,7 +77,7 @@ export function siteDescription(): string {
       ? `${f.breeds.slice(0, -1).join(", ")} and ${f.breeds.at(-1)}`
       : (f.breeds[0] ?? "");
   return (
-    `${f.usdaLicence ? "USDA-licensed breeder of" : "Breeder of"} ${breeds} puppies in ${f.base}, ` +
+    `${f.usdaLicence ? "USDA-licensed breeder of" : "Breeder of"} ${breeds} puppies${f.base ? ` in ${f.base}` : ""}, ` +
     "delivering to all 50 states by staff-driven ground transport or an in-cabin flight nanny — never air cargo. " +
     "Deposits by bank transfer, Zelle or cheque only."
   );

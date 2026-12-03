@@ -83,7 +83,7 @@ export default function DesignSystemPage() {
           Step 3 · design system
         </span>
         <h1 className="mt-6 font-display text-5xl leading-[0.95] tracking-tight md:text-7xl">
-          The PetBuddyHub{" "}
+          The Janice Pet Heaven{" "}
           <em className="italic text-terracotta">design system.</em>
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-ink-muted">

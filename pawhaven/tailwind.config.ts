@@ -19,12 +19,18 @@ const config: Config = {
       // Verification bar: the track holds two copies of the list, so moving
       // it by -50% → 0 travels left to right with no visible seam.
       keyframes: {
+        // Developer credit in the footer: a slow metallic pass across the text.
+        sheen: {
+          "0%": { backgroundPosition: "200% center" },
+          "100%": { backgroundPosition: "-200% center" },
+        },
         "marquee-right": {
           from: { transform: "translateX(-50%)" },
           to: { transform: "translateX(0)" },
         },
       },
       animation: {
+        sheen: "sheen 6s linear infinite",
         "marquee-right": "marquee-right 45s linear infinite",
       },
       colors: {

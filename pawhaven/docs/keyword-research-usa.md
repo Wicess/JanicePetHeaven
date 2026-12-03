@@ -1,4 +1,4 @@
-# US keyword map — PetBuddyHub / PawHaven
+# US keyword map — Janice Pet Heaven / PawHaven
 
 Researched 2026-11-04 for the US market, based on **the breeds, colours and types actually listed on the site**.
 

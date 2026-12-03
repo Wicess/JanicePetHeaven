@@ -94,7 +94,7 @@ export function renderEmail(opts: {
             <!-- Typeset wordmark, not an image: never blocked by the mail
                  client, and it cannot go stale the way the hosted logo PNG
                  (still the old brand) did. -->
-            <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:${INK}">PetBuddy<span style="color:${TERRACOTTA}">Hub</span></span>
+            <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:${INK}">Janice Pet <span style="color:${TERRACOTTA}">Heaven</span></span>
           </td>
         </tr>
 

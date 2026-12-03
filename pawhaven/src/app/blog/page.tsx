@@ -111,7 +111,7 @@ export default async function StoriesIndexPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
             <span className="inline-flex items-center gap-2">
               <span className="inline-block h-px w-6 bg-terracotta-dark/70" />
-              The PetBuddyHub Journal · Vol. 01
+              The Janice Pet Heaven Journal · Vol. 01
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="relative flex h-1.5 w-1.5">

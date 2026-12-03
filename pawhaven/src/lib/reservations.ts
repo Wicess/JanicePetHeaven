@@ -150,7 +150,7 @@ export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
   ZELLE: {
     label: "Zelle",
     destinationLabel: "Zelle email address or US mobile number",
-    destinationPlaceholder: "deposits@petbuddyhub.com",
+    destinationPlaceholder: "deposits@janicepetheaven.com",
     accountName: ENV_ACCOUNT_NAME,
     steps: (c) => [
       `Send ${c.depositLabel} by Zelle to ${c.destination}, registered to ${c.accountName}.`,

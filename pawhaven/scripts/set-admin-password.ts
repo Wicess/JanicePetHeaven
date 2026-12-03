@@ -1,8 +1,8 @@
 /**
  * Sets (or resets) an operator's password and optionally their role.
  *
- *   npm run admin:password -- admin@pawhaven.local 'a-long-passphrase'
- *   npm run admin:password -- staff@pawhaven.local 'another-one' STAFF
+ *   npm run admin:password -- admin@janicepetheaven.com 'a-long-passphrase'
+ *   npm run admin:password -- staff@janicepetheaven.com 'another-one' STAFF
  *
  * This is the only way a password gets set. There is no self-serve operator
  * registration and there should not be one — the admin console is not a

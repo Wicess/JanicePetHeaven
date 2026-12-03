@@ -13,7 +13,7 @@ import { useChat, type ChatMessage } from "./use-chat";
  * The conversation (ported from Splash Republic's chat-panel.tsx): tailed
  * bubbles, day separators, one tick on the customer's own messages, photos
  * inline, the quotable reference, and a failed message that stays on screen
- * with a retry instead of vanishing. Rebuilt on PetBuddyHub's palette — ink,
+ * with a retry instead of vanishing. Rebuilt on Janice Pet Heaven's palette — ink,
  * cream, teal and terracotta — and its display font.
  */
 

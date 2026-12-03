@@ -7,7 +7,7 @@ import { DatastoreUnavailable } from "@/components/admin/datastore-unavailable";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · PetBuddyHub Admin" },
+  title: { default: "Admin", template: "%s · Janice Pet Heaven Admin" },
   robots: { index: false, follow: false },
 };
 

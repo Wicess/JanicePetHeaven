@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { programBySlug } from "@/lib/breed-programs";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
-import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
 
 export const alt = "Breed program";
 export const size = OG_SIZE;
@@ -43,12 +43,12 @@ export default async function BreedOgImage({ params }: Props) {
       : Promise.resolve(null),
   ]);
 
-  const region = KENNEL.postal.addressRegion;
+  const base = homeBase();
 
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow={`${isKennelPlaceholder("usdaLicence") ? "Home bred" : "USDA licensed"} · ${KENNEL.postal.addressLocality}, ${region}`}
+        eyebrow={`${isKennelPlaceholder("usdaLicence") ? "Home bred" : "USDA licensed"} · ${base ?? "Delivered to all 50 states"}`}
         title={`${program?.breed ?? "Our"} puppies, health tested.`}
         badge={
           available > 0 ? `${available} available now` : "Join the waitlist"

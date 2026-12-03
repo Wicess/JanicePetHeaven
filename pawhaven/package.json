@@ -28,7 +28,7 @@
     "blog:seed": "tsx --env-file=.env scripts/blog-seed.ts",
     "blog:publish": "tsx --env-file=.env scripts/blog-seed.ts --publish",
     "blog:images": "tsx --env-file=.env scripts/blog-images.ts",
-    "urls": "NEXT_PUBLIC_SITE_URL=https://petbuddyhub.com tsx --conditions=react-server --env-file=.env scripts/gen-indexing-urls.ts"
+    "urls": "NEXT_PUBLIC_SITE_URL=https://janicepetheaven.com tsx --conditions=react-server --env-file=.env scripts/gen-indexing-urls.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",

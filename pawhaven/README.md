@@ -1,76 +1,71 @@
-# AdoptSphere
+# Janice Pet Heaven
 
-A modern dog adoption platform — search, apply, meet, adopt, foster, donate, shop. Built with Next.js, Prisma, and Neon Postgres.
+Website and admin panel for Janice Pet Heaven: French Bulldog, Cavapoo and
+Poodle puppies, delivered to all 50 states. Built with Next.js 15, Prisma,
+Neon Postgres and Cloudflare R2.
 
 ## Run locally
 
 ```bash
-npm install
-cp .env.example .env.local      # then set DATABASE_URL
-cp .env.example .env             # Prisma CLI reads .env
-npm run db:migrate               # apply schema to your database
-npm run db:seed                  # load demo content
+npm ci
+npx prisma generate
 npm run dev                      # http://localhost:3000
 ```
 
-Sign in to the demo as **`admin@adoptsphere.local`** to access the admin dashboard at `/admin`.
+Settings live in `.env` (gitignored; both Next.js and the Prisma CLI read it).
 
-## Scripts
+## Database (Neon)
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Production server (after `build`) |
-| `npm run lint` | ESLint |
-| `npm run db:migrate` | Apply Prisma migrations |
-| `npm run db:deploy` | Apply migrations in production |
-| `npm run db:studio` | Open Prisma Studio |
-| `npm run db:seed` | Seed demo content |
+`DATABASE_URL` is the pooled connection the app uses; `DIRECT_URL` is the
+direct one (same URL without `-pooler`) that `prisma migrate` uses:
+
+```bash
+npx prisma migrate deploy
+```
+
+The live-chat tables are not in the migrations. On a new database, also run
+`prisma/sql/chat-tables.sql` once (it is idempotent):
+
+```bash
+npx prisma db execute --file prisma/sql/chat-tables.sql --schema prisma/schema.prisma
+```
+
+Create or reset an admin login (password: 12+ characters):
+
+```bash
+npm run admin:password -- admin@janicepetheaven.com 'a-long-passphrase'
+```
 
 ## Environment variables
 
-Copy `.env.example` to both `.env` (for the Prisma CLI) and `.env.local` (for Next.js runtime).
+| Var | Needed for |
+|---|---|
+| `DATABASE_URL` | Neon pooled connection string (app) |
+| `DIRECT_URL` | Neon direct connection string (migrations) |
+| `NEXT_PUBLIC_SITE_URL` | Public origin, e.g. `https://janicepetheaven.com` (sitemap, canonical, OG, schema) |
+| `NEXT_PUBLIC_SITE_NAME` | Display name in the RSS feed |
+| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | Pet photos and uploads (Cloudflare R2) |
+| `R2_CHAT_BUCKET` | Optional private bucket for chat photos (falls back to `R2_BUCKET`) |
+| `NTFY_TOPIC`, `NTFY_TOPIC_CHAT`, `NTFY_SERVER` | Phone alerts for orders/enquiries and chat (ntfy.sh) |
+| `BREVO_API_KEY`, `KENNEL_FROM_EMAIL`, `KENNEL_INBOX_EMAIL`, `KENNEL_ACCOUNT_NAME` | Transactional email (Brevo) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Spam protection on forms (Cloudflare Turnstile); skipped when unset |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limiting (falls back to in-memory) |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Search Console / Bing Webmaster ownership tags |
+| `CRON_SECRET`, `INDEXNOW_KEY` | Scheduled jobs and IndexNow pings |
 
-| Var | Required | Notes |
-|---|---|---|
-| `DATABASE_URL` | yes | Neon Postgres pooled URL |
-| `NEXT_PUBLIC_SITE_URL` | yes | Public origin (e.g. `https://adoptsphere.org`) — used by sitemap, OG, JSON-LD |
-| `NEXT_PUBLIC_SITE_NAME` | no | Display name; defaults to `AdoptSphere` |
+## Business details
 
-## Deploy to Vercel
+Name, domain and default emails are in `src/lib/kennel.ts`. Licence numbers,
+phone, street address, town/state and social profiles are entered in
+**Admin → Settings**. Until a value is saved it is left off every page, email,
+PDF and structured-data block — nothing placeholder is ever published. The
+town and state also switch on the location wording ("raised at home in …")
+across the site.
 
-1. Push the repo to GitHub.
-2. Create a Vercel project and connect the repo.
-3. Add the env vars above to the Vercel project.
-4. Vercel will run the build command in `vercel.json`:
-   - `prisma generate && prisma migrate deploy && next build`
-5. Set `NEXT_PUBLIC_SITE_URL` to your production domain.
+## Deploy (Vercel)
 
-The repo includes:
-- `vercel.json` with security headers and cache rules
-- `app/sitemap.ts` (live sitemap from DB)
-- `app/robots.ts`
-- `app/feed.xml/route.ts` (RSS for the journal)
-- `app/manifest.ts` (PWA manifest)
-- `app/icon.tsx`, `app/apple-icon.tsx` (auto-generated icons)
-- `app/opengraph-image.tsx` and per-route variants for `/adopt/[slug]`, `/blog/[slug]`, `/events/[slug]`, `/shop/[slug]` (dynamic OG cards via `next/og`)
-
-## SEO
-
-US-targeted metadata baseline lives in `src/lib/seo.ts`:
-- Title template, default description, US English locale
-- OpenGraph + Twitter Card defaults (the canonical OG image is generated at `/opengraph-image`)
-- JSON-LD: `NGO` / `AnimalShelter` / `Organization` + `WebSite` (with `SearchAction`) injected on every page
-- Geo meta tags (`geo.region`, `geo.placename`, `ICBM`) for the org's Texas address
-- Per-page `generateMetadata` on dynamic routes (pets, posts, products, events) with rich OG images
-
-## Auth
-
-Demo build uses cookie-backed sessions in `src/lib/auth.ts` — sign-in just verifies email format. Production should swap in Auth.js (NextAuth) with magic-link or Google OAuth; the schema and routes are ready for it.
-
-## Stripe / Email
-
-Donations and orders use the same DB shape Stripe expects. To go live:
-- Replace the demo `placeOrder` and `donate` actions with Stripe Checkout sessions.
-- Wire Resend (or any nodemailer transport) inside the existing actions to send transactional email.
+1. Import the GitHub repo into Vercel; set the root directory to `pawhaven`.
+2. Add the environment variables above (Production + Preview).
+3. `vercel.json` builds with `prisma generate && prisma migrate deploy && next build`,
+   so both `DATABASE_URL` and `DIRECT_URL` must be set in Vercel.
+4. Point the domain at Vercel and set `NEXT_PUBLIC_SITE_URL` to it.

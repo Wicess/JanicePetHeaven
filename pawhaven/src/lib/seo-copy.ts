@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { nearbyCity, type PriceRange } from "@/lib/breed-faqs";
 import type { BreedLook } from "@/lib/breed-stats";
 import { fitSentences, listPhrase, sizeWord } from "@/lib/puppy-look";
@@ -39,8 +39,15 @@ export function nearPhrase(): string {
   return near ? `, near ${near.city}` : "";
 }
 
-/** Where the puppies are raised: "Waxhaw, NC, near Charlotte". */
-export const raisedIn = () => `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}${nearPhrase()}`;
+/**
+ * Where the puppies are raised, with its preposition: " in Waxhaw, NC, near
+ * Charlotte" once a home town is saved in /admin/settings, " at home" until then.
+ * Used as `raised${raisedIn()}`.
+ */
+export const raisedIn = () => {
+  const base = homeBase();
+  return base ? ` in ${base}${nearPhrase()}` : " at home";
+};
 
 /**
  * Breed-page titles and descriptions, written from what is in stock right
@@ -168,8 +175,8 @@ export function breedDescription(
   // Try the longest colour list that still fits, down to two colours.
   const tail: Record<string, string> = {
     "french-bulldog": "Driven to your door or flown in-cabin, never cargo.",
-    cavapoo: `Raised in ${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}, delivered to all 50 states.`,
-    poodle: `Low-shedding, raised in ${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}, delivered nationwide.`,
+    cavapoo: `Raised${raisedIn()}, delivered to all 50 states.`,
+    poodle: `Low-shedding, raised${raisedIn()}, delivered nationwide.`,
   };
   for (let n = Math.min(colours.length, 6); n >= 0; n--) {
     const lead =
@@ -198,7 +205,7 @@ export function homeDescription(byBreed: Map<string, BreedLook[]>, all: PriceRan
     pd.length ? `${sizesInStock("poodle", "Poodle", pd) ? `${sizesInStock("poodle", "Poodle", pd)} ` : ""}Poodles` : "",
   ].filter(Boolean);
   const from = fromPrice(all);
-  const lead = `${listPhrase(parts)} raised in ${raisedIn()}${from ? `, ${from}` : ""}.`;
+  const lead = `${listPhrase(parts)} raised${raisedIn()}${from ? `, ${from}` : ""}.`;
   return (
     [`${lead} Delivered to all 50 states, never by cargo.`, `${lead} Delivered to all 50 states.`].find((d) => d.length <= 158) ??
     fitSentences([lead, "Delivered to all 50 states."])

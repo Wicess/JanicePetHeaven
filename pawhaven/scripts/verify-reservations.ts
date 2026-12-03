@@ -67,7 +67,7 @@ async function main() {
   const instructions = buildInstructions({
     rail: "BANK_TRANSFER",
     destination: "Acct 000123456789 · Routing 053000196",
-    accountName: "PawHaven Kennels LLC",
+    accountName: "Janice Pet Heaven",
     reference: "PH-ABC-DEF",
     puppyName: "Nova",
     money,
@@ -83,7 +83,7 @@ async function main() {
       buildInstructions({
         rail: "BANK_TRANSFER",
         destination: "Acct 000123456789 · Routing 053000196",
-        accountName: "PawHaven Kennels LLC",
+        accountName: "Janice Pet Heaven",
         reference: "PH-ABC-DEF",
         puppyName: "Nova",
         money,

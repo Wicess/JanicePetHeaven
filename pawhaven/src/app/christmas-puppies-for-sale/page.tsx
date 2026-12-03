@@ -118,7 +118,7 @@ export default async function ChristmasPuppiesPage() {
                 {readyAge > 0 ? <>, and {readyAge} of them are already about 8 weeks or older, the age most puppies go home</> : null}.{" "}
               </>
             ) : null}
-            Each puppy is raised in {raisedIn()} and delivered to your door in any of the 50 states. The exact go-home date
+            Each puppy is raised{raisedIn()} and delivered to your door in any of the 50 states. The exact go-home date
             for each puppy is in its information pack. If yours is ready after the 25th, reserve now and bring them home
             once the holidays are over.
           </p>

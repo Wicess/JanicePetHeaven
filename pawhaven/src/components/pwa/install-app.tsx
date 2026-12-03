@@ -104,7 +104,7 @@ export function InstallAppButton({ variant = "header", className }: { variant?: 
             "hover:border-teal/50 hover:bg-teal-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100",
             className,
           )}
-          aria-label="Install the PetBuddyHub app"
+          aria-label="Install the Janice Pet Heaven app"
         >
           <span className="grid size-6 place-items-center rounded-full bg-teal text-cream-50 transition group-hover:scale-105">
             <Download className="size-3.5" />
@@ -122,7 +122,7 @@ export function InstallAppButton({ variant = "header", className }: { variant?: 
         >
           <PawMark size={40} />
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-base tracking-tight text-ink">Get the PetBuddyHub app</span>
+            <span className="block font-display text-base tracking-tight text-ink">Get the Janice Pet Heaven app</span>
             <span className="block text-xs text-ink-muted">Free · opens full screen · new puppies first</span>
           </span>
           <Download className="size-5 text-teal" />
@@ -172,7 +172,7 @@ function InstallGuide({ mode, browser, onClose }: { mode: Mode; browser: Browser
             ),
         },
         { icon: <PlusSquare className="size-5" />, text: <>Scroll down and choose <strong>Add to Home Screen</strong></> },
-        { icon: <Smartphone className="size-5" />, text: <>Tap <strong>Add</strong>. PetBuddyHub appears on your home screen</> },
+        { icon: <Smartphone className="size-5" />, text: <>Tap <strong>Add</strong>. Janice Pet Heaven appears on your home screen</> },
       ]
     : [
         {
@@ -188,7 +188,7 @@ function InstallGuide({ mode, browser, onClose }: { mode: Mode; browser: Browser
               <>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong></>
             ),
         },
-        { icon: <Smartphone className="size-5" />, text: <>Confirm. PetBuddyHub appears with your other apps</> },
+        { icon: <Smartphone className="size-5" />, text: <>Confirm. Janice Pet Heaven appears with your other apps</> },
       ];
 
   return createPortal(
@@ -212,7 +212,7 @@ function InstallGuide({ mode, browser, onClose }: { mode: Mode; browser: Browser
           </span>
           <div className="min-w-0">
             <h2 id="install-title" className="font-display text-2xl tracking-tight text-ink">
-              Install PetBuddyHub
+              Install Janice Pet Heaven
             </h2>
             <p className="text-sm text-ink-muted">Free · full screen · no app store needed</p>
           </div>
@@ -221,7 +221,7 @@ function InstallGuide({ mode, browser, onClose }: { mode: Mode; browser: Browser
         <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">
           {ios
             ? "Add the app to your home screen in three taps. It opens full screen, like any other app."
-            : "Your browser can add PetBuddyHub to your apps in a few taps."}
+            : "Your browser can add Janice Pet Heaven to your apps in a few taps."}
         </p>
 
         <ol className="mt-4 grid gap-2.5">

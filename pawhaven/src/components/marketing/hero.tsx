@@ -117,17 +117,17 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
                   French Bulldog, Cavapoo &amp; Poodle puppies for sale
                 </span>
                 <span className="block font-display text-[clamp(2.75rem,12vw,4.5rem)] leading-[0.9] tracking-tight md:text-[clamp(3.5rem,7.6vw,5.5rem)] lg:text-[clamp(4.5rem,7.4vw,8rem)] lg:leading-[0.86]">
-                  <span className="block">Home buddies,</span>
+                  <span className="block">Little pieces</span>
                   <span className="block">
-                    <em className="italic text-terracotta">very lovely.</em>
+                    <em className="italic text-terracotta">of heaven.</em>
                   </span>
                 </span>
               </h1>
 
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-cream-50/90 sm:text-lg md:mx-0 md:mt-6 md:max-w-xl md:text-base md:text-ink-muted lg:text-lg">
                 Health-tested French Bulldog, Cavapoo and Poodle puppies from a
-                {licensed ? "licensed breeder" : "small home breeder"} in {location.city},{" "}
-                {location.region}. Meet your puppy on a live video
+                {licensed ? "licensed breeder" : "small home breeder"}
+                {location.city && location.region ? ` in ${location.city}, ${location.region}` : ""}. Meet your puppy on a live video
                 call, then we drive them to your door or fly them in the cabin
                 with a flight nanny — to any of the 50 states.
               </p>
@@ -508,12 +508,18 @@ function TopTicker({
         <span className="hidden md:inline">
           Delivered to all 50 states · Never cargo
         </span>
-        <span className="hidden font-medium text-ink sm:inline md:hidden">
-          {location.city}, {location.region}
-        </span>
-        <span className="font-medium text-ink sm:hidden">
-          {location.region}
-        </span>
+        {location.city && location.region ? (
+          <>
+            <span className="hidden font-medium text-ink sm:inline md:hidden">
+              {location.city}, {location.region}
+            </span>
+            <span className="font-medium text-ink sm:hidden">
+              {location.region}
+            </span>
+          </>
+        ) : (
+          <span className="font-medium text-ink md:hidden">Never cargo</span>
+        )}
       </div>
     </div>
   );

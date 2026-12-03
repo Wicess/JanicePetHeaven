@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
       /* Every pet photo is served from the R2 bucket — the local /public/pets
          originals were uploaded and purged, so without this next/image rejects
          the src. Cloudinary stays allowed so rows not yet migrated still load. */
-      { protocol: "https", hostname: "pub-8d727124b7cf4f9e8991023b6260c483.r2.dev", pathname: "/**" },
+      /* This site's own bucket, taken from R2_PUBLIC_URL so a new bucket or a
+         custom domain needs no code change. */
+      ...(process.env.R2_PUBLIC_URL
+        ? [{ protocol: "https" as const, hostname: new URL(process.env.R2_PUBLIC_URL).hostname, pathname: "/**" }]
+        : []),
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
     ],
     // Crisper photos site-wide (default is 75). 90 is still well-compressed
@@ -45,6 +49,9 @@ const nextConfig: NextConfig = {
      admin is not shadowed by a redirect here. */
   async redirects() {
     return [
+      // The team page listed a template roster, not real people. Temporary,
+      // so a real "meet the team" page can take the URL back later.
+      { source: "/team", destination: "/about", permanent: false },
       // The old per-puppy application form led to no deposit step; every
       // purchase now starts with the information-pack request.
       {

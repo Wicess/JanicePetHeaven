@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { db } from "@/lib/db";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { BREED_PROGRAMS, BREED_SOURCES } from "@/lib/breed-programs";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -18,8 +18,8 @@ export function generateMetadata(): Metadata {
   return {
     title: { absolute: "French Bulldog, Cavapoo & Poodle Breeder | Puppies for Sale" },
     description:
-      `French Bulldogs, Cavapoos and Toy & Miniature Poodles, raised at home in ` +
-      `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}. Every parent health tested; delivered to all 50 states.`,
+      `French Bulldogs, Cavapoos and Toy & Miniature Poodles, raised at home${homeBase() ? ` in ${homeBase()}` : ""}. ` +
+      `Every parent health tested; delivered to all 50 states.`,
     alternates: { canonical: "/breeds" },
   };
 }
@@ -118,8 +118,8 @@ export default async function BreedsIndexPage() {
           </h1>
 
           <p className="mt-5 max-w-[62ch] text-pretty text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
-            Three small breeding programs, raised in our home in{" "}
-            {KENNEL.postal.addressLocality}, {KENNEL.postal.addressRegion}. We keep
+            Three small breeding programs, raised in our home
+            {homeBase() ? ` in ${homeBase()}` : ""}. We keep
             the list short on purpose: testing every parent properly before a
             mating isn&apos;t something you can do across a dozen breeds.
           </p>

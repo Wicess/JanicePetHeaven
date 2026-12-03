@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import {
@@ -31,7 +31,7 @@ const REGIONS: { name: string; abbrs: string[] }[] = [
 ];
 
 export default function PuppiesByStatePage() {
-  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const base = homeBase();
   const byAbbr = new Map(DELIVERY_STATES.map((s) => [s.abbr, s]));
 
   const itemList = {
@@ -66,8 +66,8 @@ export default function PuppiesByStatePage() {
             Puppies for sale near you, delivered to all 50 states
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft">
-            We raise French Bulldog, Cavapoo and Poodle puppies at our home in{" "}
-            {base} and deliver them anywhere in the United States. Within about{" "}
+            We raise French Bulldog, Cavapoo and Poodle puppies at our home
+            {base ? ` in ${base}` : ""} and deliver them anywhere in the United States. Within about{" "}
             {KENNEL.delivery.groundMaxMiles} miles we drive your puppy to your
             door; further away, a flight nanny flies with the puppy in the cabin
             and hands over at your nearest major airport. No puppy of ours ever
@@ -106,9 +106,12 @@ export default function PuppiesByStatePage() {
                         className="flex items-baseline justify-between gap-3 py-2.5 text-sm transition hover:text-terracotta-dark"
                       >
                         <span className="font-medium">Puppies for sale in {s.name}</span>
-                        <span className="shrink-0 font-mono text-[11px] text-ink-muted">
-                          {deliveryMethodFor(s) === "ground" ? "Driven" : "Flown"} · {milesFromKennel(s).toLocaleString("en-US")} mi
-                        </span>
+                        {deliveryMethodFor(s) !== null ? (
+                          <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+                            {deliveryMethodFor(s) === "ground" ? "Driven" : "Flown"}
+                            {milesFromKennel(s) !== null ? ` · ${milesFromKennel(s)!.toLocaleString("en-US")} mi` : ""}
+                          </span>
+                        ) : null}
                       </Link>
                     </li>
                   ))}

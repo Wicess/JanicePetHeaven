@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { footerNav } from "@/lib/nav";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
-import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
 import { SocialLinks } from "@/components/layout/socials";
 
 export function SiteFooter() {
@@ -33,8 +33,8 @@ export function SiteFooter() {
             <Logo tone="light" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
               {isKennelPlaceholder("usdaLicence") ? "A small home breeder" : "A licensed breeder"} of French Bulldog, Cavapoo and Poodle
-              puppies, raised at home in {KENNEL.postal.addressLocality},{" "}
-              {KENNEL.postal.addressRegion} and delivered to all 50 states.
+              puppies, raised at home{homeBase() ? ` in ${homeBase()}` : ""} and
+              delivered to all 50 states.
               Every parent health tested, every claim verifiable.
             </p>
 
@@ -145,6 +145,22 @@ export function SiteFooter() {
               Site map
             </Link>
           </div>
+        </div>
+
+        {/* Developer credit */}
+        <div className="mt-4 flex justify-start sm:justify-end">
+          <a
+            href="mailto:kenj52974@gmail.com"
+            aria-label="Contact the developer, W!CE"
+            className="group inline-flex items-baseline gap-2.5"
+          >
+            <span className="font-sans text-[10px] font-medium uppercase tracking-[0.4em] text-cream-50/30 transition-colors duration-300 group-hover:text-cream-50/60">
+              Developed by
+            </span>
+            <span className="animate-sheen bg-gradient-to-r from-cream-50/55 via-cream-50 to-cream-50/55 bg-clip-text font-display text-base font-bold leading-none tracking-wide text-transparent [background-size:200%_auto] motion-reduce:animate-none">
+              W!CE
+            </span>
+          </a>
         </div>
       </div>
     </footer>

@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { businessFacts } from "@/lib/business-facts";
 import { guideBySlug } from "@/lib/guides";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
@@ -57,7 +57,8 @@ function breedList() {
  * KENNEL's live (admin-editable) values.
  */
 export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
-  const base = `${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion}`;
+  const base = homeBase();
+  const atHome = base ? `our home in ${base}` : "our home";
   return [
   {
     title: "Buying a puppy",
@@ -68,7 +69,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
       {
         q: "Which breeds do you sell?",
-        a: `${breedList()} puppies, all raised in our home in ${base}. We keep the list short so every parent can be health tested properly before breeding.`,
+        a: `${breedList()} puppies, all raised in ${atHome}. We keep the list short so every parent can be health tested properly before breeding.`,
       },
       {
         q: "Is the deposit refundable?",
@@ -76,7 +77,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
       {
         q: "Can I visit and meet the parents?",
-        a: `Yes, by appointment at our home in ${base}. If you can't travel, we'll show you the puppy and its mother on a live video call before you pay anything.`,
+        a: `Yes, by appointment at ${atHome}. If you can't travel, we'll show you the puppy and its mother on a live video call before you pay anything.`,
       },
     ],
   },

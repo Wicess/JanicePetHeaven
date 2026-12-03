@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 import { formatCurrency } from "@/lib/utils";
 
-export const alt = "PetBuddyHub product";
+export const alt = "Janice Pet Heaven product";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -20,8 +20,8 @@ export default async function ProductOgImage({ params }: Props) {
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow={`Shop · ${product?.category?.name ?? "PetBuddyHub"}`}
-        title={product?.name ?? "PetBuddyHub Shop"}
+        eyebrow={`Shop · ${product?.category?.name ?? "Janice Pet Heaven"}`}
+        title={product?.name ?? "Janice Pet Heaven Shop"}
         badge={
           product
             ? `From ${formatCurrency(product.basePriceCents)}`

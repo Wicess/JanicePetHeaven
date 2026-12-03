@@ -36,7 +36,7 @@ export async function GET() {
     "## Key facts",
     `- Business: ${f.name} (${f.legalName}), ${f.url}`,
     `- Breeds: ${f.breeds.join(", ")}`,
-    `- Based in: ${f.base}; visits by appointment`,
+    f.base ? `- Based in: ${f.base}; visits by appointment` : "- Visits: by appointment",
     `- Delivery: ${f.delivery.area}. Within about ${f.delivery.groundMaxMiles} miles by staff-driven ground delivery; further by flight nanny (a person flies with the puppy in the cabin). ${f.delivery.neverCargo ? "Never shipped as air cargo. " : ""}${f.delivery.feeNote}`,
     `- Deposit: $${f.deposit.usd} reserves a puppy and is refundable for ${f.deposit.refundableDays} days; the balance is due at handover`,
     `- Payment: ${f.paymentMethodsLine}`,

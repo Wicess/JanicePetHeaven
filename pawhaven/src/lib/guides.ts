@@ -1,4 +1,4 @@
-import { KENNEL } from "@/lib/kennel";
+import { KENNEL, homeBase } from "@/lib/kennel";
 import { confirmByPhone } from "@/lib/business-facts";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
@@ -1146,7 +1146,7 @@ export const GUIDES: Guide[] = [
             type: "callout",
             // Getter: the location is admin-editable, so it is read at render.
             get text() {
-              return `How we deliver: within about ${KENNEL.delivery.groundMaxMiles} miles of ${KENNEL.postal.addressLocality}, ${KENNEL.postal.addressRegion} a staff member drives your puppy to your door. Further away, a flight nanny brings them in the cabin. We never ship puppies as cargo.`;
+              return `How we deliver: within about ${KENNEL.delivery.groundMaxMiles} miles of ${homeBase() ?? "us"} a staff member drives your puppy to your door. Further away, a flight nanny brings them in the cabin. We never ship puppies as cargo.`;
             },
           },
         ],

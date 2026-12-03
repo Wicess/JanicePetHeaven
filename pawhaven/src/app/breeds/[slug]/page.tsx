@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 import {
   BREED_PROGRAMS,
   RETIRED_BREED_PROGRAMS,
@@ -144,7 +144,7 @@ export default async function BreedHubPage({ params }: PageProps) {
   const guides = guidesForBreed(program.slug).sort(
     (a, b) => a.breeds.length - b.breeds.length,
   );
-  const region = KENNEL.postal.addressRegion;
+  const base = homeBase();
 
   return (
     <main className="grain flex-1">
@@ -196,9 +196,9 @@ export default async function BreedHubPage({ params }: PageProps) {
 
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
             {isKennelPlaceholder("usdaLicence")
-              ? "We are a small breeder in "
-              : `We are a USDA-licensed breeder (licence #${KENNEL.usdaLicence}) in `}
-            {KENNEL.postal.addressLocality}, {region}, running a small{" "}
+              ? "We are a small breeder"
+              : `We are a USDA-licensed breeder (licence #${KENNEL.usdaLicence})`}
+            {base ? ` in ${base}` : ""}, running a small{" "}
             {program.breed} program from our home. Every parent is tested for{" "}
             {program.parentHealthTests.join(", ")} before a mating, every puppy
             leaves with a full vet record and a written health guarantee, and we
@@ -242,7 +242,7 @@ export default async function BreedHubPage({ params }: PageProps) {
                   ["Good with cats", compat(program.goodWithCats)],
                   ["Parent health testing", program.parentHealthTests.join(", ")],
                   ...(licenceLine() ? [["Breeder licence", licenceLine()!]] : []),
-                  ["Location", `${KENNEL.postal.addressLocality}, ${region}`],
+                  ...(base ? [["Location", base]] : []),
                   ["Delivery", "All 50 states — ground delivery or in-cabin flight nanny, never cargo"],
                   ["Available now", String(stats.get(program.breed)?.count ?? 0)],
                   ...(showPrice

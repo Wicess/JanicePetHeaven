@@ -20,7 +20,7 @@ export function AuthorRailCard({
   backHref: string;
   backLabel: string;
 }) {
-  const name = author?.name ?? "PetBuddyHub";
+  const name = author?.name ?? "Janice Pet Heaven";
   const handle = `@${name.toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
 
   return (

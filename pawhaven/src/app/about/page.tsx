@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Heart, Stethoscope, Users } from "lucide-react";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Button } from "@/components/ui/button";
-import { KENNEL, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
+import { KENNEL, homeBase, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 import { db } from "@/lib/db";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
@@ -78,8 +78,7 @@ export default async function AboutPage() {
             </h2>
             <p className="mt-5 text-base leading-relaxed text-ink-muted md:mt-6 md:text-lg">
               Our French Bulldog, Cavapoo and Poodle puppies are born and raised
-              in our home in {KENNEL.postal.addressLocality},{" "}
-              {KENNEL.postal.addressRegion}, not a kennel block. We keep the
+              in our home{homeBase() ? ` in ${homeBase()}` : ""}, not a kennel block. We keep the
               list to three breeds on purpose: testing every parent properly
               before a mating is not something you can do across a dozen.
             </p>
