@@ -24,7 +24,7 @@ export const KENNEL_DEFAULTS = {
   // printed — no invented licence, phone or address ever reaches a visitor.
   usdaLicence: "",
   statePermit: "",
-  phone: "",
+  phone: "+1 (517) 855-9854",
   postal: {
     streetAddress: "",
     addressLocality: "",
