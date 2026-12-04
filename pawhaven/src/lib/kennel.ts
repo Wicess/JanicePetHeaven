@@ -167,10 +167,10 @@ export const KENNEL = {
   publishPrices: true,
 
   // Enquiries land here; the buyer is copied on their own pack. Set
-  // KENNEL_INBOX_EMAIL / KENNEL_FROM_EMAIL once the mailbox exists.
-  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@janicepetheaven.com",
-  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "Janice Pet Heaven <contact@janicepetheaven.com>",
-  fraudEmail: process.env.KENNEL_INBOX_EMAIL ?? "contact@janicepetheaven.com",
+  // KENNEL_INBOX_EMAIL / KENNEL_FROM_EMAIL to override (Brevo sender).
+  inboxEmail: process.env.KENNEL_INBOX_EMAIL ?? "sales@janicepetheaven.com",
+  fromEmail: process.env.KENNEL_FROM_EMAIL ?? "Janice Pet Heaven <sales@janicepetheaven.com>",
+  fraudEmail: process.env.KENNEL_INBOX_EMAIL ?? "sales@janicepetheaven.com",
 
   /**
    * Profiles that are genuinely ours — Google Business Profile, Instagram,
