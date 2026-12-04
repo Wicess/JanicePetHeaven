@@ -43,6 +43,13 @@ export interface SiteUrl {
   images?: string[];
 }
 
+/**
+ * When the hand-written pages (about, FAQ, terms…) last changed. Bump it when
+ * one of them is edited: a lastmod that never moves tells crawlers nothing,
+ * and one that moves without a change teaches them to ignore it.
+ */
+const STATIC_CONTENT_UPDATED = new Date("2026-12-04T00:00:00Z");
+
 const STATIC_PAGES: {
   path: string;
   title: string;
@@ -96,10 +103,10 @@ export async function getSiteUrls(): Promise<SiteUrl[]> {
     }),
     db.blogPost.findMany({
       where: { status: "PUBLISHED" },
-      select: { slug: true, title: true, updatedAt: true },
+      select: { slug: true, title: true, updatedAt: true, categoryId: true },
       orderBy: { updatedAt: "desc" },
     }),
-    db.blogCategory.findMany({ select: { slug: true, name: true } }),
+    db.blogCategory.findMany({ select: { id: true, slug: true, name: true } }),
     db.product.findMany({
       where: { isActive: true },
       select: { slug: true, name: true, updatedAt: true, images: true },
@@ -126,7 +133,7 @@ export async function getSiteUrls(): Promise<SiteUrl[]> {
       section: page.section,
       priority: page.priority,
       changeFrequency: page.catalogue ? "daily" : "monthly",
-      lastModified: page.catalogue ? catalogueUpdated : undefined,
+      lastModified: page.catalogue ? catalogueUpdated : STATIC_CONTENT_UPDATED,
     });
   }
 
@@ -214,6 +221,8 @@ export async function getSiteUrls(): Promise<SiteUrl[]> {
         section: "Journal",
         priority: 0.4,
         changeFrequency: "weekly",
+        // The newest post in the category (posts are sorted newest first).
+        lastModified: posts.find((p) => p.categoryId === c.id)?.updatedAt,
       });
     }
   }

@@ -228,9 +228,13 @@ export function siteJsonLd() {
    * No foundingDate, rating, review count or slogan: none is backed by data
    * the site holds.
    */
+  /* LocalBusiness requires a real address (Google drops the entity without
+     one), so until the town and state are saved in Admin → Settings this is
+     a plain Organization that serves the whole country. */
+  const located = Boolean(f.locality && f.region);
   const organization = {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Organization"],
+    "@type": located ? ["LocalBusiness", "Organization"] : "Organization",
     "@id": `${SITE.url}/#organization`,
     additionalType: "https://www.wikidata.org/wiki/Q1195942",
     name: f.name,
@@ -239,7 +243,7 @@ export function siteJsonLd() {
     logo: `${SITE.url}/brand/janicepetheaven-logo.png`,
     image: `${SITE.url}/opengraph-image`,
     description: SITE.description,
-    address: fullAddress,
+    ...(located ? { address: fullAddress } : {}),
     // Coordinates only for real premises; the default is a town centre.
     ...(f.streetAddress && SITE.organization.geoLat !== null
       ? {
@@ -255,9 +259,10 @@ export function siteJsonLd() {
     // Visits are by appointment, so no openingHoursSpecification is published
     // rather than publishing hours we do not actually keep.
     areaServed: { "@type": "Country", name: "United States" },
-    priceRange: "$$$",
-    currenciesAccepted: "USD",
-    paymentAccepted: "Bank transfer, Zelle, cheque",
+    // LocalBusiness-only properties; invalid on a plain Organization.
+    ...(located
+      ? { priceRange: "$$$", currenciesAccepted: "USD", paymentAccepted: "Bank transfer, Zelle, cheque" }
+      : {}),
     /* Each breed as a catalogue, not a Product. Google reads every Product
        on a page as a product snippet and demands a price, review or rating
        for it; this block is on every page, so breed "Product"s with no price

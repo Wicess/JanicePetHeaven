@@ -15,6 +15,13 @@ import type { InvoiceData, InvoiceRow } from "./types";
 const dateLabel = (d: Date) =>
   d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
 
+/** "5555550100" or "+1 555-555-0100" → "(555) 555-0100"; anything else as typed. */
+export function formatPhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const d = raw.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : raw.trim();
+}
+
 const SAFETY_NOTE =
   `Payment details only ever come from an @${KENNEL.domain} address or this chat, and we never ask for ` +
   `Cash App, Venmo, gift cards or crypto. If anyone asks you to pay another way, it is not us.`;
@@ -62,7 +69,7 @@ export function puppyRequestInvoice(input: {
     number: enquiryNumber(input.enquiryId),
     date: dateLabel(input.createdAt),
     status: { label: "Requested · nothing to pay yet", tone: "info" },
-    billTo: { name: buyer.name, email: buyer.email, phone: buyer.phone, address: [`ZIP ${buyer.postalCode}`] },
+    billTo: { name: buyer.name, email: buyer.email, phone: formatPhone(buyer.phone), address: [`ZIP ${buyer.postalCode}`] },
     puppy: { name: pet.name, photo: input.photo, facts: puppyFacts(pet) },
     lines: [
       { name: `${pet.name}, ${breed} puppy`, detail: "Price as listed, nothing added", qty: 1, unitCents: priceCents },
@@ -117,7 +124,7 @@ export function reservationInvoice(input: {
     status: cash
       ? { label: "Payable at collection", tone: "pending" }
       : { label: "Awaiting deposit", tone: "pending" },
-    billTo: { name: input.buyer.name, email: input.buyer.email, phone: input.buyer.phone },
+    billTo: { name: input.buyer.name, email: input.buyer.email, phone: formatPhone(input.buyer.phone) },
     puppy: { name: pet.name, photo: input.photo, facts: puppyFacts(pet) },
     lines: [
       { name: `${pet.name}, ${breed} puppy`, detail: "Price as quoted, nothing added", qty: 1, unitCents: money.puppyPriceCents },

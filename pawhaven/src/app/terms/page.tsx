@@ -13,7 +13,7 @@ import { KENNEL, homeBase, isKennelPlaceholder, licenceLine } from "@/lib/kennel
 import { DELIVERY_STATES } from "@/lib/locations";
 
 export const metadata: Metadata = {
-  title: `${KENNEL.name} Terms: Puppy Deposits, Delivery & Guarantees`,
+  title: `${KENNEL.name} Terms: Deposits, Delivery & Guarantees`,
   description: `${KENNEL.name}'s terms for buying a puppy: how the deposit works, delivery, the health and genetic guarantees, lifetime take-back, and shop orders.`,
   alternates: { canonical: "/terms" },
 };

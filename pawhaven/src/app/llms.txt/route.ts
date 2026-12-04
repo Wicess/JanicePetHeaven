@@ -34,7 +34,7 @@ export async function GET() {
     `> ${SITE.description}`,
     "",
     "## Key facts",
-    `- Business: ${f.name} (${f.legalName}), ${f.url}`,
+    `- Business: ${f.legalName && f.legalName !== f.name ? `${f.name} (${f.legalName})` : f.name}, ${f.url}`,
     `- Breeds: ${f.breeds.join(", ")}`,
     f.base ? `- Based in: ${f.base}; visits by appointment` : "- Visits: by appointment",
     `- Delivery: ${f.delivery.area}. Within about ${f.delivery.groundMaxMiles} miles by staff-driven ground delivery; further by flight nanny (a person flies with the puppy in the cabin). ${f.delivery.neverCargo ? "Never shipped as air cargo. " : ""}${f.delivery.feeNote}`,

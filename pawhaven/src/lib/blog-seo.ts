@@ -60,6 +60,16 @@ const META: Record<string, { title: string; description: string }> = {
     description:
       "A Toy Cavapoo grows to about 8-14 lb, a Mini to 13-25 lb. What size changes for children, stairs, travel, grooming and price, and how to predict adult size.",
   },
+  "how-to-choose-a-puppy-from-a-litter": {
+    title: "How to Choose a Puppy From a Litter: Temperament & Health",
+    description:
+      "Choosing a puppy from a litter: how to read temperament, what a healthy 8-week-old looks like, breed checks for Frenchies, Cavapoos and Poodles.",
+  },
+  "best-small-dog-for-families-with-kids": {
+    title: "Best Small Dog for Kids: Frenchie, Cavapoo or Poodle?",
+    description:
+      "French Bulldog, Cavapoo or Poodle with young kids? An honest comparison by children's ages, why toy dogs are risky with toddlers, and house rules.",
+  },
   "puppy-first-week-home": {
     title: "Puppy's First Week Home: A Day-by-Day Plan for Small Breeds",
     description:
