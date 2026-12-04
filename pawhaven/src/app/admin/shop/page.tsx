@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OrderStatusSelect } from "./order-status-select";
 import { ArrowRight, Package, Truck } from "lucide-react";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,7 @@ const STATUS_BADGE: Record<
   string,
   { label: string; variant: "sage" | "warning" | "muted" | "terracotta" }
 > = {
-  PENDING: { label: "Pending", variant: "warning" },
+  PENDING: { label: "Awaiting payment", variant: "warning" },
   PAID: { label: "Paid", variant: "sage" },
   FULFILLED: { label: "Packing", variant: "warning" },
   SHIPPED: { label: "Shipped", variant: "sage" },
@@ -100,12 +101,12 @@ export default async function AdminShopPage() {
               const badge =
                 STATUS_BADGE[order.status] ?? STATUS_BADGE.PENDING;
               return (
-                <li key={order.id}>
+                <li key={order.id} className="flex items-center gap-3">
                   <Link
                     href={`/orders/${order.number}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 rounded-3xl border border-ink/10 bg-cream-50 p-4 transition hover:-translate-y-0.5 hover:border-ink/30"
+                    className="group flex min-w-0 flex-1 items-center gap-4 rounded-3xl border border-ink/10 bg-cream-50 p-4 transition hover:-translate-y-0.5 hover:border-ink/30"
                   >
                     <div className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-full bg-cream-200 text-ink">
                       <Truck className="h-4 w-4" />
@@ -133,6 +134,7 @@ export default async function AdminShopPage() {
                     </p>
                     <ArrowRight className="h-4 w-4 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>
+                  <OrderStatusSelect orderId={order.id} status={order.status} />
                 </li>
               );
             })}

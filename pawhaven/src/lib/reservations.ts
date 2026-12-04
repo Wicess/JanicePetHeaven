@@ -49,7 +49,7 @@ export function generateReference(): string {
   for (let i = 0; i < 6; i++) {
     out += REFERENCE_ALPHABET[bytes[i] % REFERENCE_ALPHABET.length];
   }
-  return `PH-${out.slice(0, 3)}-${out.slice(3)}`;
+  return `JPH-${out.slice(0, 3)}-${out.slice(3)}`;
 }
 
 // ---------------------------------------------------------------------------

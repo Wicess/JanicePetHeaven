@@ -2,6 +2,7 @@
 
 import { stampMilestone } from "@/lib/analytics/visitor";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -12,6 +13,8 @@ import { formatCurrency } from "@/lib/utils";
 import { sendEmail } from "@/lib/email";
 import { KENNEL } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
+import { shopOrderInvoice } from "@/lib/invoice/build";
+import { buyerThreadId, postInvoiceToThread } from "@/lib/invoice/deliver";
 import { orderConfirmationEmail, orderNotificationEmail, type OrderForEmail } from "@/lib/emails/order";
 
 const schema = z.object({
@@ -32,7 +35,7 @@ export type CheckoutState =
 function generateOrderNumber(): string {
   const ts = Date.now().toString(36).toUpperCase().slice(-5);
   const r = Math.floor(Math.random() * 0x46415).toString(36).toUpperCase().padStart(4, "0");
-  return `PWH-${ts}-${r}`;
+  return `JPH-${ts}-${r}`;
 }
 
 export async function placeOrder(
@@ -69,6 +72,8 @@ export async function placeOrder(
   const totalCents = subtotalCents + shippingCents;
 
   const number = generateOrderNumber();
+  // Resolved inside the request: it reads (and may set) the chat cookie.
+  const threadId = await buyerThreadId({ name: data.name, email: data.email.toLowerCase() });
 
   const order = await db.$transaction(async (tx) => {
     const created = await tx.order.create({
@@ -76,7 +81,10 @@ export async function placeOrder(
         number,
         userId: session?.id ?? null,
         email: data.email.toLowerCase(),
-        status: "PAID", // demo mode — real Stripe sets this on webhook
+        // No card is taken online: the order waits for payment, which the
+        // team confirms by hand once the invoice is paid.
+        status: "PENDING",
+        chatThreadId: threadId,
         subtotalCents,
         shippingCents,
         totalCents,
@@ -87,7 +95,6 @@ export async function placeOrder(
         shippingCity: data.city,
         shippingState: data.state.toUpperCase(),
         shippingPostalCode: data.postalCode,
-        paidAt: new Date(),
       },
     });
 
@@ -178,6 +185,42 @@ export async function placeOrder(
     });
   } catch (err) {
     console.error("[checkout] order email failed", err);
+  }
+
+  if (threadId) {
+    const items = cart.items.map((i) => ({
+      productName: i.productName,
+      variantName: i.variantName ?? null,
+      quantity: i.quantity,
+      unitPriceCents: i.unitPriceCents,
+    }));
+    after(() =>
+      postInvoiceToThread({
+        threadId,
+        data: shopOrderInvoice({
+          number: order.number,
+          createdAt: order.createdAt,
+          buyer: {
+            name: data.name,
+            email: order.email,
+            address: [
+              data.addressLine1,
+              ...(data.addressLine2 ? [data.addressLine2] : []),
+              `${data.city}, ${data.state.toUpperCase()} ${data.postalCode}`,
+            ],
+          },
+          items,
+          subtotalCents,
+          shippingCents,
+          totalCents,
+        }),
+        fileName: `invoice-${order.number}.png`,
+        adminPath: "/admin/shop",
+        message:
+          `Thank you for your order, ${firstName(data.name)}! Your invoice for ${order.number} is attached. ` +
+          `We will send payment details right here, and your order ships once payment arrives.`,
+      }),
+    );
   }
 
   await clearCartCookie();

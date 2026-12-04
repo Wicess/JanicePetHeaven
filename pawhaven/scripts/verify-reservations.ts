@@ -68,11 +68,11 @@ async function main() {
     rail: "BANK_TRANSFER",
     destination: "Acct 000123456789 · Routing 053000196",
     accountName: "Janice Pet Heaven",
-    reference: "PH-ABC-DEF",
+    reference: "JPH-ABC-DEF",
     puppyName: "Nova",
     money,
   });
-  check("includes the reference", instructions.includes("PH-ABC-DEF"));
+  check("includes the reference", instructions.includes("JPH-ABC-DEF"));
   check("includes the deposit figure", instructions.includes(formatCurrency(money.depositCents)));
   check("includes the balance figure", instructions.includes(formatCurrency(money.balanceCents)));
   check("includes the destination", instructions.includes("053000196"));
@@ -84,7 +84,7 @@ async function main() {
         rail: "BANK_TRANSFER",
         destination: "Acct 000123456789 · Routing 053000196",
         accountName: "Janice Pet Heaven",
-        reference: "PH-ABC-DEF",
+        reference: "JPH-ABC-DEF",
         puppyName: "Nova",
         money,
       }),

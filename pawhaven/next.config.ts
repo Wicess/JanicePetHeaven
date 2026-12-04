@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   // The repo root (one level up) has its own package-lock.json, so Next
   // guessed that as the workspace root. Pin it to this app.
   outputFileTracingRoot: path.join(__dirname),
+  // Invoice fonts and wordmark are read from disk at render time (inside
+  // server actions on many routes), so ship them with every server function.
+  outputFileTracingIncludes: {
+    "/**/*": ["./assets/invoice/**/*"],
+  },
   // Load the WebSocket stack from node_modules instead of bundling it. Bundled,
   // ws loses its native bufferutil binding ("b.mask is not a function") and
   // every Prisma $transaction — chat messages, checkout, reservations, breed

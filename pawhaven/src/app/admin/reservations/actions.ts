@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { revalidateSiteUrls } from "@/lib/revalidate-site-urls";
 import { z } from "zod";
 import type { Prisma, ReservationState } from "@prisma/client";
@@ -18,6 +19,9 @@ import {
   reservationMoney,
   RESERVATION_STATE_LABEL,
 } from "@/lib/reservations";
+import { reservationInvoice } from "@/lib/invoice/build";
+import { postInvoiceToThread } from "@/lib/invoice/deliver";
+import { invoicePhoto } from "@/lib/invoice/render";
 
 export type ReservationActionResult =
   | { ok: true; state: ReservationState; message: string }
@@ -228,13 +232,50 @@ export async function reservationAction(
           return { sent: false as const };
         });
 
+        // The same details as an invoice image in the buyer's own chat —
+        // the thread they used when they asked for this puppy.
+        const chatThreadId = reservation.enquiryId
+          ? (
+              await db.puppyEnquiry.findUnique({
+                where: { id: reservation.enquiryId },
+                select: { chatThreadId: true },
+              })
+            )?.chatThreadId ?? null
+          : null;
+        if (chatThreadId) {
+          const rail = data.rail;
+          const destination = data.destination;
+          after(() =>
+            sendReservationInvoice({
+              threadId: chatThreadId,
+              reservationId: reservation.id,
+              petId: reservation.pet.id,
+              reference: reservation.reference,
+              buyer: {
+                name: reservation.buyerName,
+                email: reservation.buyerEmail,
+                phone: reservation.buyerPhone,
+              },
+              money,
+              rail,
+              accountName,
+              destination,
+              instructions,
+            }),
+          );
+        }
+
         revalidate(reservation.id, reservation.pet.slug);
+        const chatNote = chatThreadId
+          ? " The invoice is being posted in their chat."
+          : " They have no linked chat, so no invoice image was posted.";
         return {
           ok: true,
           state: "DETAILS_SENT",
-          message: emailed.sent
-            ? `Payment details emailed to ${reservation.buyerEmail}.`
-            : `Details saved, but the email did not send. Copy the instructions to the buyer by hand.`,
+          message:
+            (emailed.sent
+              ? `Payment details emailed to ${reservation.buyerEmail}.`
+              : `Details saved, but the email did not send. Copy the instructions to the buyer by hand.`) + chatNote,
         };
       }
 
@@ -679,5 +720,62 @@ async function sendRejectionEmail(input: {
     </div>`,
     text,
     replyTo: KENNEL.inboxEmail,
+  });
+}
+
+/** Render the reservation invoice and post it into the buyer's chat. */
+async function sendReservationInvoice(input: {
+  threadId: string;
+  reservationId: string;
+  petId: string;
+  reference: string;
+  buyer: { name: string; email: string; phone: string | null };
+  money: ReturnType<typeof reservationMoney>;
+  rail: Parameters<typeof buildInstructions>[0]["rail"];
+  accountName: string;
+  destination: string;
+  instructions: string;
+}) {
+  const pet = await db.pet.findUnique({
+    where: { id: input.petId },
+    select: {
+      name: true,
+      breedPrimary: true,
+      sex: true,
+      color: true,
+      ageMonths: true,
+      microchipId: true,
+      media: {
+        where: { type: "PHOTO" },
+        orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        take: 1,
+        select: { url: true },
+      },
+    },
+  });
+  if (!pet) return;
+  const cash = input.rail === "CASH_ON_COLLECTION";
+  await postInvoiceToThread({
+    threadId: input.threadId,
+    fileName: `invoice-${input.reference}.png`,
+    adminPath: `/admin/reservations/${input.reservationId}`,
+    message: cash
+      ? `Here is your invoice for ${pet.name}. Please quote ${input.reference} when you arrive to collect.`
+      : `Here is your invoice for ${pet.name}, with the deposit details. Please use ${input.reference} as the payment reference, and tell us here once it is sent.`,
+    data: reservationInvoice({
+      reference: input.reference,
+      sentAt: new Date(),
+      pet,
+      photo: await invoicePhoto(pet.media[0]?.url),
+      buyer: input.buyer,
+      money: input.money,
+      rail: input.rail,
+      accountName: input.accountName,
+      destination: input.destination,
+      steps: input.instructions
+        .split("\n")
+        .map((l) => l.replace(/^\d+\.\s*/, "").trim())
+        .filter(Boolean),
+    }),
   });
 }

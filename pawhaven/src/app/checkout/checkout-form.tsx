@@ -100,8 +100,8 @@ export function CheckoutForm({
       </Button>
 
       <p className="text-center text-xs text-ink-muted">
-        Demo mode — no card is charged. Production swaps in Stripe Checkout
-        with Apple Pay, Google Pay, and card support.
+        No payment is taken here. We send your invoice and payment details
+        to your chat and email, and ship once payment arrives.
       </p>
     </form>
   );

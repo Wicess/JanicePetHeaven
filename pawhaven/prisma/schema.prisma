@@ -704,6 +704,8 @@ model Order {
   shippingPostalCode String?
   shippingCountry    String? @default("US")
 
+  /// The buyer's chat thread at checkout; the order invoice is posted there.
+  chatThreadId          String?
   stripePaymentIntentId String?   @unique
   paidAt                DateTime?
   shippedAt             DateTime?
@@ -860,9 +862,13 @@ model PuppyEnquiry {
   acknowledgedRealities Boolean @default(false)
 
   /// Whether the pack actually reached the buyer's inbox.
-  packEmailed Boolean @default(false)
+  packEmailed  Boolean @default(false)
+  /// The buyer's own chat thread (from their browser), so invoices and
+  /// payment details sent later land in the conversation they can open.
+  /// Never matched by email: an email address is unverified.
+  chatThreadId String?
   /// Admin triage flag - has someone followed this up?
-  handled     Boolean @default(false)
+  handled      Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

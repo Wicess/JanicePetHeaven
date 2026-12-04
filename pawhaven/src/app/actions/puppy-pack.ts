@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { stampMilestone } from "@/lib/analytics/visitor";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
@@ -16,6 +17,9 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { guardValues } from "@/lib/security";
 import { paymentSafetyText } from "@/lib/payment-safety";
+import { puppyRequestInvoice, enquiryNumber } from "@/lib/invoice/build";
+import { buyerThreadId, postInvoiceToThread } from "@/lib/invoice/deliver";
+import { invoicePhoto } from "@/lib/invoice/render";
 
 /** The form's timeline values cannot be Prisma enum members (they start with
  *  a digit), so they are mapped rather than shared. */
@@ -216,6 +220,52 @@ export async function requestPuppyPack(
     replyTo: values.email,
     attachments,
   });
+
+  /* The invoice goes into the buyer's own chat, where they can reply. The
+     thread is resolved now (it reads this browser's cookie); the image is
+     rendered after the response so the buyer is not kept waiting. */
+  if (enquiryId && pet.adoptionFeeCents > 0) {
+    const threadId = await buyerThreadId({ name: values.fullName, email: values.email });
+    if (threadId) {
+      const savedId = enquiryId;
+      await db.puppyEnquiry
+        .update({ where: { id: savedId }, data: { chatThreadId: threadId } })
+        .catch((err) => console.error("[puppy-pack] could not link chat thread", err));
+      const petForInvoice = {
+        name: pet.name,
+        breedPrimary: pet.breedPrimary,
+        sex: pet.sex,
+        color: pet.color,
+        ageMonths: pet.ageMonths,
+        microchipId: pet.microchipId,
+      };
+      after(async () => {
+        const data = puppyRequestInvoice({
+          enquiryId: savedId,
+          createdAt: new Date(),
+          pet: petForInvoice,
+          priceCents: pet.adoptionFeeCents,
+          photo: await invoicePhoto(photo?.url),
+          buyer: {
+            name: values.fullName,
+            email: values.email,
+            phone: values.phone,
+            postalCode: values.postalCode,
+          },
+        });
+        await postInvoiceToThread({
+          threadId,
+          data,
+          fileName: `invoice-${enquiryNumber(savedId)}.png`,
+          adminPath: "/admin/enquiries",
+          message:
+            `Thank you, ${values.fullName.split(" ")[0]}! Here is your invoice for ${pet.name}. ` +
+            `Nothing is due yet: the next step is a short video call so you can meet ${pet.name}. ` +
+            `Ask us anything right here.`,
+        });
+      });
+    }
+  }
 
   if (enquiryId && buyerResult.sent) {
     await db.puppyEnquiry

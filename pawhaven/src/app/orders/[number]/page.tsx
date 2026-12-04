@@ -20,7 +20,7 @@ interface PageProps {
 }
 
 const STATUS_LABEL: Record<string, { label: string; tone: "sage" | "warning" | "muted" }> = {
-  PENDING: { label: "Pending", tone: "warning" },
+  PENDING: { label: "Awaiting payment", tone: "warning" },
   PAID: { label: "Paid", tone: "sage" },
   FULFILLED: { label: "Packing", tone: "warning" },
   SHIPPED: { label: "Shipped", tone: "sage" },
