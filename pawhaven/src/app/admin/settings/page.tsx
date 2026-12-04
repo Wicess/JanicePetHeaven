@@ -5,6 +5,7 @@ import { requireAdmin, can } from "@/lib/admin";
 import { KENNEL_DEFAULTS, unreplacedKennelPlaceholders } from "@/lib/kennel";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { SettingsForm } from "./settings-form";
+import { PasswordForm } from "./password-form";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -87,6 +88,20 @@ export default async function SettingsPage() {
           </p>
         )}
       </div>
+
+      {/* Every operator can change their own password, whatever their role. */}
+      <section id="password" aria-labelledby="password-title" className="mt-14 scroll-mt-24 border-t border-ink/10 pt-10">
+        <h2 id="password-title" className="font-display text-2xl tracking-tight md:text-3xl">
+          Your password
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink-muted">
+          Signed in as <strong className="text-ink-soft">{admin.email}</strong>. Changing it signs you out on
+          every other phone and computer; this one stays signed in.
+        </p>
+        <div className="mt-6">
+          <PasswordForm email={admin.email} />
+        </div>
+      </section>
     </div>
   );
 }

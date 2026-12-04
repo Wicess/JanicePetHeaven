@@ -464,7 +464,7 @@ export function ChatInbox() {
   return (
     // Phones: a full-screen layer over the admin bar, sized to the space above
     // the keyboard (globals.css), so the conversation scrolls while typing.
-    <div className="admin-chat-app flex min-h-0 lg:h-dvh">
+    <div className="admin-chat-app flex min-h-0 w-full overflow-hidden lg:h-dvh">
       {/* ── The list ───────────────────────────────────────────────────── */}
       <section
         aria-label="Conversations"
@@ -593,7 +593,7 @@ export function ChatInbox() {
       {/* ── The conversation ───────────────────────────────────────────── */}
       <section
         aria-label={selectedId ? `Conversation with ${title}` : "Conversation"}
-        className={cn("min-h-0 flex-1 flex-col bg-cream-100", selectedId ? "flex" : "hidden md:flex")}
+        className={cn("min-h-0 min-w-0 flex-1 flex-col bg-cream-100", selectedId ? "flex" : "hidden md:flex")}
       >
         {!selectedId ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -605,7 +605,7 @@ export function ChatInbox() {
           </div>
         ) : (
           <>
-            <header className="flex shrink-0 items-center gap-2 border-b border-ink/10 bg-cream-50 px-2 py-2 md:px-4">
+            <header className="flex min-w-0 shrink-0 items-center gap-1 border-b border-ink/10 bg-cream-50 px-2 py-2 md:gap-2 md:px-4">
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
@@ -755,7 +755,7 @@ export function ChatInbox() {
 
             <div className="relative flex min-h-0 flex-1 flex-col">
             <div aria-hidden className="chat-backdrop" />
-            <div ref={listRef} className="chat-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4 md:px-6">
+            <div ref={listRef} className="chat-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-4 md:px-6">
               {threadLoading && messages.length === 0 ? (
                 <p className="py-10 text-center text-sm text-ink-muted">Loading…</p>
               ) : (
@@ -779,7 +779,7 @@ export function ChatInbox() {
             </div>
             </div>
 
-            <form onSubmit={submit} className="shrink-0 border-t border-ink/10 bg-cream-50 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-2.5 md:px-6">
+            <form onSubmit={submit} className="min-w-0 shrink-0 border-t border-ink/10 bg-cream-50 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-2.5 md:px-6">
               {editingId ? (
                 <p className="mb-2 flex items-center gap-2 px-1 text-xs text-ink-muted">
                   <Pencil className="size-3" aria-hidden /> Editing your message
@@ -878,7 +878,7 @@ function AdminBubble({
   if (m.sender === "SYSTEM") {
     return (
       <div className="flex justify-center px-2">
-        <p className="max-w-[92%] whitespace-pre-wrap rounded-2xl bg-cream-200/70 px-4 py-2.5 text-center text-[12px] leading-relaxed text-ink-muted">
+        <p className="max-w-[92%] whitespace-pre-wrap break-words rounded-2xl bg-cream-200/70 px-4 py-2.5 text-center text-[12px] leading-relaxed text-ink-muted">
           <span className="font-semibold uppercase tracking-[0.12em]">Auto</span> · {m.body}
         </p>
       </div>
@@ -926,7 +926,7 @@ function AdminBubble({
           ) : null}
           {m.body ? <p className="whitespace-pre-wrap break-words px-4 py-2.5">{m.body}</p> : null}
         </div>
-        <span className="flex items-center gap-1.5 px-1.5 text-[11px] tabular-nums text-ink-muted">
+        <span className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-1.5 text-[11px] tabular-nums text-ink-muted", team ? "justify-end" : "justify-start")}>
           {m.failed ? (
             <span className="font-medium text-terracotta-dark">Not sent</span>
           ) : m.pending ? (
