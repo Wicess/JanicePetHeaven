@@ -347,3 +347,13 @@
     display: none;
   }
 }
+
+/* Chat: the brand puppy behind the messages. The file is pre-blurred, so no
+   runtime filter runs while the thread scrolls. */
+.chat-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/brand/chat-backdrop.webp") center / min(68%, 300px) auto no-repeat;
+  opacity: 0.11;
+}

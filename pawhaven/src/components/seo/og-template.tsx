@@ -4,7 +4,7 @@
 
 import * as React from "react";
 import { KENNEL } from "@/lib/kennel";
-import { PawMark } from "@/components/brand/paw-mark";
+import { MARK_ASPECT, MARK_DATA_URI, WORDMARK_ASPECT, WORDMARK_DATA_URI } from "@/components/brand/brand-data-uri";
 
 /**
  * next/og cannot decode WebP, and every catalogue photo is a WebP in R2.
@@ -28,9 +28,14 @@ export async function ogPhoto(url: string | null | undefined): Promise<string | 
   }
 }
 
-/** The brand mark as inline SVG — next/og renders <svg> natively. */
+/** The puppy mark, inlined: next/og can't fetch /public at render time. */
 export function OgBrandMark({ size = 64 }: { size?: number }) {
-  return <PawMark size={size} />;
+  return <img src={MARK_DATA_URI} width={Math.round(size * MARK_ASPECT)} height={size} alt="" />;
+}
+
+/** The script wordmark, inlined for the same reason. */
+export function OgWordmark({ height = 64 }: { height?: number }) {
+  return <img src={WORDMARK_DATA_URI} width={Math.round(height * WORDMARK_ASPECT)} height={height} alt={KENNEL.name} />;
 }
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
@@ -104,8 +109,7 @@ export function OgTemplate({
           position: "relative",
         }}
       >
-        {/* Brand: the Janice Pet Heaven paw mark (inlined from
-            components/brand/paw-mark.tsx) and the name set in type. */}
+        {/* Brand: the haloed puppy mark and the script wordmark. */}
         <div
           style={{
             display: "flex",
@@ -113,18 +117,8 @@ export function OgTemplate({
             gap: 14,
           }}
         >
-          <OgBrandMark size={64} />
-          <div
-            style={{
-              fontSize: 36,
-              fontWeight: 700,
-              letterSpacing: -0.5,
-              display: "flex",
-              color: "#0E4B57",
-            }}
-          >
-            {KENNEL.name}
-          </div>
+          <OgBrandMark size={84} />
+          <OgWordmark height={76} />
         </div>
 
         {/* Eyebrow */}

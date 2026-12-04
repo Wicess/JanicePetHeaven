@@ -92,7 +92,7 @@ export default async function StoryDetailPage({ params }: PageProps) {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
       name: "Janice Pet Heaven",
-      logo: { "@type": "ImageObject", url: `${siteUrl}/apple-icon` },
+      logo: { "@type": "ImageObject", url: `${siteUrl}/brand/janicepetheaven-logo.png` },
     },
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };

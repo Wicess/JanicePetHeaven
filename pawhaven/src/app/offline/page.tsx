@@ -11,7 +11,7 @@ export default function OfflinePage() {
   return (
     <main className="grain flex flex-1 items-center">
       <div className="container flex flex-col items-center py-24 text-center">
-        <PawMark size={72} />
+        <PawMark size={96} unoptimized />
         <h1 className="mt-8 font-display text-4xl tracking-tight md:text-5xl">You&apos;re offline.</h1>
         <p className="mt-4 max-w-md text-base text-ink-muted md:text-lg">
           Janice Pet Heaven needs a connection to show the latest puppies. Check your signal, then try again.

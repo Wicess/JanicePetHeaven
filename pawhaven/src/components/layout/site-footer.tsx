@@ -30,7 +30,7 @@ export function SiteFooter() {
         <div className="grid gap-9 lg:grid-cols-[1fr_2fr] lg:gap-14">
           {/* Brand block */}
           <div>
-            <Logo tone="light" />
+            <Logo tone="light" size="lg" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream-50/65">
               {isKennelPlaceholder("usdaLicence") ? "A small home breeder" : "A licensed breeder"} of French Bulldog, Cavapoo and Poodle
               puppies, raised at home{homeBase() ? ` in ${homeBase()}` : ""} and

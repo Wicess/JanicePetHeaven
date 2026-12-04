@@ -753,7 +753,9 @@ export function ChatInbox() {
               </p>
             ) : null}
 
-            <div ref={listRef} className="chat-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4 md:px-6">
+            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div aria-hidden className="chat-backdrop" />
+            <div ref={listRef} className="chat-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4 md:px-6">
               {threadLoading && messages.length === 0 ? (
                 <p className="py-10 text-center text-sm text-ink-muted">Loading…</p>
               ) : (
@@ -774,6 +776,7 @@ export function ChatInbox() {
                   />
                 ))
               )}
+            </div>
             </div>
 
             <form onSubmit={submit} className="shrink-0 border-t border-ink/10 bg-cream-50 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-2.5 md:px-6">

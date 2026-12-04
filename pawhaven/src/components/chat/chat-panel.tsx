@@ -213,9 +213,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
       {/* touch-none: on a phone the header is the card's drag handle (chat-widget.tsx). */}
       <header className="relative flex shrink-0 touch-none items-center gap-3 bg-gradient-to-br from-teal-dark via-teal to-teal-light px-4 pb-3 pt-4 text-cream-50 md:touch-auto md:pt-3">
         <span aria-hidden className="absolute left-1/2 top-1.5 h-1 w-9 -translate-x-1/2 rounded-full bg-cream-50/40 md:hidden" />
-        <span className="shrink-0 rounded-[13px] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.5)] ring-1 ring-cream-50/30">
-          <PawMark size={36} />
-        </span>
+        <PawMark size={40} tile className="shadow-[0_6px_14px_-6px_rgba(0,0,0,0.5)] ring-1 ring-cream-50/30" />
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate font-display text-[17px] font-semibold leading-tight tracking-tight">
             {KENNEL.name}
@@ -237,6 +235,9 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
         </button>
       </header>
 
+      {/* The haloed puppy, faded and soft-focus, sits still behind the thread. */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div aria-hidden className="chat-backdrop" />
       <div
         ref={listRef}
         onScroll={() => {
@@ -245,7 +246,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
         }}
         aria-live="polite"
         aria-relevant="additions"
-        className="chat-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4"
+        className="chat-scroll relative min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 py-4"
       >
         {loading && messages.length === 0 ? (
           <div className="space-y-3" aria-hidden>
@@ -302,6 +303,7 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
             Reference <span className="font-medium tabular-nums text-ink-soft">{publicId}</span>
           </p>
         ) : null}
+      </div>
       </div>
 
       <form

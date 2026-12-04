@@ -6,6 +6,7 @@ import { ROLE_LABEL } from "@/lib/permissions";
 import { adminSignOutAction } from "@/app/admin-login/actions";
 import { KENNEL } from "@/lib/kennel";
 import { PawMark } from "@/components/brand/paw-mark";
+import { Wordmark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
 
@@ -43,13 +44,10 @@ export function AdminSidebar({
     <div className="flex h-full flex-col bg-ink text-cream-50">
       {/* Brand */}
       <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <span className="flex-shrink-0">
-          <PawMark size={36} title={KENNEL.name} />
-        </span>
+        <PawMark size={44} />
         <div className="min-w-0">
-          <p className="truncate font-display text-base tracking-tight">
-            {KENNEL.name}
-          </p>
+          <p className="sr-only">{KENNEL.name}</p>
+          <Wordmark tone="light" height={40} className="h-10 w-auto" />
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-terracotta-light">
             Admin panel
           </p>

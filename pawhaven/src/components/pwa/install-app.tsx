@@ -120,7 +120,7 @@ export function InstallAppButton({ variant = "header", className }: { variant?: 
             className,
           )}
         >
-          <PawMark size={40} />
+          <PawMark size={44} />
           <span className="min-w-0 flex-1">
             <span className="block font-display text-base tracking-tight text-ink">Get the Janice Pet Heaven app</span>
             <span className="block text-xs text-ink-muted">Free · opens full screen · new puppies first</span>
@@ -207,9 +207,7 @@ function InstallGuide({ mode, browser, onClose }: { mode: Mode; browser: Browser
         </button>
 
         <div className="flex items-center gap-4 pr-10">
-          <span className="rounded-[18px] shadow-[0_8px_20px_-8px_rgba(31,106,120,0.6)]">
-            <PawMark size={60} />
-          </span>
+          <PawMark size={64} tile className="shadow-[0_8px_20px_-8px_rgba(31,106,120,0.6)] ring-1 ring-teal/15" />
           <div className="min-w-0">
             <h2 id="install-title" className="font-display text-2xl tracking-tight text-ink">
               Install Janice Pet Heaven

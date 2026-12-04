@@ -236,7 +236,7 @@ export function siteJsonLd() {
     name: f.name,
     legalName: f.legalName,
     url: SITE.url,
-    logo: `${SITE.url}/icon`,
+    logo: `${SITE.url}/brand/janicepetheaven-logo.png`,
     image: `${SITE.url}/opengraph-image`,
     description: SITE.description,
     address: fullAddress,

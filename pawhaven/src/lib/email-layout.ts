@@ -91,10 +91,12 @@ export function renderEmail(opts: {
 
         <tr>
           <td align="center" style="padding:8px 0 24px">
-            <!-- Typeset wordmark, not an image: never blocked by the mail
-                 client, and it cannot go stale the way the hosted logo PNG
-                 (still the old brand) did. -->
-            <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:${INK}">Janice Pet <span style="color:${TERRACOTTA}">Heaven</span></span>
+            <!-- The logo lockup (puppy + script wordmark). Clients that block
+                 remote images show the alt text, styled as the wordmark, so the
+                 header still reads "Janice Pet Heaven". -->
+            <img src="${escapeHtml(KENNEL.siteUrl)}/brand/janicepetheaven-email-logo.png"
+                 width="270" height="100" alt="${escapeHtml(KENNEL.name)}"
+                 style="display:block;margin:0 auto;width:270px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-style:italic;color:#1F6A78">
           </td>
         </tr>
 

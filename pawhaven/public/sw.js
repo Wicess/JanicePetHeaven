@@ -5,9 +5,10 @@
  * page and the app icons. API, admin and cross-origin requests are never
  * touched, so there is no caching of data and no extra server cost.
  */
-const VERSION = "pbh-v1";
+const VERSION = "jph-v2"; // bump when the icons or brand mark change
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const MARK_URL = "/brand/janicepetheaven-mark.png"; // shown on the offline page
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", MARK_URL];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -34,7 +35,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   // App icons: cache first (they are versioned by the deploy, and tiny).
-  if (url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/icons/") || url.pathname === MARK_URL) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
   }
 });

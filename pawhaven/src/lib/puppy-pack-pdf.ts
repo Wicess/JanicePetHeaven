@@ -655,11 +655,13 @@ function drawHeader(page: PDFPage, fonts: Fonts, logo: LogoImage | null) {
   });
 
   if (logo) {
-    const h = 26;
+    // Puppy + stacked script wordmark: taller than a one-line name, so it
+    // fills most of the 92pt band.
+    const h = 60;
     const w = (logo.width / logo.height) * h;
     page.drawImage(logo.image, {
       x: MARGIN,
-      y: PAGE_H - 58,
+      y: PAGE_H - 76,
       width: w,
       height: h,
     });
