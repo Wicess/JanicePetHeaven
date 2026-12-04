@@ -6,6 +6,10 @@ import { BREED_PROGRAMS } from "@/lib/breed-programs";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { GUIDES } from "@/lib/guides";
 import { getFaq } from "@/lib/faq";
+import { db } from "@/lib/db";
+import { petPath } from "@/lib/pet-path";
+import { KENNEL } from "@/lib/kennel";
+import { formatCurrency, formatPetAge } from "@/lib/utils";
 
 /**
  * /llms.txt — a plain-language map of the site for AI assistants and agents.
@@ -24,10 +28,16 @@ export async function GET() {
   const u = (path: string) => `${SITE.url}${path}`;
 
   /* Facts come from lib/business-facts only. Placeholder licence, phone and
-     street address are null there and left out, and there are no listing
-     counts or price ranges: those are read from the puppy catalogue, whose
-     listings the owner still has to confirm (see the AIO report), so they are
-     not restated here as facts. */
+     street address are null there and left out. The puppies below are read
+     live from the catalogue (confirmed by the owner, 2026-12-04), so a sold
+     puppy or a price change leaves this file within the hour. */
+  const available = await db.pet
+    .findMany({
+      where: { status: "AVAILABLE" },
+      select: { slug: true, name: true, breedPrimary: true, color: true, sex: true, ageMonths: true, adoptionFeeCents: true },
+      orderBy: [{ breedPrimary: "asc" }, { name: "asc" }],
+    })
+    .catch(() => []);
   const lines = [
     `# ${f.name} — ${f.breeds.join(", ")} puppies for sale`,
     "",
@@ -49,6 +59,20 @@ export async function GET() {
       (b) => `- [${b.breed} puppies for sale](${u(`/breeds/${b.slug}`)}): ${b.tagline} Parent tests: ${b.parentHealthTests.join(", ")}.`,
     ),
     "",
+    ...(available.length
+      ? [
+          `## Puppies available now (${available.length})`,
+          ...available.map((p) => {
+            const sex = p.sex === "MALE" ? "boy" : p.sex === "FEMALE" ? "girl" : null;
+            const facts = [p.breedPrimary, sex, p.ageMonths != null ? formatPetAge(p.ageMonths) : null, p.color]
+              .filter(Boolean)
+              .join(", ");
+            const price = KENNEL.publishPrices && p.adoptionFeeCents > 0 ? `: ${formatCurrency(p.adoptionFeeCents)}` : "";
+            return `- [${p.name}](${u(petPath(p))}) — ${facts}${price}`;
+          }),
+          "",
+        ]
+      : []),
     "## Buying",
     `- [All puppies for sale](${u("/adopt")}): every available puppy, filterable by breed, size and age`,
     `- [How buying a puppy works](${u("/adoption-process")})`,

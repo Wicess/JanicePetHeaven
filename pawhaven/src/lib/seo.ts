@@ -90,14 +90,13 @@ export const SITE = {
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   // Ownership proof for Google Search Console and Bing Webmaster Tools.
-  // Set the tokens each console issues for this domain; unset, no tag is sent.
+  /* Ownership tokens for janicepetheaven.com in Google Search Console and
+     Bing Webmaster Tools. Public by nature (they are in every page's head)
+     and useless on any other domain, so the defaults live here; the env vars
+     override them if a console ever reissues one. */
   verification: {
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-      : {}),
-    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
-      : {}),
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "awmT_TsccTlLEbsf1eB5cUTKjwImASmvOsj4uOHWmlg",
+    other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "A8C9495020F192A25CD68B7F02D73D38" },
   },
   /* No brand in titles: nobody searches the name yet, so every character goes
      to what buyers type. Each page writes its own full title. */
