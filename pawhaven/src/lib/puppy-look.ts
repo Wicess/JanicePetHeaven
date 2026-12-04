@@ -187,6 +187,8 @@ const COLOUR_LINE: Record<string, Record<string, string>> = {
     "black-and-tan-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
     "blue-and-tan-dapple": "Dapple over a blue coat with tan points. Ask for both parents' colour DNA.",
     "chocolate-and-tan-dapple": "Dapple over chocolate with tan points. Ask for both parents' colour DNA.",
+    "isabella-and-tan-dapple": "Dapple over Isabella (dilute chocolate). Ask for both parents' colour DNA.",
+    chocolate: "Solid chocolate with a liver nose; often lighter eyes.",
     "chocolate-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
     "red-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
     piebald: "White with solid patches, a recessive pattern with no hearing risk.",

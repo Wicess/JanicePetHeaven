@@ -106,6 +106,7 @@ const BREED_WORDS: Record<string, BreedWords> = {
       ["dapple", "Dapple"],
       ["chocolate-and-tan-dapple", "Chocolate Dapple"],
       ["blue-and-tan-dapple", "Blue Dapple"],
+      ["black-and-tan-dapple", "Silver Dapple"],
       ["red", "Red"],
       ["black-and-tan", "Black & Tan"],
       ["piebald", "Piebald"],
@@ -114,7 +115,7 @@ const BREED_WORDS: Record<string, BreedWords> = {
       ["isabella-and-tan", "Isabella"],
       ["brindle", "Brindle"],
     ],
-    textColours: ["chocolate-and-tan-dapple", "blue-and-tan-dapple", "dapple", "red", "black-and-tan", "piebald", "chocolate-and-tan", "cream", "isabella-and-tan", "blue-and-tan", "brindle", "sable", "wild-boar", "chocolate-dapple", "black-and-cream"],
+    textColours: ["chocolate-and-tan-dapple", "blue-and-tan-dapple", "black-and-tan-dapple", "isabella-and-tan-dapple", "chocolate", "dapple", "red", "black-and-tan", "piebald", "chocolate-and-tan", "cream", "isabella-and-tan", "blue-and-tan", "brindle", "sable", "wild-boar", "chocolate-dapple", "black-and-cream"],
   },
 };
 
