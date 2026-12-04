@@ -227,7 +227,7 @@ export const DEFAULT_BREED_PROGRAMS: BreedProgramMeta[] = [
     goodWithKids: "WITH_TRAINING",
     goodWithDogs: "YES",
     goodWithCats: "WITH_TRAINING",
-    priceRangeCents: [75000, 75000],
+    priceRangeCents: [75000, 95000],
     parentHealthTests: [
       "OFA eyes (CAER)",
       "OFA patella",
