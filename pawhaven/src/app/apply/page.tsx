@@ -8,9 +8,9 @@ import { PetCard } from "@/components/marketing/pet-card";
 import { petPhotoAlt } from "@/lib/photo-alt";
 
 export const metadata: Metadata = {
-  title: { absolute: "Reserve a French Bulldog, Cavapoo or Poodle Puppy" },
+  title: { absolute: "Reserve a French Bulldog, Cavapoo, Poodle or Dachshund Puppy" },
   description:
-    "Choose a French Bulldog, Cavapoo or Poodle puppy and send your details — it takes about two minutes, and the full information pack arrives by email.",
+    "Choose a French Bulldog, Cavapoo, Poodle or Dachshund puppy and send your details — it takes about two minutes, and the full information pack arrives by email.",
   alternates: { canonical: "/apply" },
 };
 

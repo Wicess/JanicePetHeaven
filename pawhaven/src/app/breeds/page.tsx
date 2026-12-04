@@ -16,9 +16,9 @@ export const dynamic = "force-dynamic";
 // A function, not a constant: the location is admin-editable.
 export function generateMetadata(): Metadata {
   return {
-    title: { absolute: "French Bulldog, Cavapoo & Poodle Breeder | Puppies for Sale" },
+    title: { absolute: "French Bulldog, Cavapoo, Poodle & Dachshund Breeder" },
     description:
-      `French Bulldogs, Cavapoos and Toy & Miniature Poodles, raised at home${homeBase() ? ` in ${homeBase()}` : ""}. ` +
+      `French Bulldogs, Cavapoos, Toy & Miniature Poodles and Dachshunds, raised at home${homeBase() ? ` in ${homeBase()}` : ""}. ` +
       `Every parent health tested; delivered to all 50 states.`,
     alternates: { canonical: "/breeds" },
   };
@@ -74,7 +74,7 @@ export default async function BreedsIndexPage() {
     available: availableFor(program.breed),
   }));
 
-  // The three breed hubs as one list, so engines see the programs as a set.
+  // The breed hubs as one list, so engines see the programs as a set.
   const breedsLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -102,30 +102,30 @@ export default async function BreedsIndexPage() {
       />
       <VerificationBar />
 
-      {/* ───────────── Header: centred title, then the three breeds full-bleed ───────────── */}
+      {/* ───────────── Header: centred title, then the breeds full-bleed ───────────── */}
       <header className="border-b border-ink/10">
         <div className={cn(WIDE, "flex flex-col items-center pb-10 pt-14 text-center md:pb-14 md:pt-20")}>
           <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-cream-50 px-3.5 py-1.5 text-xs font-medium text-ink-soft">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-teal" />
-            Three breeds · Every parent health tested
+            Four breeds · Every parent health tested
           </p>
 
           <h1 className="mt-6 max-w-[22ch] text-balance font-display text-[clamp(2.6rem,5.4vw,6rem)] leading-[1] tracking-[-0.03em]">
-            French Bulldogs, Cavapoos &amp; Poodles.{" "}
+            French Bulldogs, Cavapoos, Poodles &amp; Dachshunds.{" "}
             <em className="font-serif font-normal italic text-terracotta">
               Nothing hidden.
             </em>
           </h1>
 
           <p className="mt-5 max-w-[62ch] text-pretty text-base leading-relaxed text-ink-soft md:mt-6 md:text-lg lg:text-xl">
-            Three small breeding programs, raised in our home
+            Four small breeding programs, raised in our home
             {homeBase() ? ` in ${homeBase()}` : ""}. We keep
             the list short on purpose: testing every parent properly before a
             mating isn&apos;t something you can do across a dozen breeds.
           </p>
         </div>
 
-        {/* Three tall panels across the full width. On desktop the hovered
+        {/* Tall panels, one per breed, across the full width. On desktop the hovered
             panel widens; on phones they become a swipeable row. */}
         <nav aria-label="Jump to a breed" className={cn(WIDE, "pb-10 md:pb-14")}>
           <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
@@ -312,7 +312,11 @@ export default async function BreedsIndexPage() {
 
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link
-                    href={`/adopt?q=${encodeURIComponent(program.breed)}`}
+                    href={
+                      available > 0
+                        ? `/adopt?q=${encodeURIComponent(program.breed)}`
+                        : `/contact?subject=${encodeURIComponent(`Next ${program.breed} litter`)}`
+                    }
                     className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-cream-50 transition-colors hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream-100"
                   >
                     {available > 0 ? `See ${available} ${program.breed} puppies` : `Ask about the next ${program.breed} litter`}

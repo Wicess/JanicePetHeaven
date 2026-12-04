@@ -31,7 +31,7 @@ export default async function StateOgImage({
         eyebrow={`Delivered to ${state?.name ?? "all 50 states"} · never cargo`}
         title={`Puppies for sale in ${state?.name ?? "your state"}.`}
         badge={available > 0 ? `${available} available now` : "Join the waitlist"}
-        metaLine={`French Bulldog · Cavapoo · Poodle — ${method}`}
+        metaLine={`French Bulldog · Cavapoo · Poodle · Dachshund — ${method}`}
       />
     ),
     size,

@@ -13,7 +13,7 @@ import { VerificationBar } from "@/components/marketing/verification-bar";
 
 const TITLE = "Puppies for Sale by State, Delivered to Your Door";
 const DESCRIPTION =
-  "Find French Bulldog, Cavapoo and Poodle puppies for sale in your state. Driven to your door or flown in-cabin with a flight nanny, never shipped as cargo.";
+  "Find French Bulldog, Cavapoo, Poodle and Dachshund puppies for sale in your state. Driven to your door or flown in-cabin with a flight nanny, never shipped as cargo.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -66,7 +66,7 @@ export default function PuppiesByStatePage() {
             Puppies for sale near you, delivered to all 50 states
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft">
-            We raise French Bulldog, Cavapoo and Poodle puppies at our home
+            We raise French Bulldog, Cavapoo, Poodle and Dachshund puppies at our home
             {base ? ` in ${base}` : ""} and deliver them anywhere in the United States. Within about{" "}
             {KENNEL.delivery.groundMaxMiles} miles we drive your puppy to your
             door; further away, a flight nanny flies with the puppy in the cabin

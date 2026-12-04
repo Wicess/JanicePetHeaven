@@ -5,6 +5,7 @@
  *   French Bulldog  "Fluffy coat · Blue merle", "Smooth coat · Lilac and tan"
  *   Cavapoo         "Red · Mini · F1B", "Apricot parti · Mini · F1"
  *   Poodle          "Mini Poodle · Silver", "Toy Poodle · Parti (white and black)"
+ *   Dachshund       "Mini · Longhaired · Red", "Standard · Smooth · Black and tan dapple"
  *
  * Titles, descriptions and the colour sections on the breed pages all read
  * this, so a puppy is described the same way everywhere, and only with words
@@ -12,10 +13,10 @@
  */
 
 export type Look = {
-  /** "Fluffy" or "Smooth" (French Bulldogs), else null. */
-  coat: "Fluffy" | "Smooth" | null;
-  /** "Toy" or "Mini" as listed, else null. */
-  size: "Toy" | "Mini" | null;
+  /** "Fluffy"/"Smooth" (French Bulldogs), "Smooth"/"Longhaired"/"Wirehaired" (Dachshunds), else null. */
+  coat: "Fluffy" | "Smooth" | "Longhaired" | "Wirehaired" | null;
+  /** "Toy", "Mini" or "Standard" as listed, else null. */
+  size: "Toy" | "Mini" | "Standard" | null;
   /** "F1", "F1B"… (Cavapoos), else null. */
   generation: string | null;
   /** Display colour, title case: "Lilac & Tan", "Café au Lait", "Parti". */
@@ -54,9 +55,12 @@ export function parseLook(color: string | null | undefined): Look {
   for (const raw of parts) {
     const p = raw.toLowerCase();
     if (/^fluffy( coat)?$/.test(p)) coat = "Fluffy";
-    else if (/^smooth( coat)?$/.test(p)) coat = "Smooth";
+    else if (/^smooth( coat| ?haired)?$/.test(p)) coat = "Smooth";
+    else if (/^long[- ]?(haired|hair|coat)$/.test(p)) coat = "Longhaired";
+    else if (/^wire[- ]?(haired|hair|coat)$/.test(p)) coat = "Wirehaired";
     else if (/^(toy)( poodle)?$/.test(p)) size = "Toy";
-    else if (/^(mini|miniature)( poodle)?$/.test(p)) size = "Mini";
+    else if (/^(mini|miniature)( poodle| dachshund)?$/.test(p)) size = "Mini";
+    else if (/^standard( dachshund)?$/.test(p)) size = "Standard";
     else if (/^f\d+b*$/.test(p)) generation = raw.toUpperCase();
     else rest.push(raw);
   }
@@ -70,6 +74,7 @@ export function parseLook(color: string | null | undefined): Look {
 export function sizeWord(breed: string, size: Look["size"]): string {
   if (!size) return "";
   if (size === "Toy") return "Toy";
+  if (size === "Standard") return "Standard";
   return /poodle/i.test(breed) && !/cavapoo/i.test(breed) ? "Miniature" : "Mini";
 }
 
@@ -77,8 +82,11 @@ export function sizeWord(breed: string, size: Look["size"]): string {
  * "Fluffy Blue Merle French Bulldog", "Red Mini F1B Cavapoo",
  * "Silver Miniature Poodle": the order buyers type them in.
  */
+/** The coat word buyers search with: "Fluffy", "Longhaired", "Wirehaired"; smooth is the default and unsaid. */
+export const coatWord = (coat: Look["coat"]) => (coat && coat !== "Smooth" ? coat : "");
+
 export function lookPhrase(breed: string, look: Look): string {
-  return [look.coat === "Fluffy" ? "Fluffy" : "", look.colour, sizeWord(breed, look.size), look.generation ?? "", breed]
+  return [coatWord(look.coat), look.colour, sizeWord(breed, look.size), look.generation ?? "", breed]
     .filter(Boolean)
     .join(" ");
 }
@@ -167,11 +175,29 @@ const COLOUR_LINE: Record<string, Record<string, string>> = {
     "chocolate-merle": "Ask us for both parents' DNA colour results.",
     black: "Black usually holds its colour.",
   },
+  Dachshund: {
+    red: "Red is the most common Dachshund colour; many darken a shade as adults.",
+    cream: "Cream is an AKC-accepted Dachshund colour, often born darker.",
+    "black-and-tan": "Black and tan is the classic two-colour Dachshund.",
+    "black-and-cream": "Black with cream points, an AKC-accepted two-colour.",
+    "chocolate-and-tan": "Chocolate with tan points, a liver nose and lighter eyes.",
+    "blue-and-tan": "Blue is a dilute black, accepted by the AKC with tan points.",
+    "isabella-and-tan": "Isabella is a dilute chocolate, a fawn-lilac shade.",
+    dapple: "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
+    "black-and-tan-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
+    "chocolate-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
+    "red-dapple": "One copy of the dapple (merle) gene. Ask for both parents' colour DNA.",
+    piebald: "White with solid patches, a recessive pattern with no hearing risk.",
+    brindle: "Dark stripes over a red or tan base.",
+    sable: "Red with dark-tipped hairs, most often seen in longhairs.",
+    "wild-boar": "Wild boar has banded hairs, a grizzled look common in wirehairs.",
+  },
 };
 
-const SIZE_LINE: Record<string, Partial<Record<"Toy" | "Mini", string>>> = {
+const SIZE_LINE: Record<string, Partial<Record<"Toy" | "Mini" | "Standard", string>>> = {
   Cavapoo: { Toy: "Toy Cavapoos usually finish at 8-14 lb.", Mini: "Mini Cavapoos usually finish at 13-25 lb." },
   Poodle: { Toy: "Toy Poodles grow to about 4-6 lb.", Mini: "Miniature Poodles grow to about 10-15 lb." },
+  Dachshund: { Mini: "Miniature Dachshunds are 11 lb or under as adults.", Standard: "Standard Dachshunds usually grow to 16-32 lb." },
 };
 
 const GENERATION_LINE: Record<string, string> = {
@@ -185,6 +211,8 @@ export function lookLines(breed: string, look: Look): string[] {
     look.generation ? GENERATION_LINE[look.generation] : undefined,
     COLOUR_LINE[breed]?.[look.colourKey],
     look.coat === "Fluffy" ? "The fluffy coat needs brushing a few times a week." : undefined,
+    look.coat === "Longhaired" ? "The long coat needs brushing a few times a week." : undefined,
+    look.coat === "Wirehaired" ? "The wire coat is hand-stripped two or three times a year." : undefined,
     look.size ? SIZE_LINE[breed]?.[look.size] : undefined,
   ].filter((x): x is string => Boolean(x));
 }

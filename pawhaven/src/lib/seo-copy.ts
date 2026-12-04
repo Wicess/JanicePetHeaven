@@ -101,6 +101,19 @@ const BREED_WORDS: Record<string, BreedWords> = {
     ],
     textColours: ["red", "chocolate", "chocolate-phantom", "apricot", "cafe-au-lait", "parti", "cream", "black", "chocolate-and-white", "silver", "blue", "jet-black"],
   },
+  dachshund: {
+    titleColours: [
+      ["dapple", "Dapple"],
+      ["red", "Red"],
+      ["black-and-tan", "Black & Tan"],
+      ["piebald", "Piebald"],
+      ["chocolate-and-tan", "Chocolate & Tan"],
+      ["cream", "Cream"],
+      ["isabella-and-tan", "Isabella"],
+      ["brindle", "Brindle"],
+    ],
+    textColours: ["dapple", "red", "black-and-tan", "piebald", "chocolate-and-tan", "cream", "isabella-and-tan", "blue-and-tan", "brindle", "sable", "wild-boar", "chocolate-dapple", "black-and-cream"],
+  },
 };
 
 /** Proper-noun colours keep their capital in a sentence. */
@@ -122,8 +135,13 @@ function fitTitle(base: string, words: string[], max = 60): string {
 
 /** Sizes in stock, in the words each breed is searched with. */
 function sizesInStock(slug: string, breed: string, looks: BreedLook[]): string {
-  const has = (s: "Mini" | "Toy") => looks.some((l) => l.look.size === s);
+  const has = (s: "Mini" | "Toy" | "Standard") => looks.some((l) => l.look.size === s);
   const mini = sizeWord(breed, "Mini");
+  if (slug === "dachshund") {
+    if (has("Mini") && has("Standard")) return `${mini} & Standard`;
+    if (has("Standard")) return "Standard";
+    if (has("Mini")) return mini;
+  }
   if (slug === "poodle" || slug === "cavapoo") {
     if (has("Mini") && has("Toy")) return `${mini} & Toy`;
     if (has("Toy")) return "Toy";
@@ -177,7 +195,16 @@ export function breedDescription(
     "french-bulldog": "Driven to your door or flown in-cabin, never cargo.",
     cavapoo: `Raised${raisedIn()}, delivered to all 50 states.`,
     poodle: `Low-shedding, raised${raisedIn()}, delivered nationwide.`,
+    dachshund: "Health-tested parents, delivered to all 50 states, never cargo.",
   };
+  // Nothing listed yet: describe the program, never a count of zero.
+  if (!count) {
+    return clampDescription(
+      slug === "dachshund"
+        ? `Miniature and Standard Dachshund puppies from parents eye, knee and DNA tested. Delivered to all 50 states, never cargo.`
+        : `${breed} puppies from health-tested parents. Delivered to all 50 states, never cargo.`,
+    );
+  }
   for (let n = Math.min(colours.length, 6); n >= 0; n--) {
     const lead =
       `${count ? `${count} ` : ""}${subject}${n ? ` in ${listPhrase(colours, n)}` : ""}${from ? `, ${from}` : ""}.`;
@@ -197,12 +224,14 @@ export function homeDescription(byBreed: Map<string, BreedLook[]>, all: PriceRan
   const fr = byBreed.get("French Bulldog") ?? [];
   const cv = byBreed.get("Cavapoo") ?? [];
   const pd = byBreed.get("Poodle") ?? [];
+  const dx = byBreed.get("Dachshund") ?? [];
   const fluffy = fr.some((l) => l.look.coat === "Fluffy");
   const smooth = fr.some((l) => l.look.coat === "Smooth");
   const parts = [
     fr.length ? `${fluffy && smooth ? "Fluffy & smooth " : fluffy ? "Fluffy " : ""}Frenchies` : "",
     cv.length ? `${sizesInStock("cavapoo", "Cavapoo", cv) ? `${sizesInStock("cavapoo", "Cavapoo", cv)} ` : ""}Cavapoos` : "",
     pd.length ? `${sizesInStock("poodle", "Poodle", pd) ? `${sizesInStock("poodle", "Poodle", pd)} ` : ""}Poodles` : "",
+    dx.length ? "Dachshunds" : "",
   ].filter(Boolean);
   const from = fromPrice(all);
   const lead = `${listPhrase(parts)} raised${raisedIn()}${from ? `, ${from}` : ""}.`;

@@ -19,11 +19,11 @@ export async function generateMetadata({
   if (!cat) return { title: "Category not found" };
   return {
     title: `${cat.name} · Puppy Supplies`,
-    description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
+    description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo, Poodle and Dachshund puppies.`,
     alternates: { canonical: `/shop/category/${slug}` },
     openGraph: {
       title: `${cat.name} · Puppy Supplies`,
-      description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
+      description: cat.description ?? `${cat.name} we use and recommend for new French Bulldog, Cavapoo, Poodle and Dachshund puppies.`,
       url: `/shop/category/${slug}`,
     },
   };

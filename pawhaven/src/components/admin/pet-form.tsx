@@ -174,7 +174,11 @@ export function PetForm({
           <Field label="Secondary / mix" htmlFor="breedSecondary">
             <Input id="breedSecondary" {...register("breedSecondary")} />
           </Field>
-          <Field label="Color" htmlFor="color">
+          <Field
+            label="Color"
+            htmlFor="color"
+            hint={"Parts separated by \" · \". E.g. \"Mini · Longhaired · Red\", \"Standard · Smooth · Black and tan dapple\", \"Toy Poodle · Silver\", \"Fluffy coat · Lilac\"."}
+          >
             <Input id="color" {...register("color")} />
           </Field>
         </div>

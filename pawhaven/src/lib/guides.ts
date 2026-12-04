@@ -59,6 +59,8 @@ export interface Guide {
 const UPDATED = "2026-10-17";
 /** Guides reworked from the 2026-11-04 keyword research. */
 const REVISED = "2026-11-04";
+/** The Dachshund program, added 2026-12-04. */
+const DACHSHUND = "2026-12-04";
 
 export const GUIDES: Guide[] = [
   // ─────────────────────────────────────────────────────────────── Costs
@@ -791,15 +793,249 @@ export const GUIDES: Guide[] = [
     ],
     related: ["toy-vs-miniature-poodle", "how-much-does-a-poodle-puppy-cost", "cavapoo-vs-poodle"],
   },
+  // ─────────────────────────────────────────────────────────── Dachshund
+  {
+    slug: "how-much-does-a-dachshund-cost",
+    question: "How much does a Dachshund puppy cost?",
+    metaTitle: "How Much Does a Dachshund Puppy Cost? Price & Upkeep",
+    description:
+      "Miniature and Standard Dachshund puppy prices in the US, what drives them, the red flags in a cheap listing, and what a Dachshund costs to keep each year.",
+    answer:
+      "A Dachshund puppy from a breeder who health tests both parents usually costs $1,500–$4,000 in the US. Miniatures, longhaired and wirehaired coats, and dapple or piebald patterns tend to cost more than a smooth red Standard. Budget $1,300–$2,200 a year to keep one, plus the real chance of a back problem costing $5,000 or more.",
+    breeds: ["dachshund"],
+    category: "Costs",
+    updated: DACHSHUND,
+    sections: [
+      {
+        heading: "What drives a Dachshund's price",
+        blocks: [
+          { type: "p", text: "Size, coat and pattern move the price more than anything else. Miniature litters are small, often three or four puppies, so Miniatures usually cost more than Standards. Longhaired and wirehaired coats are less common than smooth, and dapple and piebald patterns are in demand. None of those make a puppy healthier: the parents' eye, knee and DNA results are what you are really paying for." },
+          {
+            type: "table",
+            head: ["Type", "Typical US price", "Notes"],
+            rows: [
+              ["Standard, smooth, solid or two-colour", "$1,500–$2,500", "Red, black and tan, chocolate and tan."],
+              ["Miniature, smooth", "$2,000–$3,500", "Smaller litters; 11 lb and under as an adult."],
+              ["Longhaired or wirehaired", "$2,000–$4,000", "Wirehaired lines are the least common."],
+              ["Dapple, piebald, brindle", "$2,500–$4,500+", "Ask for both parents' colour DNA: dapple must never be bred to dapple."],
+            ],
+          },
+          { type: "callout", text: "A Dachshund advertised for $400–$600 with no parent health results is the classic profile of a puppy-mill or scam listing. Insist on a live video call with the puppy and its mother before you pay anything." },
+        ],
+      },
+      {
+        heading: "The yearly cost of a Dachshund",
+        blocks: [
+          {
+            type: "ul",
+            items: [
+              "Food, treats and routine vet care: $700–$1,100 a year for a dog this size.",
+              "Pet insurance: roughly $35–$70 a month, more if you add back cover without a cap.",
+              "Ramps for the sofa and bed, a supportive harness instead of a collar: around $100–$200 once.",
+              "Grooming: little for a smooth; regular brushing for a longhair; hand-stripping two or three times a year for a wirehair ($60–$100 each).",
+              "Dental cleaning under anaesthetic every year or two: $300–$800.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "The cost nobody puts in the ad: the back",
+        blocks: [
+          { type: "p", text: "About one Dachshund in five develops intervertebral disc disease in its lifetime. Mild cases are treated with strict crate rest and pain relief for several weeks. A disc that paralyses the back legs needs an MRI and spinal surgery, typically $5,000–$12,000 at a referral hospital, ideally within 24–48 hours. That is why pet insurance is worth starting before the first vet visit, when nothing can be excluded as pre-existing." },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Are Miniature Dachshunds more expensive than Standards?", a: "Usually, yes. Miniature litters are smaller, so there are fewer puppies to go round, and demand for small dogs is high. Expect to pay several hundred dollars more for a Miniature from equally health-tested parents." },
+      { q: "Why are dapple Dachshunds more expensive?", a: "Demand. Dapple is the Dachshund form of merle and buyers ask for it. It is not healthier; and a double dapple, bred from two dapple parents, carries a high risk of deafness and eye defects. Ask how the litter was bred." },
+      { q: "Is pet insurance worth it for a Dachshund?", a: "For most owners, yes, because back surgery is common in the breed and expensive. Insure from day one: anything a vet notes before the policy starts can be excluded for life." },
+    ],
+    related: ["dachshund-ivdd-back-problems", "miniature-vs-standard-dachshund", "how-to-avoid-puppy-scams"],
+  },
+  {
+    slug: "dachshund-ivdd-back-problems",
+    question: "Do Dachshunds have back problems? IVDD explained",
+    metaTitle: "Dachshund IVDD: Back Problems, Signs, Costs & Prevention",
+    description:
+      "Why Dachshunds get intervertebral disc disease, how common it is, the warning signs, what treatment costs, the CDDY DNA test, and how to lower the risk.",
+    answer:
+      "Yes. Dachshunds carry a gene variant (CDDY, an FGF4 retrogene) that makes their spinal discs harden early, and about 1 in 5 develop intervertebral disc disease (IVDD) in their lifetime, most often between 3 and 7 years old. You lower the risk by keeping the dog lean, using ramps instead of jumps, and choosing a puppy from parents screened for the condition.",
+    breeds: ["dachshund"],
+    category: "Health",
+    updated: DACHSHUND,
+    sections: [
+      {
+        heading: "Why Dachshunds are prone to IVDD",
+        blocks: [
+          { type: "p", text: "The short legs come from an extra copy of the FGF4 gene. In 2017 researchers at UC Davis showed that one of these copies, on chromosome 12 (called CDDY), also makes the discs between the vertebrae dry out and calcify in the first year or two of life. A calcified disc can rupture or bulge into the spinal cord with an ordinary jump. Because nearly all Dachshunds carry CDDY, the gene cannot simply be bred out of the breed; it explains the risk rather than predicting which dog will be affected." },
+        ],
+      },
+      {
+        heading: "Warning signs",
+        blocks: [
+          {
+            type: "ul",
+            items: [
+              "Back or neck pain: a hunched back, crying when picked up, reluctance to lower the head to eat.",
+              "Not wanting to jump, climb stairs or walk.",
+              "Wobbling, knuckling or dragging the back feet.",
+              "Sudden weakness or paralysis of the back legs, or loss of bladder control.",
+            ],
+          },
+          { type: "callout", text: "Sudden weakness in the back legs is an emergency. Keep the dog still, carry it flat, and get to a vet the same day: outcomes after surgery are best within 24–48 hours of losing the ability to walk." },
+        ],
+      },
+      {
+        heading: "Treatment and cost",
+        blocks: [
+          {
+            type: "table",
+            head: ["Severity", "Usual treatment", "Typical US cost"],
+            rows: [
+              ["Pain only, still walking", "Strict crate rest for 4–6 weeks, pain relief, anti-inflammatories", "$500–$2,000"],
+              ["Wobbly or weak, still walking", "Crate rest or surgery, depending on the vet's assessment", "$1,000–$8,000"],
+              ["Cannot walk", "MRI and spinal surgery (hemilaminectomy), then rehabilitation", "$5,000–$12,000"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "How to lower the risk",
+        blocks: [
+          {
+            type: "ul",
+            items: [
+              "Keep your Dachshund lean all its life: you should feel the ribs easily and see a waist.",
+              "Use ramps for sofas, beds and cars, and carry the dog on stairs.",
+              "Lift with one hand under the chest and one under the hindquarters, never by the front legs.",
+              "Walk on a harness, not a collar, and keep daily exercise steady rather than in bursts.",
+              "Choose a puppy whose parents have been screened: a CDDY DNA result and, ideally, a spinal X-ray at about two years to count calcified discs, as Scandinavian breed clubs do.",
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "At what age do Dachshunds get IVDD?", a: "Most often between 3 and 7 years old, though it can happen earlier or later. The disc changes that lead to it start in the first two years of life." },
+      { q: "Can a Dachshund recover from IVDD?", a: "Most do. Dogs that can still walk usually recover with strict crate rest, and most dogs that have surgery promptly walk again, though some need weeks of rehabilitation." },
+      { q: "Is there a DNA test for IVDD in Dachshunds?", a: "There is a DNA test for CDDY, the gene variant that causes early disc degeneration. Nearly every Dachshund carries it, so it shows the inherited risk rather than predicting whether a particular dog will need surgery." },
+    ],
+    related: ["how-much-does-a-dachshund-cost", "miniature-vs-standard-dachshund", "what-health-tests-should-puppy-parents-have"],
+  },
+  {
+    slug: "miniature-vs-standard-dachshund",
+    question: "Miniature vs Standard Dachshund: what is the difference?",
+    metaTitle: "Miniature vs Standard Dachshund: Size, Temperament, Cost",
+    description:
+      "Miniature vs Standard Dachshund compared: adult size and weight, temperament, which suits children or apartments, price, and the three coat types.",
+    answer:
+      "Size, under one AKC breed standard. A Miniature Dachshund weighs 11 lb or less at 12 months and stands about 5–6 inches tall; a Standard weighs about 16–32 lb and stands 8–9 inches. Temperament, coat types and the back risk are the same. Miniatures suit apartments and lifting on stairs; Standards are sturdier with children and on long walks.",
+    breeds: ["dachshund"],
+    category: "Breed comparisons",
+    updated: DACHSHUND,
+    sections: [
+      {
+        heading: "Side by side",
+        blocks: [
+          {
+            type: "table",
+            head: ["", "Miniature", "Standard"],
+            rows: [
+              ["Adult weight", "11 lb and under at 12 months", "About 16–32 lb"],
+              ["Height at the shoulder", "About 5–6 in", "About 8–9 in"],
+              ["Lifespan", "Usually 12–16 years, often the upper end", "Usually 12–16 years"],
+              ["Exercise", "30–45 minutes a day", "45–60 minutes a day"],
+              ["With young children", "Delicate; best with calm, older children", "Sturdier for family life"],
+              ["Apartment living", "Easy to carry on stairs", "Fine, but heavier to carry"],
+              ["Typical price", "Usually several hundred dollars more", "Usually less"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "\"Tweenies\" and what the parents tell you",
+        blocks: [
+          { type: "p", text: "Dogs that finish between the two sizes, about 11–16 lb, are common and are sometimes called tweenies. Miniature is defined by weight at a year old, so no breeder can guarantee a puppy's adult size. The best predictor is both parents' adult weights, and a Miniature from two parents of 9–10 lb is far more likely to stay under 11 lb than one from larger parents." },
+        ],
+      },
+      {
+        heading: "Smooth, longhaired or wirehaired",
+        blocks: [
+          {
+            type: "table",
+            head: ["Coat", "Grooming", "Temperament often described as"],
+            rows: [
+              ["Smooth", "A weekly wipe-down; sheds little and often", "The classic, bold Dachshund"],
+              ["Longhaired", "Brushing a few times a week; sheds more", "The calmest and most gentle"],
+              ["Wirehaired", "Hand-stripping two or three times a year; sheds least", "The most terrier-like and mischievous"],
+            ],
+          },
+          { type: "callout", text: "Coat-type temperament differences are owners' and breeders' observations, not a rule. Each puppy is an individual; ask about the parents' personalities." },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Is a Miniature Dachshund a different breed?", a: "No. The AKC registers Miniature and Standard as one breed with one standard; Miniature is a size class, judged by weight at 12 months." },
+      { q: "Do Miniature Dachshunds have more back problems?", a: "Both sizes carry the same CDDY gene and similar risk of disc disease. What matters most is keeping the dog lean and avoiding repeated jumping." },
+      { q: "Which Dachshund is best with kids?", a: "A Standard is generally the better choice with young children, because it is sturdier. With either size, teach children to sit on the floor to hold the dog, supporting its chest and rear together." },
+    ],
+    related: ["how-much-does-a-dachshund-cost", "dachshund-colors", "dachshund-ivdd-back-problems"],
+  },
+  {
+    slug: "dachshund-colors",
+    question: "What colours and patterns do Dachshunds come in?",
+    metaTitle: "Dachshund Colors: Red, Black & Tan, Dapple, Piebald",
+    description:
+      "Every Dachshund colour and pattern the AKC recognises, what dapple and double dapple mean, why piebald is different, and which colours carry health risks.",
+    answer:
+      "Dachshunds come in one-colour red and cream; two-colour black, chocolate, blue, Isabella and wild boar, each with tan or cream points; and the patterns dapple, brindle, piebald and sable. Red and black and tan are the most common. Dapple is the Dachshund name for merle: one copy is fine, but two dapple parents should never be bred together.",
+    breeds: ["dachshund"],
+    category: "Breed comparisons",
+    updated: DACHSHUND,
+    sections: [
+      {
+        heading: "Colours",
+        blocks: [
+          {
+            type: "table",
+            head: ["Colour", "What it looks like", "Notes"],
+            rows: [
+              ["Red", "Solid red, from light to deep mahogany", "The most common Dachshund colour"],
+              ["Cream", "Pale cream, often born darker", "AKC-accepted"],
+              ["Black and tan", "Black with tan on the face, chest and legs", "The classic two-colour"],
+              ["Chocolate and tan", "Brown with tan points, liver nose", "AKC-accepted"],
+              ["Blue and tan", "Slate grey (dilute black) with tan points", "Dilute coats can be prone to colour dilution alopecia"],
+              ["Isabella and tan", "A dilute chocolate, lilac-fawn shade", "Also called fawn"],
+              ["Wild boar", "Banded, grizzled hairs", "Most common in wirehaireds"],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Patterns: dapple, double dapple and piebald",
+        blocks: [
+          { type: "p", text: "Dapple is the merle gene: lighter, irregular patches over the base colour, sometimes with one or both eyes blue. A dapple puppy has one copy and is healthy. A double dapple inherits a copy from each parent, and that carries a high risk of deafness, small or missing eyes, and blindness. Responsible breeders never breed dapple to dapple, and a dapple's parents' colour DNA should show only one dapple parent." },
+          { type: "p", text: "Piebald is a different gene altogether: white with solid patches, from a recessive variant both parents must carry. It has no known link to deafness or blindness. Brindle is dark striping over a red or tan base; sable is red with dark-tipped hairs, seen most often in longhairs." },
+          { type: "callout", text: "Every Dachshund we have listed is on our Dachshund page, grouped by colour, coat and size." },
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is the rarest Dachshund colour?", a: "Isabella and blue, and true double dapple, are among the least common. Rarity is not a health benefit, and double dapple is a reason for concern rather than a premium." },
+      { q: "Is a dapple Dachshund healthy?", a: "A dapple with one copy of the gene is as healthy as any Dachshund. The risk comes from double dapples, bred from two dapple parents." },
+      { q: "Do Dachshund puppies change colour?", a: "Some do. Cream puppies are often born darker and lighten, red puppies can deepen, and black and tan points become clearer as the adult coat grows in." },
+    ],
+    related: ["miniature-vs-standard-dachshund", "how-much-does-a-dachshund-cost", "dachshund-ivdd-back-problems"],
+  },
   {
     slug: "what-health-tests-should-puppy-parents-have",
     question: "What health tests should a puppy's parents have?",
     metaTitle: "Health Tests Puppy Parents Should Have, by Breed",
     description:
-      "Which health tests a responsible breeder runs on French Bulldog, Cavapoo and Poodle parents — OFA, CAER, BOAS and DNA panels — and how to verify them.",
+      "Which health tests a responsible breeder runs on French Bulldog, Cavapoo, Poodle and Dachshund parents — OFA, CAER, BOAS and DNA panels — and how to verify them.",
     answer:
-      "It depends on the breed, but always tests run by an independent body, not the breeder. French Bulldog parents need BOAS grading, spine, patella and heart checks; Cavapoo parents need an echocardiogram (especially the Cavalier), eyes, patella, hips and DNA; Poodle parents need eyes, patella, hips and a PRA DNA test. Ask for results you can look up.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+      "It depends on the breed, but always tests run by an independent body, not the breeder. French Bulldog parents need BOAS grading, spine, patella and heart checks; Cavapoo parents need an echocardiogram (especially the Cavalier), eyes, patella, hips and DNA; Poodle parents need eyes, patella, hips and a PRA DNA test; Dachshund parents need eyes, patella and DNA tests for PRA and disc-disease risk. Ask for results you can look up.",
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "Health",
     updated: UPDATED,
     sections: [
@@ -813,6 +1049,7 @@ export const GUIDES: Guide[] = [
               ["French Bulldog", "BOAS grade, OFA spine, OFA patella, OFA cardiac, DNA panel", "Airway disease, hemivertebrae, kneecap luxation, heart"],
               ["Cavapoo (both parents)", "Echocardiogram, OFA eyes (CAER), OFA patella, OFA hips, DNA panel", "Mitral valve disease from the Cavalier side; eye, knee and hip disease"],
               ["Toy / Mini Poodle", "OFA eyes (CAER), OFA patella, Legg-Calvé-Perthes, OFA hips, PRA-prcd DNA", "Blindness, kneecap luxation, hip disease"],
+              ["Dachshund", "OFA eyes (CAER), OFA patella, cord1-PRA DNA, CDDY genotype; Lafora DNA for Miniature Wirehaireds", "Blindness, kneecap luxation, disc disease, late-onset epilepsy"],
             ],
           },
         ],
@@ -828,6 +1065,7 @@ export const GUIDES: Guide[] = [
               "PRA-prcd — a DNA test for a form of progressive retinal atrophy, an inherited cause of blindness.",
               "DNA panel — a test such as Embark that screens for hundreds of inherited conditions at once.",
               "BOAS grade — a breathing assessment for short-nosed breeds, graded 0 to 3.",
+              "CDDY — a DNA variant linked to early disc degeneration (IVDD risk), carried by nearly all Dachshunds.",
             ],
           },
         ],
@@ -855,7 +1093,7 @@ export const GUIDES: Guide[] = [
       "$200 French Bulldogs, fake shipping fees, Facebook puppy scams: the red flags, how to check a breeder, and how to pay a puppy deposit safely.",
     answer:
       "Never pay until you have seen the puppy and its mother on a live video call, verified the breeder's licence or registration yourself, and confirmed the payment details by phone on a number you found independently. Be wary of prices well below market, pressure to pay fast, and sudden 'shipping', 'insurance' or 'crate' fees after you pay.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "Buying safely",
     updated: REVISED,
     sections: [
@@ -968,7 +1206,7 @@ export const GUIDES: Guide[] = [
       "The questions that separate a responsible breeder from a puppy mill or scam — health testing, the parents, the guarantee, and what happens if things go wrong.",
     answer:
       "Ask to see the mother (in person or on live video), for each parent's health test results you can verify yourself, what the health guarantee covers in writing, what's included in the price, and whether the breeder will take the dog back at any age. A good breeder answers all of these readily — and asks you questions too.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "Buying safely",
     updated: UPDATED,
     sections: [
@@ -1033,7 +1271,7 @@ export const GUIDES: Guide[] = [
       "What a fair puppy health guarantee includes — the vet-check window, genetic cover, take-back clauses — and the small print to watch for.",
     answer:
       "A fair puppy health guarantee should include a short window (often 3–10 days) to have your own vet examine the puppy, written cover for hereditary or congenital conditions for at least one to two years, a clear remedy (refund, replacement or treatment costs — your choice), and a take-back promise if you can ever no longer keep the dog.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "Buying safely",
     updated: UPDATED,
     sections: [
@@ -1089,7 +1327,7 @@ export const GUIDES: Guide[] = [
       "Can puppies be shipped safely? How a flight nanny flies your puppy in the cabin to your nearest airport, how the cost is set, and why we never use cargo.",
     answer:
       "A flight nanny is a person who buys a seat on a commercial flight, carries your puppy in an airline-approved carrier under the seat in front, and hands the puppy to you at your nearest major airport. The puppy stays with a person the whole way, unlike air cargo. It is the safest way to fly a puppy long distances.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "Delivery",
     updated: REVISED,
     sections: [
@@ -1171,7 +1409,7 @@ export const GUIDES: Guide[] = [
       "Everything to buy and set up before your puppy comes home, plus what to expect in the first 48 hours and first week.",
     answer:
       "Before your puppy arrives, get a crate and bed, the food the breeder has been feeding, food and water bowls, a collar or harness with an ID tag, a leash, puppy pads and an enzyme cleaner, chew toys, a soft brush, and a vet appointment booked within the first few days. Puppy-proof one room first rather than the whole house.",
-    breeds: ["french-bulldog", "cavapoo", "poodle"],
+    breeds: ["french-bulldog", "cavapoo", "poodle", "dachshund"],
     category: "New owners",
     updated: UPDATED,
     sections: [

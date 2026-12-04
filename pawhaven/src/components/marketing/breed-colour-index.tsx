@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { BreedLook } from "@/lib/breed-stats";
 import { KENNEL } from "@/lib/kennel";
-import { sizeWord } from "@/lib/puppy-look";
+import { coatWord, sizeWord } from "@/lib/puppy-look";
 import { usd } from "@/lib/seo-copy";
 import { petPath } from "@/lib/pet-path";
 
@@ -75,12 +75,29 @@ const NOTES: Record<string, Record<string, string>> = {
       "Merle is not an accepted Poodle colour, and two merle parents must never be bred together. Ask for both parents' DNA colour results before you reserve.",
     black: "Black usually holds its colour.",
   },
+  dachshund: {
+    red: "Red is the most common Dachshund colour and one the AKC standard accepts. Many red puppies darken a shade as the adult coat comes in.",
+    cream: "Cream is an AKC-accepted Dachshund colour. Cream puppies are often born darker and lighten over the first months.",
+    "black-and-tan": "Black and tan is the classic two-colour Dachshund, accepted by the AKC standard.",
+    "black-and-cream": "Black with cream points, an AKC-accepted two-colour.",
+    "chocolate-and-tan": "Chocolate with tan points, with a liver nose and lighter eyes. Accepted by the AKC standard.",
+    "blue-and-tan": "Blue is a dilute black, accepted by the AKC with tan points. Dilute coats can be prone to colour dilution alopecia, so ask about the parents' coats.",
+    "isabella-and-tan": "Isabella (fawn) is a dilute chocolate, a soft lilac-fawn shade, accepted by the AKC with tan points.",
+    dapple: "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; two copies (a double dapple) carry a high risk of deafness and eye defects, so dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    "black-and-tan-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    "chocolate-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    "red-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    piebald: "Piebald is white with solid patches, from a recessive gene. Unlike a double dapple, it has no known link to deafness or blindness.",
+    brindle: "Brindle is dark striping over a red or tan base, an AKC-accepted pattern.",
+    sable: "Sable is red with dark-tipped hairs, most often seen in longhaired Dachshunds.",
+    "wild-boar": "Wild boar has banded hairs that give a grizzled look, most common in wirehaired Dachshunds.",
+  },
 };
 
 function Row({ p, breed }: { p: BreedLook; breed: string }) {
   const sex = p.sex === "FEMALE" ? "female" : p.sex === "MALE" ? "male" : "";
   const bits = [
-    p.look.coat === "Fluffy" ? "fluffy" : "",
+    coatWord(p.look.coat).toLowerCase(),
     sex,
     p.ageMonths != null ? `${p.ageMonths} mo` : "",
     KENNEL.publishPrices && p.adoptionFeeCents > 0 ? usd(p.adoptionFeeCents) : "",
@@ -115,6 +132,9 @@ export function BreedColourIndex({ slug, breed, looks }: { slug: string; breed: 
   add("smooth", `Smooth-coat ${breed}`, looks.filter((l) => l.look.coat === "Smooth"));
   add(sizeWord(breed, "Mini").toLowerCase(), `${sizeWord(breed, "Mini")} ${breed}`, looks.filter((l) => l.look.size === "Mini"));
   add("toy", `Toy ${breed}`, looks.filter((l) => l.look.size === "Toy"));
+  add("standard", `Standard ${breed}`, looks.filter((l) => l.look.size === "Standard"));
+  add("longhaired", `Longhaired ${breed}`, looks.filter((l) => l.look.coat === "Longhaired"));
+  add("wirehaired", `Wirehaired ${breed}`, looks.filter((l) => l.look.coat === "Wirehaired"));
   for (const g of [...new Set(looks.map((l) => l.look.generation).filter(Boolean))].sort() as string[]) {
     add(g.toLowerCase(), `${g} ${breed}`, looks.filter((l) => l.look.generation === g));
   }

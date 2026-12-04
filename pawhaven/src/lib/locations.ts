@@ -152,6 +152,8 @@ export const CLIMATE_NOTES: Record<Climate, { label: string; byBreed: Record<str
         "Cavapoos cope with humid summers if the coat is kept in a short clip from May to September. Watch for ear infections — warm, damp weather and floppy ears are a known combination.",
       poodle:
         "Poodles handle heat better than most small breeds, but a dense coat still traps it. A shorter summer clip and midday rest in the shade are enough.",
+      dachshund:
+        "Dachshunds sit close to hot ground, so pavement heat reaches them first. Walk early and late, keep longhaired coats brushed out rather than shaved, and dry the ears after swims or rain to head off infections.",
     },
   },
   "hot-dry": {
@@ -163,6 +165,8 @@ export const CLIMATE_NOTES: Record<Climate, { label: string; byBreed: Record<str
         "Keep walks to early morning and evening in summer and carry water. The coat protects against sun, so a moderate clip is better than a shave.",
       poodle:
         "Poodles tolerate dry heat reasonably well. Avoid hot pavement, and don't shave to the skin — the coat shields against sunburn.",
+      dachshund:
+        "Low to the ground, a Dachshund feels hot pavement and sand sooner than a taller dog. Walk at dawn or after sunset, carry water, and keep afternoons indoors in summer.",
     },
   },
   cold: {
@@ -174,6 +178,8 @@ export const CLIMATE_NOTES: Record<Climate, { label: string; byBreed: Record<str
         "A Cavapoo in a full coat handles cold well; one clipped short for grooming needs a jacket in winter. Rinse road salt off the paws after walks.",
       poodle:
         "Poodles are fine in the cold in a full coat. If you keep a short clip, Toy Poodles especially will need a sweater below about 40°F.",
+      dachshund:
+        "Short legs mean a Dachshund's belly brushes the snow. Smooth and Miniature Dachshunds usually need a coat below freezing, and a shovelled patch helps a breed already slow to house-train. Rinse road salt off the paws.",
     },
   },
   temperate: {
@@ -185,6 +191,8 @@ export const CLIMATE_NOTES: Record<Climate, { label: string; byBreed: Record<str
         "An easy climate for a Cavapoo. Adjust the clip with the seasons — shorter in summer, fuller in winter.",
       poodle:
         "Poodles are comfortable year-round here; a sweater for a short-clipped Toy in mid-winter is the only adjustment most owners make.",
+      dachshund:
+        "An easy climate for a Dachshund. A coat for smooth-haired dogs on the coldest days, and shorter walks in summer heatwaves.",
     },
   },
 };

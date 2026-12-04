@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { OgTemplate, OG_SIZE, ogPhoto } from "@/components/seo/og-template";
 
 export const alt =
-  "Little pieces of heaven — French Bulldog, Cavapoo & Poodle puppies for sale, delivered to all 50 states";
+  "Little pieces of heaven — French Bulldog, Cavapoo, Poodle & Dachshund puppies for sale, delivered to all 50 states";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 // Re-rendered hourly so the photo is always a puppy that is actually for sale.
@@ -28,7 +28,7 @@ export default async function OpengraphImage() {
   return new ImageResponse(
     (
       <OgTemplate
-        eyebrow="French Bulldog · Cavapoo · Poodle"
+        eyebrow="French Bulldog · Cavapoo · Poodle · Dachshund"
         title="Little pieces of heaven."
         badge="Puppies for sale"
         metaLine="Health-tested parents · Delivered to all 50 states, never cargo"

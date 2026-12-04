@@ -22,7 +22,7 @@ export const SITE = {
   name: KENNEL.name,
   // Home-screen label: the full name is cut off under an app icon.
   shortName: "Janice Pets",
-  tagline: "French Bulldog, Cavapoo & Poodle puppies for sale",
+  tagline: "French Bulldog, Cavapoo, Poodle & Dachshund puppies for sale",
   // Getters below: location, phone and legal name are admin-editable.
   // From lib/business-facts: says "licensed" only once a real licence is
   // entered, and makes no health or guarantee promise a crawler would lift
@@ -101,7 +101,7 @@ export const baseMetadata: Metadata = {
   /* No brand in titles: nobody searches the name yet, so every character goes
      to what buyers type. Each page writes its own full title. */
   title: {
-    default: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
+    default: "French Bulldog, Cavapoo, Poodle & Dachshund Puppies for Sale",
     template: "%s",
   },
   description: SITE.description,
@@ -144,7 +144,7 @@ export const baseMetadata: Metadata = {
     type: "website",
     locale: SITE.locale,
     siteName: SITE.name,
-    title: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
+    title: "French Bulldog, Cavapoo, Poodle & Dachshund Puppies for Sale",
     description: SITE.description,
     url: SITE.url,
     countryName: SITE.organization.countryName,
@@ -154,7 +154,7 @@ export const baseMetadata: Metadata = {
     card: "summary_large_image",
     site: SITE.twitter.handle,
     creator: SITE.twitter.creator,
-    title: "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale",
+    title: "French Bulldog, Cavapoo, Poodle & Dachshund Puppies for Sale",
     description: SITE.description,
   },
 

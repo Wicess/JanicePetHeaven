@@ -20,7 +20,7 @@ export default async function GuideOgImage({
         eyebrow="Buyer's guide"
         title={guide?.question ?? "Buying a puppy, answered."}
         badge="Straight answers"
-        metaLine="French Bulldog · Cavapoo · Poodle"
+        metaLine="French Bulldog · Cavapoo · Poodle · Dachshund"
       />
     ),
     size,

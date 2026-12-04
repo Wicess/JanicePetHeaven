@@ -1,5 +1,5 @@
 /**
- * The breed programs we run: French Bulldog, Cavapoo and Poodle.
+ * The breed programs we run: French Bulldog, Cavapoo, Poodle and Dachshund.
  *
  * This is the single source of truth for breed-level copy — the category strip
  * on /adopt, the breed hub pages, and the honest "before you reserve" block on
@@ -209,6 +209,59 @@ export const DEFAULT_BREED_PROGRAMS: BreedProgramMeta[] = [
       },
     ],
   },
+  {
+    slug: "dachshund",
+    breed: "Dachshund",
+    label: "Dachshund",
+    tagline: "Miniature and Standard Dachshunds — big personality, long back, and a nose that leads the way.",
+    profile: {
+      origin: "Germany, bred to hunt badgers",
+      height: "Miniature 5–6\u00a0in · Standard 8–9\u00a0in",
+      weight: "Miniature 11\u00a0lb and under · Standard 16–32\u00a0lb",
+      lifespan: "Usually 12–16 years",
+      coat: "Smooth, longhaired or wirehaired; moderate shedding",
+      temperament: ["Bold", "Loyal", "Curious"],
+    },
+    size: "SMALL",
+    energyLevel: "MEDIUM",
+    goodWithKids: "WITH_TRAINING",
+    goodWithDogs: "YES",
+    goodWithCats: "WITH_TRAINING",
+    priceRangeCents: [250000, 400000],
+    parentHealthTests: [
+      "OFA eyes (CAER)",
+      "OFA patella",
+      "OFA cardiac",
+      "Embark DNA panel incl. cord1-PRA",
+      "CDDY (IVDD risk) genotype",
+    ],
+    realityCheck: [
+      {
+        title: "The back",
+        body: "Roughly 1 in 5 Dachshunds will have intervertebral disc disease (IVDD) in their lifetime. Keep them lean, use ramps instead of letting them jump off furniture, and carry them on stairs. Surgery, if it comes to that, costs $5,000–$12,000.",
+      },
+      {
+        title: "Weight is everything",
+        body: "A few extra pounds on a long spine raises the risk of a slipped disc. Measured meals, few treats, and a waistline you can see from above, for life.",
+      },
+      {
+        title: "They bark",
+        body: "Dachshunds were bred to bay at a badger underground, and they still have a big-dog bark. Expect alert barking at the door and the window; a \"quiet\" cue needs teaching early.",
+      },
+      {
+        title: "House training",
+        body: "Dachshunds are known as one of the slower breeds to house-train, especially in wet or cold weather. Plan for months of routine, not weeks.",
+      },
+      {
+        title: "Independent mind",
+        body: "A scent hound makes its own decisions. Reward-based training works; harsh correction makes them dig in. Keep them on a lead or in a fenced yard: a scent wins over recall.",
+      },
+      {
+        title: "Lifetime cost",
+        body: "Budget $1,300–$2,200 a year after purchase, and start pet insurance before the first vet visit, because back problems are common and expensive.",
+      },
+    ],
+  },
 ];
 
 /**
@@ -382,5 +435,6 @@ export function programForBreed(
 export const BREED_SOURCES: { label: string; url: string }[] = [
   { label: "AKC breed standard: French Bulldog", url: "https://www.akc.org/dog-breeds/french-bulldog/" },
   { label: "Poodle Club of America: AKC breed standard", url: "https://poodleclubofamerica.org/akc-breed-standard/" },
+  { label: "AKC breed standard: Dachshund", url: "https://www.akc.org/dog-breeds/dachshund/" },
   { label: "VetCompass: longevity of UK dog breeds", url: "https://www.rvc.ac.uk/vetcompass" },
 ];

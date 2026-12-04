@@ -209,11 +209,17 @@ export default async function BreedHubPage({ params }: PageProps) {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/adopt?q=${encodeURIComponent(program.breed)}`}>
-              <Button size="lg">
-                See available {program.breed}s ({cards.length})
-              </Button>
-            </Link>
+            {cards.length > 0 ? (
+              <Link href={`/adopt?q=${encodeURIComponent(program.breed)}`}>
+                <Button size="lg">
+                  See available {program.breed}s ({cards.length})
+                </Button>
+              </Link>
+            ) : (
+              <Link href={`/contact?subject=${encodeURIComponent(`Next ${program.breed} litter`)}`}>
+                <Button size="lg">Ask about the next {program.breed} litter</Button>
+              </Link>
+            )}
             <a href="#faq">
               <Button variant="outline" size="lg">
                 Common questions
@@ -288,7 +294,27 @@ export default async function BreedHubPage({ params }: PageProps) {
             </ul>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <section className="border-b border-ink/10">
+          <div className="container py-14 md:py-20">
+            <h2 className="font-display text-3xl tracking-tight md:text-4xl">
+              No {program.breed} puppies listed right now
+            </h2>
+            <p className="mt-3 max-w-2xl text-ink-soft">
+              New litters appear here the day they are ready to meet families.
+              Tell us what you are hoping for (size, coat, sex, timing) and we
+              will let you know when a {program.breed} puppy that fits is
+              listed.
+            </p>
+            <Link
+              href={`/contact?subject=${encodeURIComponent(`Next ${program.breed} litter`)}`}
+              className="mt-6 inline-block text-sm font-medium text-terracotta-dark underline-offset-4 hover:underline"
+            >
+              Ask about the next litter →
+            </Link>
+          </div>
+        </section>
+      )}
 
       <BreedColourIndex slug={slug} breed={program.breed} looks={looks} />
 

@@ -30,7 +30,7 @@ const STEPS = [
     n: "01",
     icon: Search,
     title: "Choose a puppy",
-    body: "Browse French Bulldog, Cavapoo and Poodle puppies, filter by size, age and sex, and save the ones you like.",
+    body: "Browse French Bulldog, Cavapoo, Poodle and Dachshund puppies, filter by size, age and sex, and save the ones you like.",
   },
   {
     n: "02",

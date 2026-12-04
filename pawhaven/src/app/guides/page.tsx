@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 
 const TITLE = "Puppy Buying Guides: Costs, Breeds, Health & Delivery";
 const DESCRIPTION =
-  "Straight answers before you buy a French Bulldog, Cavapoo or Poodle puppy: prices, breed comparisons, health testing, scams and delivery.";
+  "Straight answers before you buy a French Bulldog, Cavapoo, Poodle or Dachshund puppy: prices, breed comparisons, health testing, scams and delivery.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -54,7 +54,7 @@ export default function GuidesIndexPage() {
           </h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
             The questions buyers ask us most, answered straight: what French
-            Bulldogs, Cavapoos and Poodles really cost, how the breeds compare,
+            Bulldogs, Cavapoos, Poodles and Dachshunds really cost, how the breeds compare,
             which health tests matter, how to avoid scams and how delivery
             works.
           </p>

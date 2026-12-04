@@ -1,4 +1,4 @@
-import { article, parseLook, sizeWord } from "@/lib/puppy-look";
+import { article, coatWord, parseLook, sizeWord } from "@/lib/puppy-look";
 
 /**
  * Alt text for a puppy's photos and videos, built from the listing itself
@@ -23,7 +23,7 @@ export function lookWords(p: AltPet): string {
   const look = parseLook(p.color);
   const colour = /^(Isabella|Blenheim)/.test(look.colour) ? look.colour : look.colour.toLowerCase();
   return [
-    look.coat === "Fluffy" ? "fluffy" : "",
+    coatWord(look.coat).toLowerCase(),
     colour,
     sizeWord(breed, look.size).toLowerCase(),
     look.generation ?? "",

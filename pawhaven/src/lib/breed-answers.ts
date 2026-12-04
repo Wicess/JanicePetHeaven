@@ -424,6 +424,105 @@ export const BREED_ANSWERS: Record<string, TopicFaq[]> = {
         "Yes. Toy and Miniature Poodles are among the easiest breeds to train, eager to please and adaptable to homes of any size. Plan for grooming every 4-6 weeks and daily mental exercise. A Miniature is the more forgiving choice for a first dog in a home with children.",
     },
   ],
+
+  dachshund: [
+    {
+      topic: COLOUR,
+      question: "What colours do Dachshunds come in?",
+      answer:
+        "The AKC Dachshund standard recognises one-colour dogs (red and cream), two-colour dogs (black, chocolate, blue, Isabella or wild boar, each with tan or cream points), and patterns: dapple, double dapple, brindle, piebald and sable. Red is the most common colour, and black and tan the most familiar two-colour.",
+    },
+    {
+      topic: COLOUR,
+      question: "What is a dapple Dachshund?",
+      answer:
+        "A dapple Dachshund has the merle gene, which lightens the coat in irregular patches over the base colour, for example silver-grey patches on black and tan. One copy of the gene is safe and the pattern is accepted by the AKC. Dapples can have one or both eyes blue or partly blue.",
+    },
+    {
+      topic: COLOUR,
+      question: "Is a double dapple Dachshund healthy?",
+      answer:
+        "Often not. A double dapple inherits the merle gene from both parents, which carries a high risk of deafness, small or missing eyes and blindness. Responsible breeders never mate dapple to dapple for that reason. If a puppy is sold as a double dapple, ask for both parents' DNA colour results and a BAER hearing test.",
+    },
+    {
+      topic: COLOUR,
+      question: "What is a piebald Dachshund?",
+      answer:
+        "A piebald Dachshund is white with patches of a solid colour, caused by a recessive gene (the S locus) inherited from both parents. Unlike a double dapple, piebald carries no known link to deafness or blindness. Puppies are accepted for AKC registration as piebald.",
+    },
+    {
+      topic: COLOUR,
+      question: "What is the difference between smooth, longhaired and wirehaired Dachshunds?",
+      answer:
+        "Only the coat, under one breed standard. Smooth Dachshunds have short, shiny hair and need little more than a weekly wipe-down. Longhaired coats are silky, shed more and need brushing a few times a week. Wirehaired coats are harsh with a beard and eyebrows, shed least and are hand-stripped two or three times a year. Wirehaireds are often said to be the most terrier-like in temperament, longhairs the calmest.",
+    },
+    {
+      topic: HEALTH,
+      question: "What is IVDD in Dachshunds?",
+      answer:
+        "Intervertebral disc disease is a slipped or ruptured disc in the spine, and Dachshunds are the breed most at risk: studies put lifetime risk at about 20%, with some lines far higher. Signs are back pain, a hunched stance, reluctance to move, wobbling or sudden weakness in the back legs. Treat sudden weakness as an emergency; surgery within 24-48 hours gives the best outcome.",
+    },
+    {
+      topic: HEALTH,
+      question: "Can you test a Dachshund for IVDD?",
+      answer:
+        "Partly. A DNA test for the CDDY gene (an FGF4 retrogene on chromosome 12, identified at UC Davis in 2017) shows a dog's inherited risk of early disc degeneration, and nearly all Dachshunds carry it, so it cannot simply be bred out. Scandinavian breeders also X-ray the spine at about two years to count calcified discs, a screening scheme shown to lower risk in the next generation.",
+    },
+    {
+      topic: HEALTH,
+      question: "What health problems do Dachshunds have?",
+      answer:
+        "The main one is intervertebral disc disease. Others are progressive retinal atrophy (cord1-PRA) in Miniatures, kneecap luxation, obesity, dental disease, Lafora disease (a late-onset epilepsy) mainly in Miniature Wirehaireds, and deafness or eye defects in double dapples. The Dachshund Club of America's CHIC programme asks for an eye exam by a veterinary ophthalmologist and a patella exam on every breeding dog.",
+    },
+    {
+      topic: HEALTH,
+      question: "How long do Dachshunds live?",
+      answer:
+        "Usually 12-16 years, and Miniatures often reach the upper end. Keeping a Dachshund lean is the single biggest thing an owner can do for a long life, because extra weight raises the risk of back injury as well as the usual weight-related disease.",
+    },
+    {
+      topic: HEALTH,
+      question: "When is a Dachshund full grown?",
+      answer:
+        "Most Dachshunds reach adult height by about 8-10 months and fill out until 12-15 months. Miniatures are classed by weight at 12 months: 11 lb or under. The parents' adult weights are the best guide to how big a puppy will be.",
+    },
+    {
+      topic: LIVING,
+      question: "Are Dachshunds good apartment dogs?",
+      answer:
+        "Yes, in size and exercise needs: a Dachshund needs about 30-60 minutes of walking a day and no yard. Two things to plan for in an apartment are barking, because they have a loud bark and alert to hallway noise, and stairs, because a Dachshund should be carried rather than climb flights every day.",
+    },
+    {
+      topic: LIVING,
+      question: "Do Dachshunds bark a lot?",
+      answer:
+        "Yes, more than most small breeds. They were bred to bay at quarry underground, so they bark at visitors, noises and things through the window. Early training, a \"quiet\" cue, enough exercise and not leaving them bored for long keep it under control; it rarely goes away entirely.",
+    },
+    {
+      topic: LIVING,
+      question: "Can Dachshunds be left alone?",
+      answer:
+        "Adult Dachshunds can usually manage about 4 hours once trained to it. They bond strongly to their people, and a lonely Dachshund often barks or digs. Build alone time up from a few minutes as a puppy, leave a chew or puzzle toy, and use a dog walker on long days.",
+    },
+    {
+      topic: LIVING,
+      question: "How much exercise does a Dachshund need?",
+      answer:
+        "About 30-60 minutes a day for an adult, split into walks and sniffing games; Miniatures sit at the lower end. Steady walking keeps the back muscles strong. Avoid repeated jumping, rough play with big dogs and long runs on hard ground, which load the spine.",
+    },
+    {
+      topic: COMPARE,
+      question: "Miniature or Standard Dachshund: which should I get?",
+      answer:
+        "Choose on lifestyle, not cuteness. A Miniature (11 lb and under) is easier to carry on stairs and suits apartments and older owners, but is more delicate with small children. A Standard (16-32 lb) is sturdier for an active family and hiking. Both share the same temperament, coat types and back risk.",
+    },
+    {
+      topic: COMPARE,
+      question: "Are Dachshunds good for first-time owners?",
+      answer:
+        "They can be, if you know what you are signing up for. Dachshunds are small, affectionate and need modest exercise, but they are stubborn to train, slow to house-train, vocal, and need lifelong care for their backs. A first-time owner who wants an easy-to-train dog may find a Poodle or Cavapoo easier.",
+    },
+  ],
 };
 
 /** Same topic order on every breed page; order within a topic is kept. */

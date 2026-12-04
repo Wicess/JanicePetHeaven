@@ -160,6 +160,7 @@ function breedCostQuestions(): { q: string; a: string }[] {
     "french-bulldog": "how-much-does-a-french-bulldog-cost",
     cavapoo: "how-much-does-a-cavapoo-cost",
     poodle: "how-much-does-a-poodle-puppy-cost",
+    dachshund: "how-much-does-a-dachshund-cost",
   };
   return BREED_PROGRAMS.flatMap((b) => {
     const guide = guideFor[b.slug] ? guideBySlug(guideFor[b.slug]) : undefined;

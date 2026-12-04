@@ -47,7 +47,7 @@ const COMMANDS: CommandItem[] = [
   {
     label: "Our breeds",
     href: "/breeds",
-    description: "French Bulldogs, Cavapoos and Poodles",
+    description: "French Bulldogs, Cavapoos, Poodles and Dachshunds",
     group: "Puppies",
     Icon: Sparkles,
     keywords: "french bulldog frenchie cavapoo poodle breed",

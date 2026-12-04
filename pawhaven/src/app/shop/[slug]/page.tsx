@@ -26,7 +26,7 @@ export async function generateMetadata({
   return {
     title: `${product.name} · Puppy Supplies`,
     description:
-      product.shortDescription ?? `${product.name} we use and recommend for new French Bulldog, Cavapoo and Poodle puppies.`,
+      product.shortDescription ?? `${product.name} we use and recommend for new French Bulldog, Cavapoo, Poodle and Dachshund puppies.`,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: {
       title: `${product.name} · Puppy Supplies`,

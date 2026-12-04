@@ -26,6 +26,8 @@ const ownershipCost: Record<string, string> = {
     "Budget $1,500-$2,600 a year after purchase. Grooming is the largest line - a professional groom every 6-8 weeks at $70-$120 - followed by insurance, which matters more than usual because of the Cavalier heart risk.",
   poodle:
     "Budget $1,400-$2,400 a year after purchase, mostly grooming every 4-6 weeks and dental care. Toy and Miniature Poodles often live 14-17 years, so the lifetime total is higher than the annual figure suggests.",
+  dachshund:
+    "Budget $1,300-$2,200 a year after purchase. The big unknown is the back: about 1 in 5 Dachshunds develop intervertebral disc disease, and surgery with an MRI typically costs $5,000-$12,000, so insure from the first day.",
 };
 
 /** Adult size, as a buyer would ask it. Answer first, then the caveat. */
@@ -36,6 +38,8 @@ const adultSize: Record<string, string> = {
     "An adult Cavapoo usually weighs 8-25 lb. Toy Cavapoos (bred from a Toy Poodle) tend to finish at 8-14 lb and Mini Cavapoos at 13-25 lb. Because it is a cross, siblings can finish several pounds apart.",
   poodle:
     "Toy Poodles stand under 10 inches and usually weigh 4-6 lb; Miniature Poodles stand 10-15 inches and weigh 10-15 lb. Each puppy page states which size the puppy is and both parents' adult weights.",
+  dachshund:
+    "A Miniature Dachshund weighs 11 lb or less at 12 months and stands about 5-6 inches at the shoulder; a Standard usually weighs 16-32 lb and stands about 8-9 inches. Miniature is a size class within the one breed, not a separate breed, and dogs between the two (sometimes called \"tweenies\") are common.",
 };
 
 /**
@@ -90,6 +94,23 @@ const breedQuestions: Record<string, Faq[]> = {
         "Yes, Poodles are among the easiest breeds to train. Toy Poodles have tiny bladders, so expect more frequent trips out in the first months; consistency matters more than any method.",
     },
   ],
+  dachshund: [
+    {
+      question: "Are Dachshunds good with kids?",
+      answer:
+        "With older, calm children, usually yes: Dachshunds are loyal and playful. With toddlers, take care. A Dachshund's long back is easily hurt if it is picked up wrongly or dropped, and some will snap if handled roughly. Teach children to sit on the floor to hold one, supporting the chest and rear together.",
+    },
+    {
+      question: "Are Dachshunds hard to potty train?",
+      answer:
+        "Harder than average. Dachshunds are known for slow house-training, partly stubbornness and partly a dislike of rain and cold. A strict routine, crate training, rewards the moment they go outside and patience over 4-8 months work; punishment does not.",
+    },
+    {
+      question: "Can Dachshunds climb stairs?",
+      answer:
+        "They can, but it is better if they don't. Repeated jumping and stair climbing load the spine of a breed prone to disc disease. Veterinary advice is to use ramps for sofas and beds, carry the dog on stairs, and always lift one with a hand under the chest and another under the hindquarters.",
+    },
+  ],
 };
 
 /** A local-collection answer, only where we know the nearby city. */
@@ -109,6 +130,8 @@ const shedding: Record<string, string> = {
     "Poodles shed very little because the coat grows continuously and loose hair stays in it until brushed out. They are often tolerated by people with mild dog allergies, but no breed is truly hypoallergenic - allergens are in saliva and skin, not only hair.",
   "french-bulldog":
     "French Bulldogs shed moderately, more in spring and autumn, and are not suitable for most people with dog allergies. A weekly brush keeps it manageable.",
+  dachshund:
+    "Dachshunds shed moderately and are not hypoallergenic. Smooth coats shed little and often; longhaired Dachshunds shed more and need brushing a few times a week; wirehaired coats shed least but need hand-stripping two or three times a year.",
 };
 
 export type PriceRange = { minCents: number; maxCents: number; count: number };

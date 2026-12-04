@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { ChevronLeft } from "lucide-react";
 import { PetForm } from "@/components/admin/pet-form";
 
 export const metadata = { title: "Add a puppy" };
 
-export default function NewPetPage() {
+export default async function NewPetPage() {
+  // Breeds added in /admin/breeds must appear in the suggestions at once.
+  await refreshBreedPrograms();
   return (
     <div className="container py-10 md:py-14">
       <Link

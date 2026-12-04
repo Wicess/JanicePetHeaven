@@ -114,7 +114,7 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
                   line underneath is the design. Both are one heading. */}
               <h1>
                 <span className="mb-4 block font-mono text-[10px] uppercase tracking-[0.16em] text-cream-50/85 md:mb-5 md:text-xs md:tracking-[0.2em] md:text-ink-muted">
-                  French Bulldog, Cavapoo &amp; Poodle puppies for sale
+                  French Bulldog, Cavapoo, Poodle &amp; Dachshund puppies for sale
                 </span>
                 <span className="block font-display text-[clamp(2.75rem,12vw,4.5rem)] leading-[0.9] tracking-tight md:text-[clamp(3.5rem,7.6vw,5.5rem)] lg:text-[clamp(4.5rem,7.4vw,8rem)] lg:leading-[0.86]">
                   <span className="block">Little pieces</span>
@@ -125,7 +125,7 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
               </h1>
 
               <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-cream-50/90 sm:text-lg md:mx-0 md:mt-6 md:max-w-xl md:text-base md:text-ink-muted lg:text-lg">
-                Health-tested French Bulldog, Cavapoo and Poodle puppies from a{" "}
+                Health-tested French Bulldog, Cavapoo, Poodle and Dachshund puppies from a{" "}
                 {licensed ? "licensed breeder" : "small home breeder"}
                 {location.city && location.region ? ` in ${location.city}, ${location.region}` : ""}. Meet your puppy on a live video
                 call, then we drive them to your door or fly them in the cabin
@@ -503,7 +503,7 @@ function TopTicker({
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </span>
           <span className="hidden sm:inline">LIVE ·</span>
-          {petCount} puppies available · 3 breeds
+          {petCount} puppies available · 4 breeds
         </span>
         <span className="hidden md:inline">
           Delivered to all 50 states · Never cargo

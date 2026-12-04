@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
+import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink, Image as ImageIcon, Stethoscope } from "lucide-react";
@@ -141,7 +142,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps) {
       </div>
 
       <div className="mt-10">
-        <PetForm pet={initial} breedOptions={BREED_PROGRAMS.map((b) => b.breed)} />
+        <PetForm pet={initial} breedOptions={(await refreshBreedPrograms(), BREED_PROGRAMS).map((b) => b.breed)} />
       </div>
     </div>
   );

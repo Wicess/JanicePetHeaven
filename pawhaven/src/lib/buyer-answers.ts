@@ -6,32 +6,32 @@ import type { FaqGroup } from "@/lib/faq";
  *
  * General advice and breed facts only — no claims about our own stock,
  * prices or terms, which live in faq.ts and business-facts.ts so they cannot
- * drift. Comparisons cover only the three breeds we raise.
+ * drift. Comparisons cover only the four breeds we raise.
  */
 export function buyerAnswerGroups(): FaqGroup[] {
   return [
     {
-      title: "Choosing between French Bulldog, Cavapoo and Poodle",
+      title: "Choosing between French Bulldog, Cavapoo, Poodle and Dachshund",
       questions: [
         {
           q: "Which small dog breed is best for allergies?",
-          a: "Of these three, a Poodle is the best choice for allergy sufferers, then an F1B Cavapoo, then an F1 Cavapoo. Poodles barely shed because the coat keeps growing; F1B Cavapoos are about 75% Poodle. French Bulldogs shed and are not suited to most people with dog allergies. No dog is fully hypoallergenic, so meet the puppy first.",
+          a: "Of these four, a Poodle is the best choice for allergy sufferers, then an F1B Cavapoo, then an F1 Cavapoo. Poodles barely shed because the coat keeps growing; F1B Cavapoos are about 75% Poodle. French Bulldogs and Dachshunds shed and are not suited to most people with dog allergies. No dog is fully hypoallergenic, so meet the puppy first.",
         },
         {
           q: "What is the best puppy for first-time owners?",
-          a: "A Cavapoo or a Miniature Poodle. Both are eager to please, quick to train and adaptable, and they forgive beginner mistakes. A French Bulldog is also easy to live with but needs more care around heat, breathing and weight. Whichever you choose, budget time for training and, for Cavapoos and Poodles, regular grooming.",
+          a: "A Cavapoo or a Miniature Poodle. Both are eager to please, quick to train and adaptable, and they forgive beginner mistakes. A French Bulldog is also easy to live with but needs more care around heat, breathing and weight. A Dachshund is affectionate and small but stubborn to train and slow to house-train. Whichever you choose, budget time for training and, for Cavapoos and Poodles, regular grooming.",
         },
         {
           q: "What is the best small dog for an apartment?",
-          a: "A French Bulldog is the quietest and needs the least exercise; Toy and Miniature Poodles and Cavapoos also suit apartments well. All three need daily walks rather than a yard. Frenchies need air conditioning in summer, and Cavapoos and Poodles do best where someone is home for much of the day.",
+          a: "A French Bulldog is the quietest and needs the least exercise; Toy and Miniature Poodles and Cavapoos also suit apartments well. All need daily walks rather than a yard. Frenchies need air conditioning in summer, and Cavapoos and Poodles do best where someone is home for much of the day. A Dachshund suits an apartment too, but barks more and should be carried on stairs to protect its back.",
         },
         {
           q: "What is the best small dog for a family with young children?",
-          a: "A Miniature Poodle, Mini Cavapoo or French Bulldog, because all three are sturdy enough for family life and gentle by nature. Toy Poodles and Toy Cavapoos are more fragile and better suited to homes with older children. Always supervise toddlers and teach children to sit on the floor to hold a puppy.",
+          a: "A Miniature Poodle, Mini Cavapoo or French Bulldog, because all three are sturdy enough for family life and gentle by nature. Toy Poodles, Toy Cavapoos and Dachshunds, whose long backs are easily hurt if picked up wrongly, are better suited to homes with older children. Always supervise toddlers and teach children to sit on the floor to hold a puppy.",
         },
         {
           q: "Which small dog breed lives the longest?",
-          a: "Toy and Miniature Poodles, which typically live 10-18 years according to the AKC. Cavapoos usually live 12-15 years, and French Bulldogs 10-12. Lifespan within any breed depends heavily on the parents' health testing, keeping the dog lean and good dental care.",
+          a: "Toy and Miniature Poodles, which typically live 10-18 years according to the AKC. Dachshunds usually live 12-16 years, Cavapoos 12-15, and French Bulldogs 10-12. Lifespan within any breed depends heavily on the parents' health testing, keeping the dog lean and good dental care.",
         },
         {
           q: "Which small dog breed is best for a hot climate?",

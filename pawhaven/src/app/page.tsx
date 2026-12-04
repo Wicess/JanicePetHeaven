@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 /* No brand (nobody searches it yet): the three breeds as buyers type them,
    with "Mini Poodle" because the stock is mostly Miniature. The description
    is written from live stock (src/lib/seo-copy.ts). */
-const HOME_TITLE = "French Bulldog, Cavapoo & Mini Poodle Puppies for Sale";
+const HOME_TITLE = "French Bulldog, Cavapoo, Poodle & Dachshund Puppies for Sale";
 
 export async function generateMetadata(): Promise<Metadata> {
   await refreshBreedPrograms();
@@ -153,7 +153,7 @@ export default async function Home() {
      fosters across Texas") were invented for a rescue that does not exist. */
   const stats = [
     { value: String(petCount), label: "Puppies available", hint: "right now" },
-    { value: "3", label: "Breeds", hint: "French Bulldog · Cavapoo · Poodle" },
+    { value: String(BREED_PROGRAMS.length), label: "Breeds", hint: BREED_PROGRAMS.map((b) => b.label).join(" · ") },
     { value: "50", label: "States we deliver to", hint: "by ground or flight nanny" },
     { value: "2 yr", label: "Genetic guarantee", hint: "plus lifetime take-back" },
   ];

@@ -87,8 +87,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           "Flown in-cabin by a flight nanny, never cargo.",
         ];
   const leads = [
-    `French Bulldog, Cavapoo & Mini Poodle puppies for sale in ${state.name}${from ? `, ${from}` : ""}.`,
-    `Frenchie, Cavapoo & Mini Poodle puppies for sale in ${state.name}.`,
+    `French Bulldog, Cavapoo, Poodle & Dachshund puppies for sale in ${state.name}${from ? `, ${from}` : ""}.`,
+    `Frenchie, Cavapoo, Poodle & Dachshund puppies for sale in ${state.name}.`,
   ];
   const description =
     leads.flatMap((l) => hows.map((h) => `${l} ${h}`)).find((d) => d.length <= 158) ?? `${leads[1]} ${hows.at(-1)}`;
@@ -117,7 +117,7 @@ function stateFaqs(state: DeliveryState, method: "ground" | "flight" | null, mil
     {
       question: `Do you sell puppies in ${state.name}?`,
       answer:
-        `Yes. We deliver French Bulldog, Cavapoo and Poodle puppies anywhere in ${state.name}, including ` +
+        `Yes. We deliver French Bulldog, Cavapoo, Poodle and Dachshund puppies anywhere in ${state.name}, including ` +
         `${state.cities.join(", ")}. Every puppy is raised in our home${base ? ` in ${base}` : ""}, comes from health-tested parents, ` +
         `and leaves with a full vet record and a written health guarantee.`,
     },
@@ -191,7 +191,7 @@ export default async function StatePage({ params }: PageProps) {
     "@id": `${url}#service`,
     name: `Puppy delivery to ${state.name}`,
     serviceType: "Puppy sales and delivery",
-    description: `Health-tested French Bulldog, Cavapoo and Poodle puppies delivered to ${state.name}.`,
+    description: `Health-tested French Bulldog, Cavapoo, Poodle and Dachshund puppies delivered to ${state.name}.`,
     provider: { "@id": `${SITE.url}/#organization` },
     areaServed: {
       "@type": "State",
@@ -244,12 +244,12 @@ export default async function StatePage({ params }: PageProps) {
             Puppies for sale in {state.name}
           </h1>
           <p className="mt-3 font-display text-xl tracking-tight text-terracotta-dark md:text-2xl">
-            French Bulldogs, Cavapoos &amp; Poodles, delivered to {city1}
+            French Bulldogs, Cavapoos, Poodles &amp; Dachshunds, delivered to {city1}
             {otherCities.length ? ` and across ${state.name}` : ""}
           </p>
 
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft">
-            Yes — we deliver health-tested French Bulldog, Cavapoo and Poodle
+            Yes — we deliver health-tested French Bulldog, Cavapoo, Poodle and Dachshund
             puppies to {state.name}
             {otherCities.length ? `, including ${state.cities.join(", ")}` : ""}.{" "}
             {method === null || miles === null || !base
@@ -268,7 +268,7 @@ export default async function StatePage({ params }: PageProps) {
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 We raise our puppies {homeNear.drive} from {homeNear.city}. Meet your
-                French Bulldog, Cavapoo or Toy Poodle puppy in person and collect by appointment, or have a member of our
+                French Bulldog, Cavapoo, Toy Poodle or Dachshund puppy in person and collect by appointment, or have a member of our
                 team drive the puppy to your door anywhere in {state.name}.
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
