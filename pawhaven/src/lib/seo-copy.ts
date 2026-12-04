@@ -104,6 +104,8 @@ const BREED_WORDS: Record<string, BreedWords> = {
   dachshund: {
     titleColours: [
       ["dapple", "Dapple"],
+      ["chocolate-and-tan-dapple", "Chocolate Dapple"],
+      ["blue-and-tan-dapple", "Blue Dapple"],
       ["red", "Red"],
       ["black-and-tan", "Black & Tan"],
       ["piebald", "Piebald"],
@@ -112,7 +114,7 @@ const BREED_WORDS: Record<string, BreedWords> = {
       ["isabella-and-tan", "Isabella"],
       ["brindle", "Brindle"],
     ],
-    textColours: ["dapple", "red", "black-and-tan", "piebald", "chocolate-and-tan", "cream", "isabella-and-tan", "blue-and-tan", "brindle", "sable", "wild-boar", "chocolate-dapple", "black-and-cream"],
+    textColours: ["chocolate-and-tan-dapple", "blue-and-tan-dapple", "dapple", "red", "black-and-tan", "piebald", "chocolate-and-tan", "cream", "isabella-and-tan", "blue-and-tan", "brindle", "sable", "wild-boar", "chocolate-dapple", "black-and-cream"],
   },
 };
 

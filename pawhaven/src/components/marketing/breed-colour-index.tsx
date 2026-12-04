@@ -85,6 +85,8 @@ const NOTES: Record<string, Record<string, string>> = {
     "isabella-and-tan": "Isabella (fawn) is a dilute chocolate, a soft lilac-fawn shade, accepted by the AKC with tan points.",
     dapple: "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; two copies (a double dapple) carry a high risk of deafness and eye defects, so dapple should never be bred to dapple. Ask for both parents' colour DNA.",
     "black-and-tan-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    "blue-and-tan-dapple": "A dapple (merle) pattern over a blue coat with tan points: silver-grey dappling, tan eyebrows, cheeks and legs. One copy of the dapple gene is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
+    "chocolate-and-tan-dapple": "A dapple (merle) pattern over chocolate with tan points, often with blue or partly blue eyes. One copy of the dapple gene is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
     "chocolate-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
     "red-dapple": "Dapple is the Dachshund name for merle. One copy is safe and AKC-accepted; dapple should never be bred to dapple. Ask for both parents' colour DNA.",
     piebald: "Piebald is white with solid patches, from a recessive gene. Unlike a double dapple, it has no known link to deafness or blindness.",

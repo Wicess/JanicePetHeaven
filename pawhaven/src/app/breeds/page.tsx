@@ -304,8 +304,9 @@ export default async function BreedsIndexPage() {
                 <p className="mt-6 text-sm text-ink-muted">
                   Typically{" "}
                   <span className="font-semibold text-ink">
-                    {formatPrice(program.priceRangeCents[0])}–
-                    {formatPrice(program.priceRangeCents[1])}
+                    {program.priceRangeCents[0] === program.priceRangeCents[1]
+                      ? formatPrice(program.priceRangeCents[0])
+                      : `${formatPrice(program.priceRangeCents[0])}–${formatPrice(program.priceRangeCents[1])}`}
                   </span>
                   , health records and information pack included.
                 </p>
