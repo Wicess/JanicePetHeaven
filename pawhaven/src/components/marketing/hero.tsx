@@ -31,6 +31,8 @@ interface DeckPet {
 
 interface HeroProps {
   petCount: number;
+  /** Published breed programs, from the server (admin-editable). */
+  breedCount: number;
   deckPets: DeckPet[];
   /** Phones: the auto-scrolling rail on the video. Falls back to the deck. */
   railPets?: DeckPet[];
@@ -58,7 +60,7 @@ const DELIVERY_TICKER = [
   { name: "Washington", slug: "washington" },
 ];
 
-export function Hero({ petCount, deckPets, railPets, location, licensed = false }: HeroProps) {
+export function Hero({ petCount, breedCount, deckPets, railPets, location, licensed = false }: HeroProps) {
   // Always render exactly 3 cards. Pad with the same pet if we don't have enough.
   const cards: DeckPet[] = [];
   for (let i = 0; i < 3; i++) {
@@ -79,7 +81,7 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
       <BackgroundFx />
 
       {/* Top live ticker */}
-      <TopTicker petCount={petCount} location={location} />
+      <TopTicker petCount={petCount} breedCount={breedCount} location={location} />
 
       {/* Main composition — flex-1 so it expands and vertically centers content */}
       <div className="relative flex flex-1 items-center">
@@ -181,7 +183,7 @@ export function Hero({ petCount, deckPets, railPets, location, licensed = false 
               <div className="mx-auto mt-7 grid max-w-xl grid-cols-3 gap-3 border-t border-cream-50/20 pt-5 sm:mt-9 md:border-ink/10 sm:gap-6 sm:pt-7 md:mx-0">
                 {/* Live or structural facts only — every number here is true. */}
                 <Stat label="Available now" value={petCount} />
-                <Stat label="Breeds" value="3" />
+                <Stat label="Breeds" value={String(breedCount)} />
                 <Stat label="States served" value="50" />
               </div>
             </motion.div>
@@ -489,9 +491,11 @@ function BackgroundFx() {
 
 function TopTicker({
   petCount,
+  breedCount,
   location,
 }: {
   petCount: number;
+  breedCount: number;
   location: { city: string; region: string };
 }) {
   return (
@@ -503,7 +507,7 @@ function TopTicker({
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </span>
           <span className="hidden sm:inline">LIVE ·</span>
-          {petCount} puppies available · 4 breeds
+          {petCount} puppies available · {breedCount} breeds
         </span>
         <span className="hidden md:inline">
           Delivered to all 50 states · Never cargo

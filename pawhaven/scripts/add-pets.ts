@@ -43,6 +43,7 @@ async function main() {
   const pets: Input[] = JSON.parse(await readFile(file, "utf8"));
   const db = new PrismaClient();
   try {
+    const programs = new Map((await db.breedProgram.findMany()).map((b) => [b.breed, b]));
     for (const p of pets) {
       const breedSlug = slugify(p.breed);
       let slug = slugify(p.name);
@@ -85,8 +86,13 @@ async function main() {
       console.log(`${DRY ? "would add" : "adding"} ${p.name} (${slug}) · ${p.color} · ${p.sex} · ${ageMonths} mo · $${p.priceUsd} · ${urls.length} photos (${p.photos.length - urls.length} duplicates dropped)`);
       if (DRY) continue;
 
+      const program = programs.get(p.breed);
       await db.pet.create({
         data: {
+          // "Lives well with" comes from the breed until set per puppy.
+          ...(program
+            ? { energyLevel: program.energyLevel, goodWithKids: program.goodWithKids, goodWithDogs: program.goodWithDogs, goodWithCats: program.goodWithCats }
+            : {}),
           slug,
           name: p.name,
           species: "DOG",

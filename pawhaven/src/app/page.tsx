@@ -162,6 +162,7 @@ export default async function Home() {
     <main className="flex-1">
       <Hero
         petCount={petCount}
+        breedCount={BREED_PROGRAMS.length}
         deckPets={heroDeck}
         railPets={allPetCards}
         licensed={!isKennelPlaceholder("usdaLicence")}
