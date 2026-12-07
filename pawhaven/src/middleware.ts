@@ -9,6 +9,14 @@ const COOKIE_NAME = SESSION_COOKIE;
 
 /** Customer area — bounces to the passwordless customer sign-in. */
 const CUSTOMER_PREFIXES = ["/account"];
+/**
+ * Inside the customer area but must stay reachable while signed OUT: the
+ * "access your account" magic link opens the session itself (it verifies the
+ * signed token, then creates the session — src/app/account/access/route.ts).
+ * Bouncing it to sign-in would mean the link could never work on a new device,
+ * which is the whole reason it exists.
+ */
+const CUSTOMER_OPEN = ["/account/access"];
 /** Operator area — bounces to the credentialed admin sign-in. */
 const ADMIN_PREFIXES = ["/admin"];
 
@@ -33,7 +41,8 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   const isAdminArea = matches(pathname, ADMIN_PREFIXES);
-  const isCustomerArea = matches(pathname, CUSTOMER_PREFIXES);
+  const isCustomerArea =
+    matches(pathname, CUSTOMER_PREFIXES) && !matches(pathname, CUSTOMER_OPEN);
 
   if (isAdminArea || isCustomerArea) {
     const token = request.cookies.get(COOKIE_NAME)?.value;
