@@ -251,15 +251,24 @@ function MobileHeroVideo() {
   return (
     <div
       aria-hidden
-      // The poster is painted by CSS so it shows on first paint, before
-      // hydration attaches the <video>; display:none from md stops desktop
-      // fetching it.
-      className="absolute inset-0 -z-10 overflow-hidden bg-ink bg-[url('/videos/puppies-playground-poster.jpg')] bg-cover bg-center md:hidden"
+      className="absolute inset-0 -z-10 overflow-hidden bg-ink md:hidden"
     >
+      {/* The poster is a real, preloaded image (not a CSS background, which
+          the browser only finds after the stylesheet): it is the phone's
+          largest paint. Sized for phones only; the wrapper is hidden from md. */}
+      <Image
+        src={PLAY_VIDEO.poster}
+        alt=""
+        fill
+        priority
+        fetchPriority="high"
+        quality={70}
+        sizes="(max-width: 767px) 100vw, 1px"
+        className="object-cover"
+      />
       {isPhone ? (
         <video
           src={PLAY_VIDEO.src}
-          poster={PLAY_VIDEO.poster}
           autoPlay={!reduceMotion}
           muted
           loop
