@@ -94,9 +94,25 @@ export const baseMetadata: Metadata = {
      Bing Webmaster Tools. Public by nature (they are in every page's head)
      and useless on any other domain, so the defaults live here; the env vars
      override them if a console ever reissues one. */
+  /* Every code ever issued stays: removing one un-verifies the property it
+     belongs to. Newest first (2026-12-07: apex-domain properties). */
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "awmT_TsccTlLEbsf1eB5cUTKjwImASmvOsj4uOHWmlg",
-    other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "A8C9495020F192A25CD68B7F02D73D38" },
+    google: [
+      ...new Set([
+        "ZSV0EJKONvAXT6RkIRy8YyrMSBvufeW1iiojZS3KR_0",
+        "awmT_TsccTlLEbsf1eB5cUTKjwImASmvOsj4uOHWmlg",
+        ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? [process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION] : []),
+      ]),
+    ],
+    other: {
+      "msvalidate.01": [
+        ...new Set([
+          "549DCDA9986CF130260F85FD9EECFB34",
+          "A8C9495020F192A25CD68B7F02D73D38",
+          ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? [process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION] : []),
+        ]),
+      ],
+    },
   },
   /* No brand in titles: nobody searches the name yet, so every character goes
      to what buyers type. Each page writes its own full title. */
