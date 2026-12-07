@@ -6,7 +6,9 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getSession } from "@/lib/auth";
+import { getSession, createSession } from "@/lib/auth";
+import { ensureCustomerUser } from "@/lib/customer-account";
+import { accountAccessUrl } from "@/lib/order-login";
 import { loadCart, clearCartCookie } from "@/lib/cart";
 import { notify, firstName } from "@/lib/notify";
 import { formatCurrency } from "@/lib/utils";
@@ -66,6 +68,10 @@ export async function placeOrder(
   }
 
   const session = await getSession();
+  // Find or create the buyer's passwordless account (same trust model as
+  // /sign-in) so the order is linked to it and — for a guest — we can sign them
+  // straight in afterwards, WHAM-style, to land them in their account.
+  const account = await ensureCustomerUser({ email: data.email, name: data.name });
 
   const subtotalCents = cart.subtotalCents;
   const shippingCents = subtotalCents >= 5000 ? 0 : 700;
@@ -79,7 +85,7 @@ export async function placeOrder(
     const created = await tx.order.create({
       data: {
         number,
-        userId: session?.id ?? null,
+        userId: session?.id ?? account.id,
         email: data.email.toLowerCase(),
         // No card is taken online: the order waits for payment, which the
         // team confirms by hand once the invoice is paid.
@@ -170,6 +176,7 @@ export async function placeOrder(
         `${data.city}, ${data.state.toUpperCase()} ${data.postalCode}`,
       ],
       notes: data.notes || null,
+      accountUrl: accountAccessUrl(order.email, `/orders/${order.number}`),
     };
     await sendEmail({
       to: KENNEL.inboxEmail,
@@ -221,6 +228,17 @@ export async function placeOrder(
           `We will send payment details right here, and your order ships once payment arrives.`,
       }),
     );
+  }
+
+  // Land a guest buyer in their account: open the same passwordless session
+  // /sign-in would (they proved control of this browser by checking out). An
+  // operator account is never auto-downgraded here — they sign in at /admin-login.
+  if (!session && !account.isAdmin) {
+    try {
+      await createSession(account.id);
+    } catch (err) {
+      console.error("[checkout] could not open buyer session", err);
+    }
   }
 
   await clearCartCookie();

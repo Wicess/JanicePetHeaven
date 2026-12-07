@@ -18,7 +18,7 @@ import { isAdmin } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
-import { formatPetAge } from "@/lib/utils";
+import { formatPetAge, formatCurrency } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -41,11 +41,30 @@ const statusBadge: Record<
   COMPLETED: { label: "Adopted", variant: "sage" },
 };
 
+const orderStatusBadge: Record<
+  string,
+  { label: string; variant: "sage" | "warning" | "muted" | "terracotta" }
+> = {
+  PENDING: { label: "Awaiting payment", variant: "warning" },
+  PAID: { label: "Paid", variant: "sage" },
+  FULFILLED: { label: "Packing", variant: "warning" },
+  SHIPPED: { label: "Shipped", variant: "sage" },
+  DELIVERED: { label: "Delivered", variant: "sage" },
+  CANCELED: { label: "Canceled", variant: "muted" },
+  REFUNDED: { label: "Refunded", variant: "muted" },
+};
+
+const orderDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 export default async function AccountPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in?redirectTo=/account");
 
-  const [applications, savedPets, meetGreets] = await Promise.all([
+  const [applications, savedPets, meetGreets, orders] = await Promise.all([
     db.application.findMany({
       where: { applicantId: session.id },
       include: {
@@ -73,7 +92,18 @@ export default async function AccountPage() {
       orderBy: { scheduledAt: "asc" },
       take: 5,
     }),
+    // Orders placed while signed in (userId) OR under this email as a guest —
+    // so a guest's first order shows the moment checkout signs them in.
+    db.order.findMany({
+      where: { OR: [{ userId: session.id }, { email: session.email.toLowerCase() }] },
+      include: { items: { select: { quantity: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
   ]);
+
+  // The two filters can overlap; show each order once.
+  const uniqueOrders = Array.from(new Map(orders.map((o) => [o.id, o])).values());
 
   const displayName =
     session.name ?? session.email.split("@")[0] ?? "friend";
@@ -120,12 +150,64 @@ export default async function AccountPage() {
       </header>
 
       <section className="container py-12 md:py-16">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
+          <Stat label="Orders" value={uniqueOrders.length} />
           <Stat label="Applications" value={applications.length} />
           <Stat label="Saved dogs" value={savedPets.length} />
           <Stat label="Upcoming meets" value={meetGreets.length} />
         </div>
       </section>
+
+      {uniqueOrders.length > 0 ? (
+        <section className="border-t border-ink/10">
+          <div className="container py-14">
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-3xl tracking-tight">Your orders</h2>
+              <Link
+                href="/shop"
+                className="text-sm font-medium underline-offset-4 hover:underline"
+              >
+                Visit shop →
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-4">
+              {uniqueOrders.map((order) => {
+                const status =
+                  orderStatusBadge[order.status] ?? orderStatusBadge.PENDING;
+                const units = order.items.reduce((n, i) => n + i.quantity, 0);
+                return (
+                  <li
+                    key={order.id}
+                    className="flex flex-col gap-4 rounded-3xl border border-ink/10 bg-cream-50 p-5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex flex-1 flex-col gap-1.5">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h3 className="font-mono text-base tracking-tight text-ink">
+                          {order.number}
+                        </h3>
+                        <Badge variant={status.variant}>{status.label}</Badge>
+                      </div>
+                      <p className="text-sm text-ink-muted">
+                        {orderDate.format(order.createdAt)} · {units} item
+                        {units === 1 ? "" : "s"} ·{" "}
+                        <span className="text-ink">
+                          {formatCurrency(order.totalCents)}
+                        </span>
+                      </p>
+                    </div>
+                    <Link href={`/orders/${order.number}`}>
+                      <Button variant="outline" size="sm">
+                        View order
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {meetGreets.length > 0 ? (
         <section className="border-t border-ink/10 bg-cream-50/60">

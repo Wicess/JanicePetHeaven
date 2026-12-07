@@ -24,6 +24,8 @@ export interface OrderForEmail {
   totalCents: number;
   address: string[];
   notes?: string | null;
+  /** One-click magic link into the buyer's account (lib/order-login.ts). */
+  accountUrl?: string | null;
 }
 
 const MUTED = "#5C5A53";
@@ -69,6 +71,19 @@ function itemsText(o: OrderForEmail) {
 
 const addressHtml = (o: OrderForEmail) => o.address.map(escapeHtml).join("<br>");
 
+/** The "Access your account" line, shown in every buyer email when we have a link. */
+function accountLineHtml(o: OrderForEmail) {
+  if (!o.accountUrl) return "";
+  return `<p style="margin:20px 0 0;font-size:15px">
+      <a href="${escapeHtml(o.accountUrl)}" style="color:#C4674B;font-weight:600;text-decoration:none">Access your account →</a>
+      <span style="color:${MUTED}"> to track this order and view past ones.</span>
+    </p>`;
+}
+
+function accountLineText(o: OrderForEmail) {
+  return o.accountUrl ? ["", `Access your account: ${o.accountUrl}`] : [];
+}
+
 /** Our copy. replyTo is the buyer, so reply answers them. */
 export function orderNotificationEmail(o: OrderForEmail) {
   const html = renderEmail({
@@ -106,7 +121,8 @@ export function orderConfirmationEmail(o: OrderForEmail) {
         Questions about it? Just reply to this email.</p>
       ${itemsHtml(o)}
       <p style="margin:0 0 4px"><strong style="color:#11110F">Shipping to</strong></p>
-      <p style="margin:0;color:${MUTED}">${addressHtml(o)}</p>`,
+      <p style="margin:0;color:${MUTED}">${addressHtml(o)}</p>
+      ${accountLineHtml(o)}`,
     button: { label: "View your order", href: url },
   });
   const text = [
@@ -119,6 +135,89 @@ export function orderConfirmationEmail(o: OrderForEmail) {
     ...o.address,
     "",
     `View your order: ${url}`,
+    ...accountLineText(o),
+    "",
+    KENNEL.name,
+  ].join("\n");
+  return { html, text };
+}
+
+/**
+ * Payment received. Sent when an admin confirms the money arrived (no card is
+ * taken online, so this is a human action — see admin/shop/actions.ts). Never
+ * sent speculatively: the status has really moved to a paid state.
+ */
+export function orderPaidEmail(o: OrderForEmail) {
+  const first = o.name.trim().split(/\s+/)[0] || "there";
+  const url = `${site}/orders/${encodeURIComponent(o.number)}`;
+  const html = renderEmail({
+    preheader: `Payment received for order ${o.number} — thank you.`,
+    heading: `Payment received, ${escapeHtml(first)} — thank you.`,
+    bodyHtml: `
+      <p style="margin:0 0 18px">We've received payment for order
+        <strong style="color:#11110F">${escapeHtml(o.number)}</strong>. It's now being prepared,
+        and we'll email you again the moment it ships.</p>
+      ${itemsHtml(o)}
+      <p style="margin:0 0 4px"><strong style="color:#11110F">Shipping to</strong></p>
+      <p style="margin:0;color:${MUTED}">${addressHtml(o)}</p>
+      ${accountLineHtml(o)}`,
+    button: { label: "View your order", href: url },
+  });
+  const text = [
+    `Payment received, ${first} — thank you.`,
+    `We've received payment for order ${o.number}. It's being prepared and we'll email you when it ships.`,
+    "",
+    itemsText(o),
+    "",
+    "Shipping to:",
+    ...o.address,
+    "",
+    `View your order: ${url}`,
+    ...accountLineText(o),
+    "",
+    KENNEL.name,
+  ].join("\n");
+  return { html, text };
+}
+
+/**
+ * Order shipped. The tracking number is shown only when we actually have one —
+ * a "track your order" email with no tracking looks broken and erodes trust.
+ */
+export function orderShippedEmail(
+  o: OrderForEmail,
+  shipment: { trackingNumber?: string | null },
+) {
+  const first = o.name.trim().split(/\s+/)[0] || "there";
+  const url = `${site}/orders/${encodeURIComponent(o.number)}`;
+  const tracking = shipment.trackingNumber?.trim() || null;
+  const trackingHtml = tracking
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:18px 0 0">
+         <tr><td style="background:#F2EBE0;border-radius:14px;padding:16px 18px">
+           <span style="display:block;color:${MUTED};letter-spacing:.08em;font-size:11px;font-weight:700;margin-bottom:4px">TRACKING NUMBER</span>
+           <span style="font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:17px;color:#11110F">${escapeHtml(tracking)}</span>
+         </td></tr>
+       </table>`
+    : "";
+  const html = renderEmail({
+    preheader: `Order ${o.number} is on the way${tracking ? ` — tracking ${tracking}` : ""}.`,
+    heading: `It's on the way, ${escapeHtml(first)}!`,
+    bodyHtml: `
+      <p style="margin:0 0 6px">Order <strong style="color:#11110F">${escapeHtml(o.number)}</strong> has shipped
+        to:</p>
+      <p style="margin:0 0 4px;color:${MUTED}">${addressHtml(o)}</p>
+      ${trackingHtml}
+      ${accountLineHtml(o)}`,
+    button: { label: "View your order", href: url },
+  });
+  const text = [
+    `It's on the way, ${first}!`,
+    `Order ${o.number} has shipped to:`,
+    ...o.address,
+    ...(tracking ? ["", `Tracking number: ${tracking}`] : []),
+    "",
+    `View your order: ${url}`,
+    ...accountLineText(o),
     "",
     KENNEL.name,
   ].join("\n");
