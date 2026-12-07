@@ -267,11 +267,11 @@ export default async function PetProfilePage({ params }: PageProps) {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-40 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-teal/20 blur-3xl"
+          className="pointer-events-none absolute -left-40 -top-24 -z-10 h-[420px] w-[420px] rounded-full bg-teal/20 [mask-image:radial-gradient(closest-side,#000,transparent)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-32 top-[26rem] -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl"
+          className="pointer-events-none absolute -right-32 top-[26rem] -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 [mask-image:radial-gradient(closest-side,#000,transparent)]"
         />
 
         <div className="container py-10 md:py-16">

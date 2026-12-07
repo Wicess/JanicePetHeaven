@@ -35,6 +35,8 @@ const display = Bricolage_Grotesque({
 });
 
 const serif = Cormorant_Garamond({
+  // Rarely used: loaded where it appears, not preloaded on every page.
+  preload: false,
   variable: "--font-serif",
   subsets: ["latin"],
   display: "swap",
@@ -43,6 +45,8 @@ const serif = Cormorant_Garamond({
 });
 
 const body = Inter({
+  // Rarely used: loaded where it appears, not preloaded on every page.
+  preload: false,
   variable: "--font-body",
   subsets: ["latin"],
   display: "swap",

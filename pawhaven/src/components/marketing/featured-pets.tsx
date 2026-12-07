@@ -10,7 +10,7 @@ export function FeaturedPets({ pets }: { pets: PetCardData[] }) {
       {/* Soft terracotta accent — opposite corner from category-grid's teal */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 -top-32 h-[380px] w-[380px] rounded-full bg-terracotta/[0.08] blur-3xl"
+        className="pointer-events-none absolute -right-40 -top-32 h-[380px] w-[380px] rounded-full bg-terracotta/[0.08] [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
 
       <div className="container relative py-10 md:py-14">

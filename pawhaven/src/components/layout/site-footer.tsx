@@ -18,11 +18,11 @@ export function SiteFooter() {
       {/* Soft brand glows for depth */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-teal/15 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-teal/15 [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-terracotta/12 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-terracotta/12 [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
 
       <div className="container relative py-9 md:py-11">

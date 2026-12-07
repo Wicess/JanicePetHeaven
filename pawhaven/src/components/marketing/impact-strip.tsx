@@ -34,11 +34,11 @@ export function ImpactStrip({ stats }: { stats: Stat[] }) {
       {/* Soft brand glows for depth */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-cream-50/[0.05] blur-3xl"
+        className="pointer-events-none absolute -left-32 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-cream-50/[0.05] [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-terracotta/[0.14] blur-3xl"
+        className="pointer-events-none absolute -right-32 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-terracotta/[0.14] [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
       {/* Faint dotted grid for texture */}
       <div

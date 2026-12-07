@@ -224,7 +224,7 @@ function AmbientFx() {
           x: { duration: 18, repeat: Infinity, ease: "easeInOut" },
           y: { duration: 18, repeat: Infinity, ease: "easeInOut" },
         }}
-        className="pointer-events-none absolute -left-32 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-teal/15 blur-3xl"
+        className="pointer-events-none absolute -left-32 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-teal/15 [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
       <motion.div
         aria-hidden
@@ -239,7 +239,7 @@ function AmbientFx() {
           x: { duration: 22, repeat: Infinity, ease: "easeInOut" },
           y: { duration: 22, repeat: Infinity, ease: "easeInOut" },
         }}
-        className="pointer-events-none absolute -bottom-24 -right-24 -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -right-24 -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
     </>
   );

@@ -66,11 +66,11 @@ export function ShopGrid({ products, totalCount }: ShopGridProps) {
       {/* Soft brand accents */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 top-1/3 h-[420px] w-[420px] rounded-full bg-terracotta/[0.08] blur-3xl"
+        className="pointer-events-none absolute -left-32 top-1/3 h-[420px] w-[420px] rounded-full bg-terracotta/[0.08] [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 -bottom-24 h-[360px] w-[360px] rounded-full bg-teal-soft/40 blur-3xl"
+        className="pointer-events-none absolute -right-24 -bottom-24 h-[360px] w-[360px] rounded-full bg-teal-soft/40 [mask-image:radial-gradient(closest-side,#000,transparent)]"
       />
 
       <div className="container relative py-8 md:py-12">

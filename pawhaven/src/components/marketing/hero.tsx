@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   FileCheck2,
@@ -14,7 +13,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Marquee } from "@/components/motion/marquee";
-import { easeOutExpo } from "@/lib/motion";
 import { cn, formatPetAge } from "@/lib/utils";
 import { petPath } from "@/lib/pet-path";
 
@@ -90,16 +88,16 @@ export function Hero({ petCount, breedCount, deckPets, railPets, location, licen
               its first screen with the headline pushed below the fold. */}
           <div className="grid items-center gap-10 md:grid-cols-[1.15fr_1fr] md:gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-14 xl:gap-20">
             {/* LEFT — type, copy, CTAs, trust, stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, ease: easeOutExpo }}
+            {/* Plain div + CSS rise: it used to start at opacity 0 and wait for
+                framer-motion to load, which held the phone's largest paint
+                (this column's poster and headline) back by ~4 seconds. */}
+            <div
               // Centred on phones, where the copy stacks above the deck;
               // left-aligned once it sits beside it.
               className={cn(
                 // min-w-0: without it the swipe rail's full scroll width
                 // stretched this grid column past the screen.
-                "relative isolate min-w-0 text-center md:text-left",
+                "hero-rise relative isolate min-w-0 text-center md:text-left",
                 // Bleeds to the screen edges (cancelling the container's
                 // padding) so the video fills the phone's width.
                 // Also cancels the container's vertical padding so the video
@@ -186,7 +184,7 @@ export function Hero({ petCount, breedCount, deckPets, railPets, location, licen
                 <Stat label="Breeds" value={String(breedCount)} />
                 <Stat label="States served" value="50" />
               </div>
-            </motion.div>
+            </div>
 
             {/* RIGHT — match deck. Below md it follows the copy, so the
                 headline and CTAs are on a phone's first screen. Inset on
@@ -228,10 +226,26 @@ function MobileHeroVideo() {
 
   React.useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
+    const conn = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    // Data saver or a slow link: the poster alone, no 1.3 MB clip.
+    if (conn?.saveData || /(^|-)2g|3g/.test(conn?.effectiveType ?? "")) return;
+    let timer = 0;
+    const start = () => {
+      timer = window.setTimeout(() => setIsPhone(mq.matches), 2500);
+    };
+    // Only once the page itself has finished loading, so the clip never
+    // competes with the photos, fonts and scripts the first screen needs.
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     const update = () => setIsPhone(mq.matches);
-    update();
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", start);
+      mq.removeEventListener("change", update);
+    };
   }, []);
 
   return (
@@ -259,6 +273,18 @@ function MobileHeroVideo() {
       <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/30 to-ink/75" />
     </div>
   );
+}
+
+function useReducedMotion() {
+  const [reduce, setReduce] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduce(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return reduce;
 }
 
 // Auto-scroll speed for the phone rail, in px per second.
@@ -478,12 +504,12 @@ function BackgroundFx() {
       {/* Brand orb — teal, top-left */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 top-10 h-[420px] w-[420px] rounded-full bg-teal/20 blur-3xl lg:opacity-70"
+        className="pointer-events-none absolute -left-32 top-10 h-[420px] w-[420px] rounded-full bg-teal/20 [mask-image:radial-gradient(closest-side,#000,transparent)] lg:opacity-70"
       />
       {/* Brand orb — terracotta, bottom-right */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-24 top-[24rem] h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl lg:opacity-80"
+        className="pointer-events-none absolute -right-24 top-[24rem] h-[460px] w-[460px] rounded-full bg-terracotta/15 [mask-image:radial-gradient(closest-side,#000,transparent)] lg:opacity-80"
       />
     </>
   );
@@ -625,16 +651,16 @@ function DeckCard({
     "Mixed breed";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, rotate: 0 }}
-      animate={{ opacity: 1, y: 0, rotate }}
-      transition={{
-        delay: 0.25 + index * 0.12,
-        duration: 0.9,
-        ease: easeOutExpo,
-      }}
-      className={cn("absolute", placement)}
-      style={{ transformOrigin: "center bottom" }}
+    <div
+      className={cn("hero-card-in absolute", placement)}
+      style={
+        {
+          "--r": `${rotate}deg`,
+          transform: `rotate(${rotate}deg)`,
+          transformOrigin: "center bottom",
+          animationDelay: `${0.25 + index * 0.12}s`,
+        } as React.CSSProperties
+      }
     >
       {/* Full-bleed photo card: the puppy fills the whole card and the name
           sits on a soft scrim, like a printed photo rather than a form. */}
@@ -694,6 +720,6 @@ function DeckCard({
           </>
         ) : null}
       </Link>
-    </motion.div>
+    </div>
   );
 }

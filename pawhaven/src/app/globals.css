@@ -357,3 +357,26 @@
   background: url("/brand/chat-backdrop.webp") center / min(68%, 300px) auto no-repeat;
   opacity: 0.11;
 }
+
+/* Hero entrances, CSS-only so they start on first paint instead of waiting
+   for JavaScript. Transform only: nothing starts invisible. */
+@keyframes hero-rise {
+  from { transform: translateY(18px); }
+  to { transform: none; }
+}
+.hero-rise {
+  animation: hero-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes hero-card-in {
+  from { transform: translateY(30px) rotate(0deg); }
+  to { transform: rotate(var(--r, 0deg)); }
+}
+.hero-card-in {
+  animation: hero-card-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-card-in {
+    animation: none;
+  }
+}

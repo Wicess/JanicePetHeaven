@@ -237,9 +237,14 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
             ) : (
               <>
                 <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 xl:grid-cols-3">
-                  {petCards.map((pet) => (
+                  {petCards.map((pet, i) => (
                     <li key={pet.slug}>
-                      <PetCard pet={pet} />
+                      <PetCard
+                        pet={pet}
+                        // Two per row on phones, three from xl.
+                        sizes="(max-width: 768px) 50vw, (max-width: 1280px) 50vw, 33vw"
+                        priority={i < 2}
+                      />
                     </li>
                   ))}
                 </ul>

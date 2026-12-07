@@ -63,9 +63,14 @@ function backdropFor(seed: string) {
 export function PetCard({
   pet,
   className,
+  priority = false,
+  sizes = "(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw",
 }: {
   pet: PetCardData;
   className?: string;
+  /** First cards above the fold: fetched at once instead of lazily. */
+  priority?: boolean;
+  sizes?: string;
 }) {
   const breed =
     [pet.breedPrimary, pet.breedSecondary].filter(Boolean).join(" · ") ||
@@ -99,7 +104,8 @@ export function PetCard({
             alt={pet.primaryPhoto.altText ?? pet.name}
             fill
             quality={90}
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
+            priority={priority}
+            sizes={sizes}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
