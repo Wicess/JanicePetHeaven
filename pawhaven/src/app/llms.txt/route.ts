@@ -48,7 +48,7 @@ export async function GET() {
     `- Breeds: ${f.breeds.join(", ")}`,
     f.base ? `- Based in: ${f.base}; visits by appointment` : "- Visits: by appointment",
     `- Delivery: ${f.delivery.area}. Within about ${f.delivery.groundMaxMiles} miles by staff-driven ground delivery; further by flight nanny (a person flies with the puppy in the cabin). ${f.delivery.neverCargo ? "Never shipped as air cargo. " : ""}${f.delivery.feeNote}`,
-    `- Deposit: $${f.deposit.usd} reserves a puppy and is refundable for ${f.deposit.refundableDays} days; the balance is due at handover`,
+    `- Payment: pay in full, or a ${f.deposit.percent}% down payment reserves a puppy; refundable for ${f.deposit.refundableDays} days, balance due at handover`,
     `- Payment: ${f.paymentMethodsLine}`,
     `- Payment safety: ${f.paymentSafety}`,
     ...(f.usdaLicence ? [`- Licence: USDA Class A #${f.usdaLicence}${f.statePermit ? `; ${f.statePermit}` : ""}`] : []),

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { KENNEL } from "@/lib/kennel";
-import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
+import { DEPOSIT_PERCENT, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { faqJsonLd, type Faq } from "@/lib/breed-faqs";
@@ -44,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function christmasFaqs(): Faq[] {
-  const deposit = `$${(DEPOSIT_CENTS / 100).toLocaleString("en-US")}`;
   return [
     {
       question: "Can you get a puppy for Christmas?",
@@ -54,7 +53,7 @@ function christmasFaqs(): Faq[] {
     {
       question: "Can I reserve a puppy now and bring it home after Christmas?",
       answer:
-        `Yes. A ${deposit} deposit holds the puppy, comes off its price and is refundable within ${DEPOSIT_REFUND_DAYS} days. ` +
+        `Yes. A ${DEPOSIT_PERCENT}% down payment holds the puppy (or you can pay in full), comes off its price and is refundable within ${DEPOSIT_REFUND_DAYS} days. ` +
         `Many families reserve now, put a photo of the puppy under the tree, and bring the puppy home once the holidays are over.`,
     },
     {

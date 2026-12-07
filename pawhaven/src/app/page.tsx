@@ -48,16 +48,22 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const user = await getSession();
-  const [pets, petCount, posts, products, productCount] = await Promise.all([
-    db.pet.findMany({
-      where: { status: "AVAILABLE" },
-      // All media, not just the primary photo — the card needs the hover video
-      // and the photo count too, and fetching one row silently disabled both.
-      // Kept identical to the /adopt query so the two grids cannot diverge.
-      include: { media: { orderBy: { sortOrder: "asc" } } },
-      orderBy: { createdAt: "desc" },
-      take: 7,
-    }),
+  await refreshBreedPrograms();
+  const [perBreed, petCount, posts, products, productCount] = await Promise.all([
+    /* The newest two of each breed, so the hero and the grid can show every
+       program instead of whichever breed was uploaded last. All media, not
+       just the primary photo: the card needs the hover video and photo count,
+       kept identical to the /adopt query so the two grids cannot diverge. */
+    Promise.all(
+      BREED_PROGRAMS.map((b) =>
+        db.pet.findMany({
+          where: { status: "AVAILABLE", breedPrimary: b.breed },
+          include: { media: { orderBy: { sortOrder: "asc" } } },
+          orderBy: { createdAt: "desc" },
+          take: 2,
+        }),
+      ),
+    ),
     db.pet.count({ where: { status: "AVAILABLE" } }),
     db.blogPost.findMany({
       where: { status: "PUBLISHED" },
@@ -80,7 +86,7 @@ export default async function Home() {
           await db.savedPet.findMany({
             where: {
               userId: user.id,
-              petId: { in: pets.map((p) => p.id) },
+              petId: { in: perBreed.flat().map((p) => p.id) },
             },
             select: { petId: true },
           })
@@ -94,7 +100,7 @@ export default async function Home() {
    * missing field does not error — the feature just quietly disappears. That is
    * why these two grids drifted apart without anything breaking.
    */
-  const allPetCards = pets.map((pet) => {
+  const toCard = (pet: (typeof perBreed)[number][number]) => {
     const photos = pet.media.filter((m) => m.type === "PHOTO");
     const primary = photos.find((m) => m.isPrimary) ?? photos[0];
     const video = pet.media.find((m) => m.type === "VIDEO");
@@ -119,10 +125,19 @@ export default async function Home() {
       photoCount: photos.length,
       isSaved: savedIds.has(pet.id),
     };
-  });
+  };
 
-  const heroDeck = allPetCards.slice(0, 3);
-  const petCards = allPetCards.slice(3, 7);
+  /* Hero: three different breeds, rotating daily which three. Grid: one of
+     each breed, never repeating a hero puppy (falls back to it only when a
+     breed has a single listing). */
+  const cardsByBreed = perBreed.filter((l) => l.length > 0).map((l) => l.map(toCard));
+  const start = cardsByBreed.length ? Math.floor(Date.now() / 86_400_000) % cardsByBreed.length : 0;
+  const rotated = [...cardsByBreed.slice(start), ...cardsByBreed.slice(0, start)];
+  const heroDeck = rotated.slice(0, 3).map((l) => l[0]);
+  const heroIds = new Set(heroDeck.map((c) => c.id));
+  const petCards = cardsByBreed.map((l) => l.find((c) => !heroIds.has(c.id)) ?? l[0]);
+  // Phones: the rail mixes every breed, newest of each first.
+  const allPetCards = [...cardsByBreed.map((l) => l[0]), ...cardsByBreed.flatMap((l) => l.slice(1))];
 
   const editorialPosts = posts.map((p) => ({
     slug: p.slug,

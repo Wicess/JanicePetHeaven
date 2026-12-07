@@ -5,7 +5,7 @@ import { ShareButton } from "@/components/marketing/share-button";
 import { CompatibilityGrid } from "@/components/marketing/compatibility-grid";
 import { KENNEL, publicPhone } from "@/lib/kennel";
 import { cn, formatCurrency, formatPetAge } from "@/lib/utils";
-import { DEPOSIT_CENTS } from "@/lib/pricing";
+import { DEPOSIT_PERCENT, depositFor } from "@/lib/pricing";
 import { petPath } from "@/lib/pet-path";
 
 const statusMeta: Record<string, { label: string; live: boolean }> = {
@@ -178,8 +178,8 @@ export function PuppyReserveRail({ pet }: { pet: ReserveRailPet }) {
               </p>
             </div>
             <p className="text-sm text-ink-muted">
-              {formatCurrency(DEPOSIT_CENTS)} refundable deposit · balance at
-              handover
+              Pay in full, or {formatCurrency(depositFor(pet.priceCents))} down
+              ({DEPOSIT_PERCENT}%) · balance at handover
             </p>
           </div>
         ) : null}

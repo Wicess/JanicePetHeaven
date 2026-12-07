@@ -66,7 +66,7 @@ export default async function RequestPackPage({ params }: PageProps) {
     .join("  ·  ");
 
   const contents = [
-    "The full price, the deposit, and every optional cost",
+    "The full price, both payment options, and every optional cost",
     `${pet.name}'s complete vet record, with the clinic and licence number`,
     "Both parents' health testing results",
     "The contract and our written guarantees, in plain English",
@@ -175,6 +175,7 @@ export default async function RequestPackPage({ params }: PageProps) {
                 petSlug={pet.slug}
                 petName={pet.name}
                 breed={pet.breedPrimary ?? "dog"}
+                priceCents={pet.adoptionFeeCents}
                 realityCheck={program?.realityCheck}
               />
             ) : (

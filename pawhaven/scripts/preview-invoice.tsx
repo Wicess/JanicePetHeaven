@@ -20,7 +20,7 @@ const photo = await invoicePhoto(pet.media[0]?.url);
 const p = { name: pet.name, breedPrimary: pet.breedPrimary, sex: pet.sex, color: pet.color, ageMonths: pet.ageMonths, microchipId: pet.microchipId };
 const buyer = { name: "Morgan Ellis", email: "morgan.ellis@example.com", phone: "(555) 010-2299", postalCode: "60601" };
 
-const a = puppyRequestInvoice({ enquiryId: "cmx966m5p00025gb9443gegz3", createdAt: new Date(), pet: p, priceCents: pet.adoptionFeeCents ?? 250000, photo, buyer });
+const a = puppyRequestInvoice({ enquiryId: "cmx966m5p00025gb9443gegz3", createdAt: new Date(), pet: p, priceCents: pet.adoptionFeeCents ?? 250000, photo, buyer, plan: "DEPOSIT" });
 const money = reservationMoney({ puppyPriceCents: pet.adoptionFeeCents ?? 250000, depositCents: 50000, deliveryCents: 45000 });
 const steps = buildInstructions({ rail: "ZELLE", destination: "pay@example.com", accountName: "Janice Pet Heaven", reference: "PH-K7M-Q4R", puppyName: pet.name, money }).split("\n").map((s) => s.replace(/^\d+\.\s*/, ""));
 const b = reservationInvoice({ reference: "PH-K7M-Q4R", sentAt: new Date(), pet: p, photo, buyer, money, rail: "ZELLE", accountName: "Janice Pet Heaven", destination: "pay@example.com", steps });

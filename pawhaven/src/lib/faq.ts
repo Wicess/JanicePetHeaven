@@ -141,7 +141,7 @@ export function getFaq(prices?: Map<string, PriceRange>): FaqGroup[] {
       },
       {
         q: "How do I pay the deposit safely?",
-        a: `${businessFacts().paymentSafety} The deposit is $${businessFacts().deposit.usd} and refundable for ${businessFacts().deposit.refundableDays} days; the balance is due at handover.`,
+        a: `${businessFacts().paymentSafety} You can pay in full or put down ${businessFacts().deposit.percent}% of the price, refundable for ${businessFacts().deposit.refundableDays} days, with the balance due at handover.`,
       },
       {
         q: "How do I know you're not a puppy scam?",

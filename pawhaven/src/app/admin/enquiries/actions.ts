@@ -1,12 +1,12 @@
 "use server";
 
+import { dueNowFor } from "@/lib/pricing";
 import { stampMilestoneByEmail } from "@/lib/analytics/visitor";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import {
   CLOSED_STATES,
-  DEFAULT_DEPOSIT_CENTS,
   generateReference,
 } from "@/lib/reservations";
 
@@ -104,7 +104,9 @@ export async function startReservationFromEnquiry(
             buyerEmail: enquiry.email,
             buyerPhone: enquiry.phone,
             puppyPriceCents: enquiry.pet.adoptionFeeCents,
-            depositCents: DEFAULT_DEPOSIT_CENTS,
+            // The buyer's own choice on the request form: 30% now, or all of it.
+            paymentPlan: enquiry.paymentPlan,
+            depositCents: dueNowFor(enquiry.paymentPlan, enquiry.pet.adoptionFeeCents),
             deliveryCents: 0,
           },
           select: { id: true, reference: true },

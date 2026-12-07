@@ -12,7 +12,6 @@ import {
   refundDeadlineFrom,
   reservationMoney,
   isConfirmedValue,
-  DEFAULT_DEPOSIT_CENTS,
 } from "../src/lib/reservations";
 import { formatCurrency } from "../src/lib/utils";
 
@@ -32,7 +31,7 @@ async function main() {
   console.log("\nMoney arithmetic");
   const money = reservationMoney({
     puppyPriceCents: 340000,
-    depositCents: DEFAULT_DEPOSIT_CENTS,
+    depositCents: 50_000,
     deliveryCents: 45000,
   });
   check("total = price + delivery", money.totalCents === 385000);
@@ -110,7 +109,7 @@ async function main() {
         buyerName: "Verification Buyer",
         buyerEmail: "verify@example.test",
         puppyPriceCents: pet.adoptionFeeCents,
-        depositCents: DEFAULT_DEPOSIT_CENTS,
+        depositCents: 50_000,
       },
     });
     check("creates in AWAITING_DETAILS", created.state === "AWAITING_DETAILS");

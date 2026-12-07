@@ -163,6 +163,7 @@ export async function reservationAction(
     puppyPriceCents: reservation.puppyPriceCents,
     depositCents: reservation.depositCents,
     deliveryCents: reservation.deliveryCents,
+    paymentPlan: reservation.paymentPlan,
   });
 
   try {

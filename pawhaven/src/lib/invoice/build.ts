@@ -1,7 +1,7 @@
 import "server-only";
 import type { DepositRail } from "@prisma/client";
 import { KENNEL } from "@/lib/kennel";
-import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
+import { DEPOSIT_PERCENT, DEPOSIT_REFUND_DAYS, depositFor, type PaymentPlanChoice } from "@/lib/pricing";
 import { DEPOSIT_RAILS, type ReservationMoney } from "@/lib/reservations";
 import { formatCurrency, formatPetAge } from "@/lib/utils";
 import type { InvoiceData, InvoiceRow } from "./types";
@@ -59,10 +59,12 @@ export function puppyRequestInvoice(input: {
   readonly priceCents: number;
   readonly photo: string | null;
   readonly buyer: { name: string; email: string; phone: string; postalCode: string };
+  readonly plan: PaymentPlanChoice;
 }): InvoiceData {
   const { pet, priceCents, buyer } = input;
   const breed = pet.breedPrimary ?? "puppy";
-  const deposit = Math.min(DEPOSIT_CENTS, priceCents);
+  const full = input.plan === "FULL";
+  const deposit = full ? priceCents : depositFor(priceCents);
   return {
     title: "Invoice",
     numberLabel: "Puppy request",
@@ -81,19 +83,24 @@ export function puppyRequestInvoice(input: {
         amountLabel: "Quoted to you",
       },
     ],
-    totals: [
-      { label: "Puppy price", value: formatCurrency(priceCents) },
-      { label: "Deposit to reserve", value: formatCurrency(deposit) },
-      { label: "Balance at handover", value: formatCurrency(priceCents - deposit) },
-    ],
+    totals: full
+      ? [
+          { label: "Puppy price", value: formatCurrency(priceCents) },
+          { label: "Payment plan", value: "Pay in full" },
+        ]
+      : [
+          { label: "Puppy price", value: formatCurrency(priceCents) },
+          { label: `Down payment (${DEPOSIT_PERCENT}%)`, value: formatCurrency(deposit) },
+          { label: "Balance at handover", value: formatCurrency(priceCents - deposit) },
+        ],
     due: {
-      label: "Deposit to reserve",
+      label: full ? "Payment in full" : `Down payment (${DEPOSIT_PERCENT}%)`,
       cents: deposit,
       caption: `Not due yet. We send payment details after your video call. Refundable in full for ${DEPOSIT_REFUND_DAYS} days.`,
     },
     notes: [
       `Next step: a short video call where you meet ${pet.name} live and ask us anything.`,
-      `${pet.name} stays listed until a deposit reaches us, so tell us early if you want to go ahead.`,
+      `${pet.name} stays listed until a payment reaches us, so tell us early if you want to go ahead.`,
       SAFETY_NOTE,
     ],
   };
@@ -123,7 +130,7 @@ export function reservationInvoice(input: {
     date: dateLabel(input.sentAt),
     status: cash
       ? { label: "Payable at collection", tone: "pending" }
-      : { label: "Awaiting deposit", tone: "pending" },
+      : { label: money.full ? "Awaiting payment" : "Awaiting down payment", tone: "pending" },
     billTo: { name: input.buyer.name, email: input.buyer.email, phone: formatPhone(input.buyer.phone) },
     puppy: { name: pet.name, photo: input.photo, facts: puppyFacts(pet) },
     lines: [
@@ -132,17 +139,17 @@ export function reservationInvoice(input: {
         ? { name: "Door-to-door delivery", detail: "Accompanied, never cargo", qty: 1, unitCents: money.deliveryCents }
         : { name: "Collection", detail: "By appointment", qty: 1, unitCents: null, amountLabel: "Included" },
     ],
-    totals: cash
+    totals: cash || money.full
       ? [{ label: "Total", value: formatCurrency(money.totalCents) }]
       : [
           { label: "Total", value: formatCurrency(money.totalCents) },
-          { label: "Deposit due now", value: formatCurrency(money.depositCents) },
+          { label: `Down payment due now (${DEPOSIT_PERCENT}%)`, value: formatCurrency(money.depositCents) },
           { label: "Balance at collection", value: formatCurrency(money.balanceCents), muted: true },
         ],
     due: cash
       ? { label: "Due at collection", cents: money.totalCents, caption: `Quote ${input.reference} when you arrive.` }
       : {
-          label: "Deposit due now",
+          label: money.full ? "Pay in full now" : "Down payment due now",
           cents: money.depositCents,
           caption: `Use ${input.reference} as the payment reference. Refundable in full for ${DEPOSIT_REFUND_DAYS} days.`,
         },

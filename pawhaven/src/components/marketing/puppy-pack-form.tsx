@@ -21,13 +21,16 @@ import {
   TIMELINES,
 } from "@/lib/puppy-pack-schema";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { DEPOSIT_PERCENT, DEPOSIT_REFUND_DAYS, depositFor } from "@/lib/pricing";
 import { Turnstile } from "@/components/security/turnstile";
 
 interface PuppyPackFormProps {
   petSlug: string;
   petName: string;
   breed: string;
+  /** The puppy's price in cents; 0 hides the payment choice amounts. */
+  priceCents: number;
   /** Breed-specific downsides, shown inline above the acknowledgement. */
   realityCheck?: { title: string; body: string }[];
 }
@@ -49,8 +52,11 @@ export function PuppyPackForm({
   petSlug,
   petName,
   breed,
+  priceCents,
   realityCheck = [],
 }: PuppyPackFormProps) {
+  const [plan, setPlan] = React.useState<"DEPOSIT" | "FULL">("DEPOSIT");
+  const down = depositFor(priceCents);
   const [state, formAction] = React.useActionState(
     requestPuppyPack,
     initialState,
@@ -312,6 +318,74 @@ export function PuppyPackForm({
             />
           </Field>
         </div>
+      </Section>
+
+      <Section
+        step={4}
+        title="How you'd like to pay"
+        blurb="Choose now so your invoice shows the right amount. Nothing is charged today: we send payment details after your video call."
+      >
+        <fieldset>
+          <legend className="sr-only">Payment option</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              {
+                value: "DEPOSIT" as const,
+                title: `${DEPOSIT_PERCENT}% down payment`,
+                amount: priceCents > 0 ? formatCurrency(down) : `${DEPOSIT_PERCENT}%`,
+                note:
+                  priceCents > 0
+                    ? `Reserves ${petName} now. The remaining ${formatCurrency(priceCents - down)} is due at handover.`
+                    : `Reserves ${petName} now; the rest is due at handover.`,
+              },
+              {
+                value: "FULL" as const,
+                title: "Pay in full",
+                amount: priceCents > 0 ? formatCurrency(priceCents) : "Full price",
+                note: "One payment and you're done. Nothing more is due at handover.",
+              },
+            ].map((o) => {
+              const on = plan === o.value;
+              return (
+                <label
+                  key={o.value}
+                  className={cn(
+                    "relative flex cursor-pointer flex-col gap-1 rounded-2xl border-2 p-5 transition-colors",
+                    "focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 focus-within:ring-offset-cream-50",
+                    on ? "border-ink bg-cream-50" : "border-ink/10 bg-cream-100 hover:border-ink/30",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="paymentPlan"
+                    value={o.value}
+                    checked={on}
+                    onChange={() => setPlan(o.value)}
+                    className="sr-only"
+                  />
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-ink">{o.title}</span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid h-5 w-5 flex-none place-items-center rounded-full border-2",
+                        on ? "border-ink bg-ink text-cream-50" : "border-ink/25",
+                      )}
+                    >
+                      {on ? <Check className="h-3 w-3" /> : null}
+                    </span>
+                  </span>
+                  <span className="font-display text-3xl tracking-tight text-ink">{o.amount}</span>
+                  <span className="text-xs leading-relaxed text-ink-muted">{o.note}</span>
+                </label>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-ink-muted">
+            Either way it is refundable in full for {DEPOSIT_REFUND_DAYS} days.
+            Delivery, if you want it, is quoted separately.
+          </p>
+        </fieldset>
       </Section>
 
       {/* The filter that matters. The realities are inlined so the box can be

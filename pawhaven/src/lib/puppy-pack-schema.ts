@@ -90,6 +90,9 @@ export const puppyPackSchema = z.object({
     }),
   }),
 
+  // Pay everything at once, or a 30% down payment now and the rest at handover.
+  paymentPlan: z.enum(["DEPOSIT", "FULL"]).default("DEPOSIT"),
+
   // Honeypot. Real users never see or fill this.
   website: z.string().max(0).optional().or(z.literal("")),
 });

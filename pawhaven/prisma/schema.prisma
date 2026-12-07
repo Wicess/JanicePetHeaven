@@ -838,6 +838,14 @@ enum EnquiryTimeline {
 // outage silently binned the lead while still telling the visitor "we have
 // your enquiry". Persisting first makes the mail a delivery detail rather
 // than the system of record.
+/// How the buyer chose to pay on the request form.
+enum PaymentPlan {
+  /// 30% down payment now, the balance at handover.
+  DEPOSIT
+  /// The whole amount at once.
+  FULL
+}
+
 model PuppyEnquiry {
   id    String @id @default(cuid())
   petId String
@@ -860,6 +868,8 @@ model PuppyEnquiry {
   message  String?         @db.Text
 
   acknowledgedRealities Boolean @default(false)
+
+  paymentPlan PaymentPlan @default(DEPOSIT)
 
   /// Whether the pack actually reached the buyer's inbox.
   packEmailed  Boolean @default(false)
@@ -941,7 +951,9 @@ model Reservation {
   /// All money is integer cents, snapshotted at creation. A later price change
   /// on the puppy must never silently restate what this buyer was quoted.
   puppyPriceCents Int
+  /// What is due now: 30% of the price on DEPOSIT, the whole total on FULL.
   depositCents    Int
+  paymentPlan     PaymentPlan @default(DEPOSIT)
   deliveryCents   Int @default(0)
 
   /// Payment instructions. `instructions` is generated server-side from the

@@ -246,14 +246,16 @@ export function ChatWidget() {
             onClick={openChat}
             aria-label="Chat with us"
             className={cn(
-              "chat-launcher-in chat-beam chat-beam-strong relative inline-flex size-14 items-center justify-center gap-2 rounded-full",
+              "chat-launcher-in chat-beam chat-beam-strong relative inline-flex h-12 items-center justify-center gap-2 rounded-full px-4",
               "bg-teal text-sm font-semibold text-cream-50 ring-1 ring-cream-50/30",
               "shadow-[0_16px_34px_-14px_rgba(18,75,87,0.85)] transition-[transform,background-color,box-shadow] duration-300 ease-out-expo",
               "hover:-translate-y-0.5 hover:bg-teal-dark active:scale-95",
-              "md:size-auto md:min-h-12 md:px-5",
+              "md:h-auto md:min-h-12 md:px-5",
             )}
           >
-            <MessageCircle className="size-6 md:size-5" aria-hidden />
+            <MessageCircle className="size-5" aria-hidden />
+            {/* Labelled on phones too: an icon-only circle read as decoration. */}
+            <span className="md:hidden">Chat</span>
             <span className="hidden md:inline">Chat with us</span>
             <ChatUnreadBadge className="-right-1.5 -top-1.5 z-40" />
           </button>

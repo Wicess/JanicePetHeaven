@@ -15,10 +15,9 @@
  * that rather than implying automation that does not exist.
  */
 
-import type { DepositRail, ReservationState } from "@prisma/client";
+import type { DepositRail, PaymentPlan, ReservationState } from "@prisma/client";
 import { KENNEL } from "@/lib/kennel";
 import {
-  DEPOSIT_CENTS,
   DELIVERY_CENTS,
   DEPOSIT_REFUND_DAYS,
 } from "@/lib/pricing";
@@ -58,7 +57,10 @@ export function generateReference(): string {
 
 export interface ReservationMoney {
   puppyPriceCents: number;
+  /** Due now: the 30% down payment, or the whole total when paying in full. */
   depositCents: number;
+  /** True when the buyer chose to pay everything at once. */
+  full: boolean;
   deliveryCents: number;
   /** Price + delivery. What the buyer owes in total. */
   totalCents: number;
@@ -70,16 +72,22 @@ export function reservationMoney(input: {
   puppyPriceCents: number;
   depositCents: number;
   deliveryCents: number;
+  paymentPlan?: PaymentPlan | null;
 }): ReservationMoney {
   const totalCents = input.puppyPriceCents + input.deliveryCents;
+  const full = input.paymentPlan === "FULL";
+  // Paying in full means the whole total is due now, delivery included, so a
+  // delivery fee added later can never leave a stray balance behind.
+  const depositCents = full ? totalCents : input.depositCents;
   return {
-    ...input,
+    puppyPriceCents: input.puppyPriceCents,
+    deliveryCents: input.deliveryCents,
+    depositCents,
+    full,
     totalCents,
-    balanceCents: Math.max(0, totalCents - input.depositCents),
+    balanceCents: Math.max(0, totalCents - depositCents),
   };
 }
-
-export const DEFAULT_DEPOSIT_CENTS = DEPOSIT_CENTS;
 export const DEFAULT_DELIVERY_CENTS = DELIVERY_CENTS;
 
 /** The refund window a buyer is promised, from the moment the deposit lands. */
@@ -120,6 +128,8 @@ export interface RailConfig {
 }
 
 export interface InstructionContext {
+  /** Paying everything at once: no balance line, "payment" not "down payment". */
+  full: boolean;
   reference: string;
   depositLabel: string;
   balanceLabel: string;
@@ -133,6 +143,12 @@ export interface InstructionContext {
 const ENV_ACCOUNT_NAME =
   process.env.KENNEL_ACCOUNT_NAME ?? KENNEL.legalName;
 
+const pay = (c: InstructionContext) => (c.full ? "payment" : "down payment");
+const balanceLine = (c: InstructionContext) =>
+  c.full
+    ? [`This pays for ${c.puppyName} in full (${c.totalLabel}); nothing more is due at collection.`]
+    : [`The remaining ${c.balanceLabel} is due when you collect, bringing the total to ${c.totalLabel}.`];
+
 export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
   BANK_TRANSFER: {
     label: "Bank transfer (ACH or wire)",
@@ -142,9 +158,9 @@ export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
     steps: (c) => [
       `Send ${c.depositLabel} to ${c.accountName}, ${c.destination}.`,
       `Put ${c.reference} in the transfer reference field. This is how we match your payment to ${c.puppyName} — a transfer without it can take several days to trace.`,
-      `Reply to this email once it is sent. We confirm every deposit by hand, usually the same working day.`,
-      `Your deposit is refundable in full for ${c.refundDays} days from the day it reaches us.`,
-      `The remaining ${c.balanceLabel} is due when you collect, bringing the total to ${c.totalLabel}.`,
+      `Reply to this email once it is sent. We confirm every payment by hand, usually the same working day.`,
+      `Your ${pay(c)} is refundable in full for ${c.refundDays} days from the day it reaches us.`,
+      ...balanceLine(c),
     ],
   },
   ZELLE: {
@@ -156,8 +172,8 @@ export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
       `Send ${c.depositLabel} by Zelle to ${c.destination}, registered to ${c.accountName}.`,
       `Put ${c.reference} in the memo so we can match it to ${c.puppyName}.`,
       `Zelle has a daily limit on most accounts. If ${c.depositLabel} exceeds yours, reply and we will send bank transfer details instead.`,
-      `Your deposit is refundable in full for ${c.refundDays} days from the day it reaches us.`,
-      `The remaining ${c.balanceLabel} is due when you collect, bringing the total to ${c.totalLabel}.`,
+      `Your ${pay(c)} is refundable in full for ${c.refundDays} days from the day it reaches us.`,
+      ...balanceLine(c),
     ],
   },
   CHECK: {
@@ -168,9 +184,9 @@ export const DEPOSIT_RAILS: Record<DepositRail, RailConfig> = {
     steps: (c) => [
       `Make a cheque for ${c.depositLabel} payable to ${c.accountName}.`,
       `Write ${c.reference} on the back and post it to ${c.destination}.`,
-      `We confirm the deposit once the cheque clears, which is usually five to seven working days after it arrives. ${c.puppyName} is held for you from the day it clears, not the day you post it.`,
-      `Your deposit is refundable in full for ${c.refundDays} days from the day it clears.`,
-      `The remaining ${c.balanceLabel} is due when you collect, bringing the total to ${c.totalLabel}.`,
+      `We confirm the ${pay(c)} once the cheque clears, which is usually five to seven working days after it arrives. ${c.puppyName} is held for you from the day it clears, not the day you post it.`,
+      `Your ${pay(c)} is refundable in full for ${c.refundDays} days from the day it clears.`,
+      ...balanceLine(c),
     ],
   },
   CASH_ON_COLLECTION: {
@@ -206,6 +222,7 @@ export function buildInstructions(input: {
 }): string {
   const config = DEPOSIT_RAILS[input.rail];
   const ctx: InstructionContext = {
+    full: input.money.full,
     reference: input.reference,
     depositLabel: formatCurrency(input.money.depositCents),
     balanceLabel: formatCurrency(input.money.balanceCents),

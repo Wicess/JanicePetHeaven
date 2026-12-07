@@ -134,6 +134,9 @@ export default async function EnquiriesPage() {
                   {homeTypeLabel(e.homeType)} · {e.postalCode}
                 </Fact>
                 <Fact label="Alone daily">{hoursAloneLabel(e.hoursAlone)}</Fact>
+                <Fact label="Wants to pay">
+                  {e.paymentPlan === "FULL" ? "In full" : "30% down payment"}
+                </Fact>
                 <Fact label="Timeline">
                   {TIMELINE_LABEL[e.timeline] ?? e.timeline}
                 </Fact>

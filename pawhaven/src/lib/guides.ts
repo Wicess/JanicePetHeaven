@@ -1,7 +1,7 @@
 import { KENNEL, homeBase } from "@/lib/kennel";
 import { confirmByPhone } from "@/lib/business-facts";
 import { PAYMENT_METHODS_LINE } from "@/lib/payment-safety";
-import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
+import { DEPOSIT_PERCENT, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 
 /**
  * Buyer guides — the site's answer engine.
@@ -1143,7 +1143,7 @@ export const GUIDES: Guide[] = [
           {
             type: "callout",
             get text() {
-              return `Our deposit is $${DEPOSIT_CENTS / 100}, deducted from the puppy's price and refundable within ${DEPOSIT_REFUND_DAYS} days. ${PAYMENT_METHODS_LINE}`;
+              return `You can pay in full or put down ${DEPOSIT_PERCENT}% of the puppy's price; the down payment comes off the price and either payment is refundable within ${DEPOSIT_REFUND_DAYS} days. ${PAYMENT_METHODS_LINE}`;
             },
           },
         ],

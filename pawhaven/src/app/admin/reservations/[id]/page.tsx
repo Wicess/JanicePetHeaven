@@ -142,7 +142,7 @@ export default async function ReservationDetailPage({ params }: PageProps) {
                 <MoneyRow label="Total" value={money.totalCents} strong />
               </div>
               <MoneyRow
-                label="Deposit"
+                label={money.full ? "Payment in full" : "Down payment (30%)"}
                 value={money.depositCents}
                 hint={
                   reservation.depositPaidAt

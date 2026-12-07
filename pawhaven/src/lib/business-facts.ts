@@ -1,6 +1,6 @@
 import { KENNEL, homeBase, isKennelPlaceholder } from "@/lib/kennel";
 import { BREED_PROGRAMS } from "@/lib/breed-programs";
-import { DEPOSIT_CENTS, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
+import { DEPOSIT_PERCENT, DEPOSIT_REFUND_DAYS } from "@/lib/pricing";
 import { PAYMENT_METHODS_LINE, paymentSafetyText } from "@/lib/payment-safety";
 
 /**
@@ -49,7 +49,8 @@ export function businessFacts() {
         "Delivery is quoted per puppy in the information pack, before you pay anything; collecting in person is free.",
     },
     deposit: {
-      usd: DEPOSIT_CENTS / 100,
+      /** Down payment as a share of the price; paying in full is the other option. */
+      percent: DEPOSIT_PERCENT,
       refundableDays: DEPOSIT_REFUND_DAYS,
     },
     paymentMethodsLine: PAYMENT_METHODS_LINE,

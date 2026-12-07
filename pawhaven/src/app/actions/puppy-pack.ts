@@ -65,6 +65,7 @@ export async function requestPuppyPack(
     message: formData.get("message") ?? "",
     acknowledgedBreedRealities:
       formData.get("acknowledgedBreedRealities") === "on",
+    paymentPlan: formData.get("paymentPlan") ?? "DEPOSIT",
     website: formData.get("website") ?? "",
   };
 
@@ -146,6 +147,7 @@ export async function requestPuppyPack(
         timeline: TIMELINE_TO_DB[values.timeline],
         message: values.message || null,
         acknowledgedRealities: values.acknowledgedBreedRealities,
+        paymentPlan: values.paymentPlan,
       },
       select: { id: true },
     });
@@ -241,6 +243,7 @@ export async function requestPuppyPack(
       };
       after(async () => {
         const data = puppyRequestInvoice({
+          plan: values.paymentPlan,
           enquiryId: savedId,
           createdAt: new Date(),
           pet: petForInvoice,
