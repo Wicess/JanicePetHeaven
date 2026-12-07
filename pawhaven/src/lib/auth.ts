@@ -10,6 +10,7 @@ import {
   adminSessionRenewalDue,
   sessionCookieOptions,
 } from "@/lib/session-policy";
+import { HINT_SESSION, hintCookieOptions } from "@/lib/visitor-hint";
 
 const COOKIE_NAME = SESSION_COOKIE;
 
@@ -37,6 +38,7 @@ export async function createSession(
   // Lax, not Strict: a tap on an ntfy notification opens the admin from
   // another app, and Strict cookies are not sent then.
   c.set(COOKIE_NAME, token, sessionCookieOptions(days * 24 * 60 * 60));
+  c.set(HINT_SESSION, "1", hintCookieOptions(days * 24 * 60 * 60));
 }
 
 /**
@@ -116,6 +118,7 @@ export async function destroySession() {
       .catch(() => {});
   }
   c.delete(COOKIE_NAME);
+  c.delete(HINT_SESSION);
 }
 
 export async function requireSession(): Promise<SessionUser> {

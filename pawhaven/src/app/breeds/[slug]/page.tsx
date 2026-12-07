@@ -3,7 +3,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
-import { getSession } from "@/lib/auth";
 import { KENNEL, homeBase, isKennelPlaceholder, licenceLine } from "@/lib/kennel";
 import {
   BREED_PROGRAMS,
@@ -23,7 +22,12 @@ import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
 import { petPhotoAlt } from "@/lib/photo-alt";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
+// Empty list: each page is built on its first visit, then served from cache.
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -64,8 +68,7 @@ export default async function BreedHubPage({ params }: PageProps) {
     notFound();
   }
 
-  const [user, pets, stats, looks] = await Promise.all([
-    getSession(),
+  const [pets, stats, looks] = await Promise.all([
     db.pet.findMany({
       where: { breedPrimary: program.breed, status: { in: ["AVAILABLE", "PENDING"] } },
       include: { media: { orderBy: { sortOrder: "asc" } } },
@@ -76,16 +79,8 @@ export default async function BreedHubPage({ params }: PageProps) {
     getBreedLooks(program.breed),
   ]);
 
-  const savedIds = user
-    ? new Set(
-        (
-          await db.savedPet.findMany({
-            where: { userId: user.id, petId: { in: pets.map((p) => p.id) } },
-            select: { petId: true },
-          })
-        ).map((s) => s.petId),
-      )
-    : new Set<string>();
+  // Saved state loads in the browser (/api/me) so this page can be cached.
+  const savedIds = new Set<string>();
 
   const cards = pets.map((pet) => {
     const photos = pet.media.filter((m) => m.type === "PHOTO");

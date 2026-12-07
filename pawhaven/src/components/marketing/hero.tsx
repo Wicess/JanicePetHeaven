@@ -483,7 +483,7 @@ function BackgroundFx() {
       {/* Brand orb — terracotta, bottom-right */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-24 -right-24 h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl lg:opacity-80"
+        className="pointer-events-none absolute -right-24 top-[24rem] h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl lg:opacity-80"
       />
     </>
   );

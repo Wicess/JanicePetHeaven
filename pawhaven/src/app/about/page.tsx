@@ -36,7 +36,8 @@ const VALUES = [
 ];
 
 // Dynamic like the other pages that read the DB, so builds never need it.
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 
 // The stock photo this page used showed a cat, on a dog breeder's About page.
 const FALLBACK_PHOTO =

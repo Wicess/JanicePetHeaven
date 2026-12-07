@@ -5,7 +5,6 @@ import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { homeDescription, overall } from "@/lib/seo-copy";
 import { db } from "@/lib/db";
 import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
-import { getSession } from "@/lib/auth";
 import { Hero } from "@/components/marketing/hero";
 import { CategoryGrid } from "@/components/marketing/category-grid";
 import { FeaturedPets } from "@/components/marketing/featured-pets";
@@ -17,7 +16,8 @@ import { HomeFaq } from "@/components/marketing/home-faq";
 import { Reveal } from "@/components/motion/reveal";
 import { petPhotoAlt } from "@/lib/photo-alt";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 
 /* No brand (nobody searches it yet): the three breeds as buyers type them,
    with "Mini Poodle" because the stock is mostly Miniature. The description
@@ -47,7 +47,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const user = await getSession();
   await refreshBreedPrograms();
   const [perBreed, petCount, posts, products, productCount] = await Promise.all([
     /* The newest two of each breed, so the hero and the grid can show every
@@ -80,19 +79,8 @@ export default async function Home() {
     db.product.count({ where: { isActive: true } }),
   ]);
 
-  const savedIds = user
-    ? new Set(
-        (
-          await db.savedPet.findMany({
-            where: {
-              userId: user.id,
-              petId: { in: perBreed.flat().map((p) => p.id) },
-            },
-            select: { petId: true },
-          })
-        ).map((s) => s.petId),
-      )
-    : new Set<string>();
+  // Saved state loads in the browser (/api/me) so this page can be cached.
+  const savedIds = new Set<string>();
 
   /*
    * Mirrors the mapping in /adopt exactly. `PetCard` renders the status badge,

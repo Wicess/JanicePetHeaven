@@ -27,7 +27,8 @@ import { PetCard } from "@/components/marketing/pet-card";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 import { Button } from "@/components/ui/button";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 // Unknown slugs are a real 404, not a 200 "not found" page.
 export const dynamicParams = false;
 

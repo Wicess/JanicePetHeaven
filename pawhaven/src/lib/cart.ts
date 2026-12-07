@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { HINT_CART, hintCookieOptions } from "@/lib/visitor-hint";
 
 const COOKIE_NAME = "pawhaven_cart";
 const COOKIE_DAYS = 30;
@@ -53,6 +54,7 @@ export async function getOrCreateCart(): Promise<{ id: string }> {
     path: "/",
     expires: new Date(Date.now() + COOKIE_DAYS * 24 * 60 * 60 * 1000),
   });
+  c.set(HINT_CART, "1", hintCookieOptions(COOKIE_DAYS * 24 * 60 * 60));
 
   return { id: cart.id };
 }
@@ -111,4 +113,5 @@ export async function getCartItemCount(): Promise<number> {
 export async function clearCartCookie() {
   const c = await cookies();
   c.delete(COOKIE_NAME);
+  c.delete(HINT_CART);
 }

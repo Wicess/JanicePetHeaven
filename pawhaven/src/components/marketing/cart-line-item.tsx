@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { removeCartItem, updateCartItem } from "@/app/actions/cart";
 import { formatCurrency } from "@/lib/utils";
+import { refreshMe } from "@/components/layout/me-provider";
 
 interface Props {
   itemId: string;
@@ -39,6 +40,7 @@ export function CartLineItem({
     setQty(cap);
     startTransition(async () => {
       await updateCartItem(itemId, cap);
+      refreshMe();
       router.refresh();
     });
   };
@@ -47,6 +49,7 @@ export function CartLineItem({
     setRemoving(true);
     startTransition(async () => {
       await removeCartItem(itemId);
+      refreshMe();
       router.refresh();
     });
   };

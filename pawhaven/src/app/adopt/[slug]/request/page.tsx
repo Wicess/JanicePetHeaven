@@ -9,6 +9,7 @@ import { KENNEL, isKennelPlaceholder } from "@/lib/kennel";
 import { programForBreed } from "@/lib/breed-programs";
 import { formatPetAge } from "@/lib/utils";
 import { PuppyPackForm } from "@/components/marketing/puppy-pack-form";
+import { DELIVERY_STATES } from "@/lib/locations";
 import { VerificationBar } from "@/components/marketing/verification-bar";
 
 export const dynamic = "force-dynamic";
@@ -177,6 +178,7 @@ export default async function RequestPackPage({ params }: PageProps) {
                 breed={pet.breedPrimary ?? "dog"}
                 priceCents={pet.adoptionFeeCents}
                 realityCheck={program?.realityCheck}
+                states={DELIVERY_STATES.map((s) => ({ abbr: s.abbr, name: s.name }))}
               />
             ) : (
               <div className="rounded-3xl border border-ink/10 bg-cream-50 p-6 text-center sm:p-8">

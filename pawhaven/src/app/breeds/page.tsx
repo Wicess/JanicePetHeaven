@@ -11,7 +11,8 @@ import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { petPhotoAlt } from "@/lib/photo-alt";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 
 // A function, not a constant: the location is admin-editable.
 export function generateMetadata(): Metadata {

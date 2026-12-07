@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { petPath } from "@/lib/pet-path";
 import { getBreedStats } from "@/lib/breed-stats";
 import { clampDescription, fromPrice, overall } from "@/lib/seo-copy";
-import { getSession } from "@/lib/auth";
 import {
   parseFilters,
   buildWhere,
@@ -69,8 +68,7 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
   const where = buildWhere(filters);
   const orderBy = buildOrderBy(filters.sort);
 
-  const [user, [pets, total], breedGroups] = await Promise.all([
-    getSession(),
+  const [[pets, total], breedGroups] = await Promise.all([
     Promise.all([
       db.pet.findMany({
         where,
@@ -102,19 +100,8 @@ export default async function AdoptPage({ searchParams }: AdoptPageProps) {
      that has to say how many there are with no filter applied. */
   const availableTotal = categories.reduce((n, c) => n + c.count, 0);
 
-  const savedIds = user
-    ? new Set(
-        (
-          await db.savedPet.findMany({
-            where: {
-              userId: user.id,
-              petId: { in: pets.map((p) => p.id) },
-            },
-            select: { petId: true },
-          })
-        ).map((s) => s.petId),
-      )
-    : new Set<string>();
+  // Saved state loads in the browser (/api/me) so this page can be cached.
+  const savedIds = new Set<string>();
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const active = activeFilterCount(filters);

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 export const runtime = "nodejs";
 
 function escapeXml(unsafe: string): string {

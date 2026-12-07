@@ -3,7 +3,13 @@ import { AlertTriangle, Inbox, Mail, Phone } from "lucide-react";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
 import { EnquiryRow } from "@/components/admin/enquiry-row";
-import { homeTypeLabel, hoursAloneLabel } from "@/lib/puppy-pack-schema";
+import {
+  homeTypeLabel,
+  hoursAloneLabel,
+  contactMethodLabel,
+  deliveryLabel,
+  paymentMethodLabel,
+} from "@/lib/puppy-pack-schema";
 
 export const metadata = { title: "Enquiries" };
 export const dynamic = "force-dynamic";
@@ -130,8 +136,22 @@ export default async function EnquiriesPage() {
 
               {/* The screening answers, which are the point of the form. */}
               <dl className="mt-4 grid gap-x-6 gap-y-2 border-t border-cream-200 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                <Fact label="Home">
-                  {homeTypeLabel(e.homeType)} · {e.postalCode}
+                <Fact label="Address">
+                  {e.addressLine1
+                    ? [e.addressLine1, e.addressLine2, `${e.city}, ${e.state} ${e.postalCode}`]
+                        .filter(Boolean)
+                        .join(", ")
+                    : `ZIP ${e.postalCode}`}
+                </Fact>
+                <Fact label="Home">{homeTypeLabel(e.homeType)}</Fact>
+                <Fact label="Contact by">
+                  {e.preferredContact ? contactMethodLabel(e.preferredContact) : "Not asked"}
+                </Fact>
+                <Fact label="Delivery">
+                  {e.deliveryMethod ? deliveryLabel(e.deliveryMethod) : "Not asked"}
+                </Fact>
+                <Fact label="Pays by">
+                  {e.paymentMethod ? paymentMethodLabel(e.paymentMethod) : "Not asked"}
                 </Fact>
                 <Fact label="Alone daily">{hoursAloneLabel(e.hoursAlone)}</Fact>
                 <Fact label="Wants to pay">

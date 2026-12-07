@@ -6,7 +6,12 @@ import { db } from "@/lib/db";
 import { BlogPostCard } from "@/components/marketing/blog-post-card";
 import { blogCategoryMeta } from "@/lib/blog-seo";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
+// Empty list: each page is built on its first visit, then served from cache.
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;

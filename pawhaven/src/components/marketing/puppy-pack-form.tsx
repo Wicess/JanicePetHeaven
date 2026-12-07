@@ -16,8 +16,11 @@ import {
   type PuppyPackState,
 } from "@/app/actions/puppy-pack";
 import {
+  CONTACT_METHODS,
+  DELIVERY_CHOICES,
   HOME_TYPES,
   HOURS_ALONE_BANDS,
+  PAYMENT_METHODS,
   TIMELINES,
 } from "@/lib/puppy-pack-schema";
 import { Button } from "@/components/ui/button";
@@ -33,7 +36,11 @@ interface PuppyPackFormProps {
   priceCents: number;
   /** Breed-specific downsides, shown inline above the acknowledgement. */
   realityCheck?: { title: string; body: string }[];
+  /** States we deliver to, passed from the server so the list stays out of the bundle. */
+  states: { abbr: string; name: string }[];
 }
+
+type Delivery = (typeof DELIVERY_CHOICES)[number]["value"];
 
 const initialState: PuppyPackState = { status: "idle" };
 
@@ -54,8 +61,11 @@ export function PuppyPackForm({
   breed,
   priceCents,
   realityCheck = [],
+  states,
 }: PuppyPackFormProps) {
   const [plan, setPlan] = React.useState<"DEPOSIT" | "FULL">("DEPOSIT");
+  const [delivery, setDelivery] = React.useState<Delivery>("PICKUP");
+  const [payMethod, setPayMethod] = React.useState<string>("");
   const down = depositFor(priceCents);
   const [state, formAction] = React.useActionState(
     requestPuppyPack,
@@ -160,27 +170,113 @@ export function PuppyPackForm({
           </Field>
 
           <Field
-            id="postalCode"
-            label="ZIP code"
-            hint="Tells us the drive, and your state's rules."
-            error={errors.postalCode}
+            id="preferredContact"
+            label="Best way to reach you"
+            error={errors.preferredContact}
             required
           >
-            <input
-              id="postalCode"
-              name="postalCode"
-              required
-              inputMode="numeric"
-              autoComplete="postal-code"
-              className={inputClass(errors.postalCode)}
-              placeholder="28173"
-            />
+            <SelectShell>
+              <select
+                id="preferredContact"
+                name="preferredContact"
+                required
+                defaultValue="CALL"
+                className={cn(inputClass(errors.preferredContact), "appearance-none pr-11")}
+              >
+                {CONTACT_METHODS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </SelectShell>
           </Field>
         </div>
       </Section>
 
       <Section
         step={2}
+        title="Your address"
+        blurb="Goes on your invoice and sales contract, and tells us the delivery route."
+      >
+        <div className="grid gap-5 sm:grid-cols-6">
+          <div className="sm:col-span-4">
+            <Field id="addressLine1" label="Street address" error={errors.addressLine1} required>
+              <input
+                id="addressLine1"
+                name="addressLine1"
+                required
+                autoComplete="address-line1"
+                className={inputClass(errors.addressLine1)}
+                placeholder="1420 Maple Avenue"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field id="addressLine2" label="Apt, suite" error={errors.addressLine2}>
+              <input
+                id="addressLine2"
+                name="addressLine2"
+                autoComplete="address-line2"
+                className={inputClass(errors.addressLine2)}
+                placeholder="Apt 4B"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-3">
+            <Field id="city" label="City" error={errors.city} required>
+              <input
+                id="city"
+                name="city"
+                required
+                autoComplete="address-level2"
+                className={inputClass(errors.city)}
+                placeholder="Charlotte"
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field id="state" label="State" error={errors.state} required>
+              <SelectShell>
+                <select
+                  id="state"
+                  name="state"
+                  required
+                  defaultValue=""
+                  autoComplete="address-level1"
+                  className={cn(inputClass(errors.state), "appearance-none pr-11")}
+                >
+                  <option value="" disabled>
+                    Choose
+                  </option>
+                  {states.map((s) => (
+                    <option key={s.abbr} value={s.abbr}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </SelectShell>
+            </Field>
+          </div>
+          <div className="sm:col-span-1">
+            <Field id="postalCode" label="ZIP" error={errors.postalCode} required>
+              <input
+                id="postalCode"
+                name="postalCode"
+                required
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={10}
+                className={inputClass(errors.postalCode)}
+                placeholder="28173"
+              />
+            </Field>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        step={3}
         title="Your home"
         blurb="The part that actually decides whether a puppy thrives with you."
       >
@@ -275,7 +371,7 @@ export function PuppyPackForm({
       </Section>
 
       <Section
-        step={3}
+        step={4}
         title="Your timing"
         blurb="Still researching is a perfectly good answer — it changes what we send."
       >
@@ -321,11 +417,57 @@ export function PuppyPackForm({
       </Section>
 
       <Section
-        step={4}
-        title="How you'd like to pay"
-        blurb="Choose now so your invoice shows the right amount. Nothing is charged today: we send payment details after your video call."
+        step={5}
+        title="Delivery and payment"
+        blurb="Choose now so your invoice shows the right amounts. Nothing is charged today: we send payment details after your video call."
       >
+        <fieldset className="mb-8">
+          <legend className="text-sm font-medium text-ink">
+            How {petName} gets to you
+            <span className="text-terracotta" aria-hidden>
+              {" "}
+              *
+            </span>
+          </legend>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {DELIVERY_CHOICES.map((d) => {
+              const on = delivery === d.value;
+              return (
+                <label
+                  key={d.value}
+                  className={cn(
+                    "flex cursor-pointer flex-col gap-1 rounded-2xl border-2 p-4 transition-colors",
+                    "focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2 focus-within:ring-offset-cream-50",
+                    on ? "border-ink bg-cream-50" : "border-ink/10 bg-cream-100 hover:border-ink/30",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="deliveryMethod"
+                    value={d.value}
+                    checked={on}
+                    onChange={() => setDelivery(d.value)}
+                    className="sr-only"
+                  />
+                  <span className="text-sm font-semibold text-ink">{d.label}</span>
+                  <span className="text-xs leading-relaxed text-ink-muted">{d.note}</span>
+                </label>
+              );
+            })}
+          </div>
+          {errors.deliveryMethod ? (
+            <p className="mt-1.5 text-xs font-semibold text-terracotta-dark">{errors.deliveryMethod}</p>
+          ) : null}
+        </fieldset>
+
         <fieldset>
+          <p className="mb-3 text-sm font-medium text-ink">
+            Payment option
+            <span className="text-terracotta" aria-hidden>
+              {" "}
+              *
+            </span>
+          </p>
           <legend className="sr-only">Payment option</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
@@ -381,11 +523,27 @@ export function PuppyPackForm({
               );
             })}
           </div>
-          <p className="mt-3 text-xs text-ink-muted">
-            Either way it is refundable in full for {DEPOSIT_REFUND_DAYS} days.
-            Delivery, if you want it, is quoted separately.
-          </p>
         </fieldset>
+
+        <div className="mt-8">
+          <Segmented
+            name="paymentMethod"
+            legend="How you'll send the payment"
+            hint="We never take card details on this site. Payment details come from us, by email and in your chat, after the video call."
+            options={PAYMENT_METHODS.map((m) => ({ value: m.value, label: m.label }))}
+            defaultValue=""
+            onChange={setPayMethod}
+            error={errors.paymentMethod}
+          />
+        </div>
+
+        <OrderSummary
+          petName={petName}
+          priceCents={priceCents}
+          plan={plan}
+          delivery={delivery}
+          payMethod={PAYMENT_METHODS.find((m) => m.value === payMethod)?.label ?? null}
+        />
       </Section>
 
       {/* The filter that matters. The realities are inlined so the box can be
@@ -431,6 +589,21 @@ export function PuppyPackForm({
           <p className="mt-2 pl-[30px] text-xs font-semibold text-terracotta-dark">
             {errors.acknowledgedBreedRealities}
           </p>
+        ) : null}
+
+        <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            name="isAdult"
+            required
+            className="mt-0.5 h-[18px] w-[18px] flex-shrink-0 accent-terracotta"
+          />
+          <span className="text-ink-soft">
+            I am 18 or older, and the details above are true.
+          </span>
+        </label>
+        {errors.isAdult ? (
+          <p className="mt-2 pl-[30px] text-xs font-semibold text-terracotta-dark">{errors.isAdult}</p>
         ) : null}
       </div>
 
@@ -538,6 +711,132 @@ function SuccessPanel({
 }
 
 /** A numbered block of related questions. */
+/**
+ * Every figure the buyer will see on their invoice, worked out in the open:
+ * the price, the delivery line, the plan's arithmetic, and when each amount
+ * falls due. Same helpers as the invoice (depositFor), so they always agree.
+ */
+function OrderSummary({
+  petName,
+  priceCents,
+  plan,
+  delivery,
+  payMethod,
+}: {
+  petName: string;
+  priceCents: number;
+  plan: "DEPOSIT" | "FULL";
+  delivery: Delivery;
+  payMethod: string | null;
+}) {
+  if (priceCents <= 0) return null;
+  const full = plan === "FULL";
+  const down = depositFor(priceCents);
+  const dueFirst = full ? priceCents : down;
+  const balance = priceCents - dueFirst;
+  const pickup = delivery === "PICKUP";
+  const deliveryName = DELIVERY_CHOICES.find((d) => d.value === delivery)?.label ?? "";
+  const exact = (priceCents * DEPOSIT_PERCENT) / 100;
+  const rounded = exact !== down;
+
+  const Row = ({
+    label,
+    sub,
+    value,
+    strong,
+  }: {
+    label: React.ReactNode;
+    sub?: React.ReactNode;
+    value: React.ReactNode;
+    strong?: boolean;
+  }) => (
+    <div className={cn("flex items-start justify-between gap-4 py-2.5", strong && "font-semibold text-ink")}>
+      <div className="min-w-0">
+        <p className={cn("text-sm", strong ? "text-ink" : "text-ink-soft")}>{label}</p>
+        {sub ? <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{sub}</p> : null}
+      </div>
+      <p className={cn("flex-none text-right text-sm tabular-nums", strong ? "text-ink" : "text-ink-soft")}>
+        {value}
+      </p>
+    </div>
+  );
+
+  return (
+    <div
+      aria-live="polite"
+      className="mt-8 rounded-2xl border border-ink/10 bg-cream-100 p-5 md:p-6"
+    >
+      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+        Your order, worked out
+      </p>
+
+      <div className="mt-3 divide-y divide-ink/10">
+        <Row label={`${petName}, puppy price`} sub="As listed. No added fees." value={formatCurrency(priceCents)} />
+        <Row
+          label={`Delivery: ${deliveryName}`}
+          sub={pickup ? "Collecting in person costs nothing." : "Quoted to you before you pay anything; never added without your agreement."}
+          value={pickup ? formatCurrency(0) : "Quoted"}
+        />
+        <Row
+          label="Total"
+          sub={pickup ? undefined : "Plus the delivery quote"}
+          value={formatCurrency(priceCents)}
+          strong
+        />
+      </div>
+
+      <div className="mt-4 rounded-xl bg-cream-50 p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+          {full ? "Pay in full" : `${DEPOSIT_PERCENT}% down payment`}
+        </p>
+        <div className="mt-1 divide-y divide-ink/10">
+          {full ? (
+            <Row label="Payment in full" sub={`100% of ${formatCurrency(priceCents)}`} value={formatCurrency(priceCents)} />
+          ) : (
+            <>
+              <Row
+                label={`Down payment (${DEPOSIT_PERCENT}%)`}
+                sub={
+                  <>
+                    {formatCurrency(priceCents)} × {DEPOSIT_PERCENT}% = {formatCurrency(exact)}
+                    {rounded ? `, rounded to ${formatCurrency(down)}` : ""}
+                  </>
+                }
+                value={formatCurrency(down)}
+              />
+              <Row
+                label="Balance"
+                sub={`${formatCurrency(priceCents)} − ${formatCurrency(down)}`}
+                value={formatCurrency(balance)}
+              />
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 divide-y divide-ink/10">
+        <Row label="Due today" sub="Nothing is charged on this site." value={formatCurrency(0)} />
+        <Row
+          label="Due after your video call"
+          sub={payMethod ? `By ${payMethod}. We send the details.` : "Choose a payment method above."}
+          value={formatCurrency(dueFirst)}
+          strong
+        />
+        <Row
+          label="Due at handover"
+          sub={pickup ? undefined : "Plus the delivery quote, if not already paid"}
+          value={formatCurrency(balance)}
+        />
+      </div>
+
+      <p className="mt-4 text-xs leading-relaxed text-ink-muted">
+        Your {full ? "payment" : "down payment"} is refundable in full for {DEPOSIT_REFUND_DAYS} days.
+        {" "}{petName} stays listed until a payment reaches us.
+      </p>
+    </div>
+  );
+}
+
 function Section({
   step,
   title,
@@ -629,6 +928,7 @@ function Segmented({
   options,
   defaultValue,
   error,
+  onChange,
 }: {
   name: string;
   legend: string;
@@ -636,6 +936,7 @@ function Segmented({
   options: { value: string; label: string }[];
   defaultValue: string;
   error?: string;
+  onChange?: (value: string) => void;
 }) {
   return (
     <fieldset>
@@ -665,6 +966,7 @@ function Segmented({
               name={name}
               value={option.value}
               defaultChecked={option.value === defaultValue}
+              onChange={onChange ? () => onChange(option.value) : undefined}
               required
               className="sr-only"
             />

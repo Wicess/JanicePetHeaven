@@ -52,47 +52,78 @@ export function enquiryNumber(id: string): string {
 }
 
 /** Sent the moment a family asks for a puppy: the full price, nothing due yet. */
+const PAY_METHOD_LABEL: Record<string, string> = {
+  ZELLE: "Zelle",
+  BANK_TRANSFER: "Bank transfer",
+  CHECK: "Check",
+};
+
 export function puppyRequestInvoice(input: {
   readonly enquiryId: string;
   readonly createdAt: Date;
   readonly pet: InvoicePet;
   readonly priceCents: number;
   readonly photo: string | null;
-  readonly buyer: { name: string; email: string; phone: string; postalCode: string };
+  readonly buyer: { name: string; email: string; phone: string; postalCode: string; address?: string[] };
   readonly plan: PaymentPlanChoice;
+  readonly delivery?: "PICKUP" | "GROUND" | "FLIGHT_NANNY" | null;
+  readonly paymentMethod?: string | null;
 }): InvoiceData {
   const { pet, priceCents, buyer } = input;
   const breed = pet.breedPrimary ?? "puppy";
   const full = input.plan === "FULL";
   const deposit = full ? priceCents : depositFor(priceCents);
+  const pickup = input.delivery === "PICKUP";
+  const deliveryLine = !input.delivery
+    ? { name: "Delivery or collection", detail: `Collect by appointment, or door-to-door delivery to ${buyer.postalCode}` }
+    : pickup
+      ? { name: "Collection in person", detail: "At our home, by appointment" }
+      : input.delivery === "GROUND"
+        ? { name: "Ground delivery", detail: `Driven to your door, ${buyer.postalCode}` }
+        : { name: "Flight nanny", detail: "Hand-over at your nearest major airport" };
+  const method = PAY_METHOD_LABEL[input.paymentMethod ?? ""] ?? null;
   return {
     title: "Invoice",
     numberLabel: "Puppy request",
     number: enquiryNumber(input.enquiryId),
     date: dateLabel(input.createdAt),
     status: { label: "Requested · nothing to pay yet", tone: "info" },
-    billTo: { name: buyer.name, email: buyer.email, phone: formatPhone(buyer.phone), address: [`ZIP ${buyer.postalCode}`] },
+    billTo: {
+      name: buyer.name,
+      email: buyer.email,
+      phone: formatPhone(buyer.phone),
+      address: buyer.address?.length ? buyer.address : [`ZIP ${buyer.postalCode}`],
+    },
     puppy: { name: pet.name, photo: input.photo, facts: puppyFacts(pet) },
     lines: [
       { name: `${pet.name}, ${breed} puppy`, detail: "Price as listed, nothing added", qty: 1, unitCents: priceCents },
       {
-        name: "Delivery or collection",
-        detail: `Collect by appointment, or door-to-door delivery to ${buyer.postalCode}`,
+        ...deliveryLine,
         qty: 1,
         unitCents: null,
-        amountLabel: "Quoted to you",
+        amountLabel: pickup ? "Free" : "Quoted to you",
       },
     ],
-    totals: full
-      ? [
-          { label: "Puppy price", value: formatCurrency(priceCents) },
-          { label: "Payment plan", value: "Pay in full" },
-        ]
-      : [
-          { label: "Puppy price", value: formatCurrency(priceCents) },
-          { label: `Down payment (${DEPOSIT_PERCENT}%)`, value: formatCurrency(deposit) },
-          { label: "Balance at handover", value: formatCurrency(priceCents - deposit) },
-        ],
+    totals: [
+      { label: "Puppy price", value: formatCurrency(priceCents) },
+      { label: "Delivery", value: pickup ? "Free" : input.delivery ? "Quoted separately" : "Quoted to you" },
+      ...(full
+        ? [
+            { label: "Payment plan", value: "Pay in full" },
+            { label: "Balance at handover", value: formatCurrency(0) },
+          ]
+        : [
+            {
+              label: `Down payment (${DEPOSIT_PERCENT}% of ${formatCurrency(priceCents)})`,
+              value: formatCurrency(deposit),
+            },
+            {
+              label: "Balance at handover",
+              value: `${formatCurrency(priceCents)} - ${formatCurrency(deposit)} = ${formatCurrency(priceCents - deposit)}`,
+            },
+          ]),
+      ...(method ? [{ label: "Paying by", value: method }] : []),
+    ],
     due: {
       label: full ? "Payment in full" : `Down payment (${DEPOSIT_PERCENT}%)`,
       cents: deposit,

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ClipboardList, Search } from "lucide-react";
 import { db } from "@/lib/db";
-import { getSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { PetCard } from "@/components/marketing/pet-card";
 import { petPhotoAlt } from "@/lib/photo-alt";
@@ -14,10 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/apply" },
 };
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 
 export default async function ApplyLandingPage() {
-  const user = await getSession();
 
   const pets = await db.pet.findMany({
     where: { status: "AVAILABLE" },
@@ -30,16 +29,8 @@ export default async function ApplyLandingPage() {
 
   // Without this the save button rendered "unsaved" for dogs the visitor had
   // already saved, and clicking it looked like it had done nothing.
-  const savedIds = user
-    ? new Set(
-        (
-          await db.savedPet.findMany({
-            where: { userId: user.id, petId: { in: pets.map((p) => p.id) } },
-            select: { petId: true },
-          })
-        ).map((s) => s.petId),
-      )
-    : new Set<string>();
+  // Saved state loads in the browser (/api/me) so this page can be cached.
+  const savedIds = new Set<string>();
 
   const cards = pets.map((pet) => {
     const photos = pet.media.filter((m) => m.type === "PHOTO");

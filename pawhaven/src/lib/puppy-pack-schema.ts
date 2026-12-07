@@ -53,13 +53,65 @@ export function hoursAloneLabel(hours: number) {
   );
 }
 
+/** How the puppy reaches the buyer. Fees for the two delivery options are
+ *  quoted per puppy (they move with fuel and airfare), never invented here. */
+export const DELIVERY_CHOICES = [
+  { value: "PICKUP", label: "Collect in person", note: "Free. By appointment at our home." },
+  { value: "GROUND", label: "Ground delivery", note: "A staff member drives your puppy to your door, stopping every 2-3 hours. Fee quoted to you." },
+  { value: "FLIGHT_NANNY", label: "Flight nanny", note: "A person flies with your puppy in the cabin and hands over at your nearest major airport. Fee quoted to you." },
+] as const;
+
+/** The payment rails the reservation flow actually supports. */
+export const PAYMENT_METHODS = [
+  { value: "ZELLE", label: "Zelle" },
+  { value: "BANK_TRANSFER", label: "Bank transfer" },
+  { value: "CHECK", label: "Check" },
+] as const;
+
+export const CONTACT_METHODS = [
+  { value: "CALL", label: "Phone call" },
+  { value: "TEXT", label: "Text message" },
+  { value: "WHATSAPP", label: "WhatsApp" },
+  { value: "EMAIL", label: "Email" },
+] as const;
+
+export function deliveryLabel(value: string | null | undefined) {
+  return DELIVERY_CHOICES.find((d) => d.value === value)?.label ?? "Not chosen";
+}
+export function paymentMethodLabel(value: string | null | undefined) {
+  return PAYMENT_METHODS.find((m) => m.value === value)?.label ?? "Not chosen";
+}
+export function contactMethodLabel(value: string | null | undefined) {
+  return CONTACT_METHODS.find((m) => m.value === value)?.label ?? "Not chosen";
+}
+
 export const puppyPackSchema = z.object({
   petSlug: z.string().min(1),
 
   fullName: z.string().min(2, "Please enter your full name").max(120),
   email: z.string().email("Please enter a valid email address"),
   phone: z.string().min(7, "We call before we place a puppy").max(40),
-  postalCode: z.string().min(3, "Required").max(12),
+  preferredContact: z.enum(["CALL", "TEXT", "WHATSAPP", "EMAIL"]).default("CALL"),
+
+  // Full address: needed for the sales contract, the invoice and delivery.
+  addressLine1: z.string().trim().min(4, "Enter your street address").max(160),
+  addressLine2: z.string().trim().max(80).optional().or(z.literal("")),
+  city: z.string().trim().min(2, "Enter your city").max(80),
+  state: z.string().regex(/^[A-Z]{2}$/, "Choose your state"),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^\d{5}(-\d{4})?$/, "Enter a 5-digit ZIP code"),
+
+  deliveryMethod: z.enum(["PICKUP", "GROUND", "FLIGHT_NANNY"], {
+    errorMap: () => ({ message: "Choose how you'd like to receive your puppy" }),
+  }),
+  paymentMethod: z.enum(["ZELLE", "BANK_TRANSFER", "CHECK"], {
+    errorMap: () => ({ message: "Choose how you'd like to pay" }),
+  }),
+  isAdult: z.literal(true, {
+    errorMap: () => ({ message: "You must be 18 or older to buy a puppy" }),
+  }),
 
   homeType: z.enum(["HOUSE", "APARTMENT", "CONDO", "TOWNHOUSE", "FARM", "OTHER"]),
 

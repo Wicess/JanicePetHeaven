@@ -267,7 +267,7 @@
   filter: drop-shadow(0 0 3px rgba(226, 114, 91, 0.45));
   z-index: 30;
   pointer-events: none;
-  animation: chat-beam-rotate 5s linear infinite;
+  animation: chat-beam-rotate 5s linear 3;
 }
 .chat-beam-strong::before {
   padding: 3px;
@@ -295,7 +295,7 @@
   border-radius: 9999px;
   background: rgb(31 106 120 / 0.28);
   pointer-events: none;
-  animation: chat-pulse-out 4.8s ease-out infinite;
+  animation: chat-pulse-out 4.8s ease-out 3 forwards;
 }
 
 @keyframes chat-online-blink {

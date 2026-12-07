@@ -14,12 +14,11 @@ import { ConditionalChrome } from "@/components/layout/conditional-chrome";
 import { ChatDeferred } from "@/components/chat/chat-deferred";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getSession } from "@/lib/auth";
-import { getCartItemCount } from "@/lib/cart";
 import { baseMetadata, siteJsonLd } from "@/lib/seo";
 import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { KENNEL } from "@/lib/kennel";
+import { MeProvider } from "@/components/layout/me-provider";
 
 const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -69,10 +68,9 @@ export default async function RootLayout({
   // Cheap (TTL-gated): keeps the admin-edited licence, phone and address
   // current on every render without each page having to ask.
   await Promise.all([refreshKennelSettings(), refreshBreedPrograms()]);
-  const [user, cartCount] = await Promise.all([
-    getSession(),
-    getCartItemCount(),
-  ]);
+  // No cookies are read here: that is what lets every public page be served
+  // from the edge cache. The header's account and cart state load in the
+  // browser instead (MeProvider), and only for visitors who have either.
   return (
     <html
       lang="en-US"
@@ -100,15 +98,17 @@ export default async function RootLayout({
         <ConditionalChrome>
           <ScrollProgress />
         </ConditionalChrome>
-        <ConditionalChrome>
-          <SiteHeader user={user} cartCount={cartCount} />
-        </ConditionalChrome>
-        <div id="main" className="flex flex-1 flex-col">
-          {children}
-        </div>
-        <ConditionalChrome>
-          <SiteFooter />
-        </ConditionalChrome>
+        <MeProvider>
+          <ConditionalChrome>
+            <SiteHeader />
+          </ConditionalChrome>
+          <div id="main" className="flex flex-1 flex-col">
+            {children}
+          </div>
+          <ConditionalChrome>
+            <SiteFooter />
+          </ConditionalChrome>
+        </MeProvider>
         {/* Live chat: loaded after idle, never on admin pages (chat-deferred.tsx). */}
         <ChatDeferred />
       </body>

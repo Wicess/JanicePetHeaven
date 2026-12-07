@@ -21,7 +21,8 @@ import { Button } from "@/components/ui/button";
   Every number is read live from the catalogue, and the page promises no
   go-home date: the date for each puppy is in its information pack.
 */
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
 
 const TITLE = "Christmas Puppies for Sale · Reserve for the Holidays";
 const PATH = "/christmas-puppies-for-sale";

@@ -11,7 +11,7 @@ import { Logo } from "@/components/layout/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { cn } from "@/lib/utils";
-import type { SessionUser } from "@/lib/auth";
+import { useMe } from "@/components/layout/me-provider";
 
 const NAV_LINKS = [
   { label: "Puppies for sale", href: "/adopt" },
@@ -22,13 +22,9 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export function SiteHeader({
-  user,
-  cartCount = 0,
-}: {
-  user: SessionUser | null;
-  cartCount?: number;
-}) {
+export function SiteHeader() {
+  // Loaded in the browser so the page itself can be cached for everyone.
+  const { user, cartCount } = useMe();
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [cmdOpen, setCmdOpen] = React.useState(false);

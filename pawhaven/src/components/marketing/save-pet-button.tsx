@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { toggleSavedPet } from "@/app/actions/saved-pets";
 import { cn } from "@/lib/utils";
+import { useMe } from "@/components/layout/me-provider";
 
 export function SavePetButton({
   petId,
@@ -19,7 +20,12 @@ export function SavePetButton({
   initialSaved: boolean;
   className?: string;
 }) {
+  const { savedPetIds } = useMe();
   const [saved, setSaved] = React.useState(initialSaved);
+  // Pages are cached, so "saved" arrives from /api/me after the first paint.
+  React.useEffect(() => {
+    if (savedPetIds.includes(petId)) setSaved(true);
+  }, [savedPetIds, petId]);
   const [pending, startTransition] = React.useTransition();
   const router = useRouter();
 

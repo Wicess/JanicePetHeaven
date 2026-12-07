@@ -855,6 +855,16 @@ model PuppyEnquiry {
   phone      String
   postalCode String
 
+  /// Added with the full checkout: null on enquiries made before it.
+  addressLine1     String?
+  addressLine2     String?
+  city             String?
+  state            String?
+  preferredContact ContactMethod?
+  deliveryMethod   DeliveryChoice?
+  paymentMethod    DepositRail?
+  isAdult          Boolean         @default(false)
+
   homeType   HousingType
   hoursAlone Int
 
@@ -899,6 +909,19 @@ model PuppyEnquiry {
 /// How the deposit reaches us. Every rail here is settled by a human reading a
 /// bank statement — there is no processor webhook anywhere in this system, so
 /// no state below can advance on its own.
+enum DeliveryChoice {
+  PICKUP
+  GROUND
+  FLIGHT_NANNY
+}
+
+enum ContactMethod {
+  CALL
+  TEXT
+  WHATSAPP
+  EMAIL
+}
+
 enum DepositRail {
   BANK_TRANSFER
   ZELLE

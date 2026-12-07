@@ -7,6 +7,7 @@ import { addToCart } from "@/app/actions/cart";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn, formatCurrency } from "@/lib/utils";
+import { refreshMe } from "@/components/layout/me-provider";
 
 interface Variant {
   id: string;
@@ -33,6 +34,7 @@ export function ProductPurchase({ variants }: { variants: Variant[] }) {
     setError(null);
     startTransition(async () => {
       const result = await addToCart(variant.id, qty);
+      refreshMe();
       if (!result.ok) {
         setError(result.error ?? "Could not add to cart");
         return;

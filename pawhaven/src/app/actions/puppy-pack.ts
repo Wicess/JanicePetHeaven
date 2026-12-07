@@ -10,10 +10,15 @@ import { refreshKennelSettings } from "@/lib/kennel-settings";
 import { refreshBreedPrograms } from "@/lib/breed-programs-store";
 import { buildPuppyPackPdf } from "@/lib/puppy-pack-pdf";
 import {
+  contactMethodLabel,
+  deliveryLabel,
   homeTypeLabel,
+  paymentMethodLabel,
   puppyPackSchema,
   timelineLabel,
 } from "@/lib/puppy-pack-schema";
+import { DELIVERY_STATES } from "@/lib/locations";
+import { DEPOSIT_PERCENT, depositFor } from "@/lib/pricing";
 import { formatCurrency } from "@/lib/utils";
 import { guardValues } from "@/lib/security";
 import { paymentSafetyText } from "@/lib/payment-safety";
@@ -54,6 +59,14 @@ export async function requestPuppyPack(
     email: formData.get("email"),
     phone: formData.get("phone"),
     postalCode: formData.get("postalCode"),
+    preferredContact: formData.get("preferredContact") ?? "CALL",
+    addressLine1: formData.get("addressLine1") ?? "",
+    addressLine2: formData.get("addressLine2") ?? "",
+    city: formData.get("city") ?? "",
+    state: formData.get("state") ?? "",
+    deliveryMethod: formData.get("deliveryMethod"),
+    paymentMethod: formData.get("paymentMethod"),
+    isAdult: formData.get("isAdult") === "on",
     homeType: formData.get("homeType"),
     hoursAlone: formData.get("hoursAlone"),
     hasOtherPets: formData.get("hasOtherPets") === "on",
@@ -84,6 +97,14 @@ export async function requestPuppyPack(
   }
 
   const values = parsed.data;
+  // Only states we actually deliver to (the same list as the state pages).
+  if (!DELIVERY_STATES.some((s) => s.abbr === values.state)) {
+    return {
+      status: "error",
+      message: "Please check the highlighted fields.",
+      fieldErrors: { state: "We don't deliver to that state yet" },
+    };
+  }
 
   // Honeypot: pretend it worked so bots do not learn anything.
   if (values.website) {
@@ -137,6 +158,14 @@ export async function requestPuppyPack(
         email: values.email,
         phone: values.phone,
         postalCode: values.postalCode,
+        addressLine1: values.addressLine1,
+        addressLine2: values.addressLine2 || null,
+        city: values.city,
+        state: values.state,
+        preferredContact: values.preferredContact,
+        deliveryMethod: values.deliveryMethod,
+        paymentMethod: values.paymentMethod,
+        isAdult: values.isAdult,
         homeType: values.homeType,
         hoursAlone: values.hoursAlone,
         hasOtherPets: values.hasOtherPets,
@@ -244,6 +273,8 @@ export async function requestPuppyPack(
       after(async () => {
         const data = puppyRequestInvoice({
           plan: values.paymentPlan,
+          delivery: values.deliveryMethod,
+          paymentMethod: values.paymentMethod,
           enquiryId: savedId,
           createdAt: new Date(),
           pet: petForInvoice,
@@ -254,6 +285,7 @@ export async function requestPuppyPack(
             email: values.email,
             phone: values.phone,
             postalCode: values.postalCode,
+            address: addressLines(values),
           },
         });
         await postInvoiceToThread({
@@ -336,7 +368,12 @@ function kennelText(
     `Name:            ${v.fullName}`,
     `Email:           ${v.email}`,
     `Phone:           ${v.phone}`,
-    `ZIP:             ${v.postalCode}`,
+    `Address:         ${addressLines(v).join(", ")}`,
+    `Contact by:      ${contactMethodLabel(v.preferredContact)}`,
+    `Delivery:        ${deliveryLabel(v.deliveryMethod)}`,
+    `Pays by:         ${paymentMethodLabel(v.paymentMethod)}`,
+    `Plan:            ${v.paymentPlan === "FULL" ? "Pay in full" : `${DEPOSIT_PERCENT}% down payment`}`,
+    `18 or older:     ${v.isAdult ? "yes" : "no"}`,
     `Home:            ${homeTypeLabel(v.homeType)}`,
     `Hours alone:     ${v.hoursAlone}`,
     `Other pets:      ${v.hasOtherPets ? v.otherPetsDetail || "yes" : "none"}`,
@@ -371,7 +408,17 @@ function kennelHtml(
   <table style="border-collapse:collapse">
     ${row("Email", v.email)}
     ${row("Phone", v.phone)}
-    ${row("ZIP", v.postalCode)}
+    ${row("Address", addressLines(v).join(", "))}
+    ${row("Contact by", contactMethodLabel(v.preferredContact))}
+    ${row("Delivery", deliveryLabel(v.deliveryMethod))}
+    ${row("Pays by", paymentMethodLabel(v.paymentMethod))}
+    ${row(
+      "Plan",
+      v.paymentPlan === "FULL"
+        ? `Pay in full: ${formatCurrency(priceCents)}`
+        : `${DEPOSIT_PERCENT}% down: ${formatCurrency(depositFor(priceCents))}, then ${formatCurrency(priceCents - depositFor(priceCents))} at handover`,
+    )}
+    ${row("18 or older", v.isAdult ? "yes" : "no")}
     ${row("Home", homeTypeLabel(v.homeType))}
     ${row("Hours alone", String(v.hoursAlone))}
     ${row("Other pets", v.hasOtherPets ? v.otherPetsDetail || "yes" : "none")}
@@ -381,6 +428,18 @@ function kennelHtml(
   </table>
   ${v.message ? `<p style="margin-top:16px;padding:14px 16px;background:#F2EBE0;border-radius:10px;font-size:14px">${escapeHtml(v.message)}</p>` : ""}
 </div>`;
+}
+
+function addressLines(v: {
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+}) {
+  return [v.addressLine1, v.addressLine2, `${v.city}, ${v.state} ${v.postalCode}`].filter(
+    (l): l is string => Boolean(l),
+  );
 }
 
 function escapeHtml(value: string) {

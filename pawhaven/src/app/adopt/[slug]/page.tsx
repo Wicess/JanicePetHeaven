@@ -6,7 +6,6 @@ import { article, fitSentences, lookLines, lookPhrase, parseLook } from "@/lib/p
 import { KENNEL } from "@/lib/kennel";
 import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
-import { getSession } from "@/lib/auth";
 import { petToJsonLd } from "@/lib/jsonld";
 import { SITE, breadcrumbJsonLd } from "@/lib/seo";
 import { programForBreed } from "@/lib/breed-programs";
@@ -23,7 +22,12 @@ import { getBreedStats } from "@/lib/breed-stats";
 import { petPhotoAlt, petVideoAlt } from "@/lib/photo-alt";
 import { petPath, petUrlSlug, resolvePetSlug } from "@/lib/pet-url";
 
-export const dynamic = "force-dynamic";
+// Cached and rebuilt at most every 5 minutes; admin edits revalidate it at once.
+export const revalidate = 300;
+// Empty list: each page is built on its first visit, then served from cache.
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -116,8 +120,7 @@ export default async function PetProfilePage({ params }: PageProps) {
   const slug = await resolvePetSlug(param);
   if (!slug) notFound();
 
-  const [user, pet] = await Promise.all([
-    getSession(),
+  const [pet] = await Promise.all([
     db.pet.findUnique({
       where: { slug },
       include: {
@@ -131,7 +134,7 @@ export default async function PetProfilePage({ params }: PageProps) {
   // move permanently to the one that describes the puppy now.
   if (petUrlSlug(pet) !== param) permanentRedirect(petPath(pet));
 
-  const [related, savedRow] = await Promise.all([
+  const [related] = await Promise.all([
     db.pet.findMany({
       where: {
         status: "AVAILABLE",
@@ -141,12 +144,6 @@ export default async function PetProfilePage({ params }: PageProps) {
       include: { media: { orderBy: { sortOrder: "asc" } } },
       take: 4,
     }),
-    user
-      ? db.savedPet.findUnique({
-          where: { userId_petId: { userId: user.id, petId: pet.id } },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
   ]);
 
   // Structured data takes stills only — a video URL is not an image.
@@ -274,7 +271,7 @@ export default async function PetProfilePage({ params }: PageProps) {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-32 -right-32 -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl"
+          className="pointer-events-none absolute -right-32 top-[26rem] -z-10 h-[460px] w-[460px] rounded-full bg-terracotta/15 blur-3xl"
         />
 
         <div className="container py-10 md:py-16">
@@ -324,7 +321,7 @@ export default async function PetProfilePage({ params }: PageProps) {
                 status: pet.status,
                 microchipId: pet.microchipId,
                 priceCents: pet.adoptionFeeCents,
-                isSaved: savedRow !== null,
+                isSaved: false,
               }}
             />
           </div>
