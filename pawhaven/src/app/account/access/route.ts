@@ -29,9 +29,19 @@ export async function GET(req: NextRequest) {
 
   const user = await db.user.findUnique({
     where: { email: verified.email },
-    select: { id: true, role: true },
+    select: { id: true, role: true, emailVerified: true },
   });
   if (!user || isAdminRole(user.role)) return NextResponse.redirect(signIn);
+
+  // Opening this link is proof of control of the inbox it was sent to, so the
+  // account is now verified. That — and only that — is what lets the buyer's
+  // chat thread and invoice follow them to another device (lib/chat/core.ts).
+  // Best-effort: a failed stamp must never block the session they came for.
+  if (!user.emailVerified) {
+    await db.user
+      .update({ where: { id: user.id }, data: { emailVerified: new Date() } })
+      .catch(() => {});
+  }
 
   await createSession(user.id);
   return NextResponse.redirect(`${site}${redirectTo}`);

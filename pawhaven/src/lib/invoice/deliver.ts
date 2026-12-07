@@ -14,11 +14,22 @@ import type { InvoiceData } from "./types";
  * callers resolve it BEFORE handing the slow render to after(). Returns null
  * when chat storage is unavailable — the order itself must never fail on it.
  */
-export async function buyerThreadId(buyer: { name: string; email: string }): Promise<string | null> {
+export async function buyerThreadId(buyer: {
+  name: string;
+  email: string;
+  /** The buyer's account id, so the thread is bound to it from the start and
+   *  can follow them to another device once their account is verified. */
+  userId?: string | null;
+}): Promise<string | null> {
   try {
     const visitor = await visitorId(true);
     if (!visitor) return null;
-    const thread = await ensureThread({ visitor, email: buyer.email, name: buyer.name });
+    const thread = await ensureThread({
+      visitor,
+      email: buyer.email,
+      name: buyer.name,
+      customer: buyer.userId ? { id: buyer.userId, verified: false } : null,
+    });
     return thread.id;
   } catch (err) {
     console.error("[invoice] could not resolve the buyer's chat thread", err);

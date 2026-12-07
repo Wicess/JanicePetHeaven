@@ -11,6 +11,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS "SupportThread" (
     "id" TEXT NOT NULL,
     "visitorId" TEXT,
+    "userId" TEXT,
     "publicId" TEXT,
     "email" TEXT,
     "name" TEXT,
@@ -63,6 +64,7 @@ CREATE TABLE IF NOT EXISTS "BlockedIp" (
 CREATE UNIQUE INDEX IF NOT EXISTS "SupportThread_publicId_key" ON "SupportThread"("publicId");
 CREATE INDEX IF NOT EXISTS "SupportThread_isOpen_lastMessageAt_idx" ON "SupportThread"("isOpen", "lastMessageAt");
 CREATE INDEX IF NOT EXISTS "SupportThread_visitorId_idx" ON "SupportThread"("visitorId");
+CREATE INDEX IF NOT EXISTS "SupportThread_userId_idx" ON "SupportThread"("userId");
 CREATE INDEX IF NOT EXISTS "SupportThread_lastMessageAt_idx" ON "SupportThread"("lastMessageAt");
 CREATE INDEX IF NOT EXISTS "SupportThread_email_idx" ON "SupportThread"("email");
 CREATE INDEX IF NOT EXISTS "SupportMessage_threadId_createdAt_idx" ON "SupportMessage"("threadId", "createdAt");

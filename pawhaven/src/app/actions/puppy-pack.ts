@@ -256,7 +256,17 @@ export async function requestPuppyPack(
      thread is resolved now (it reads this browser's cookie); the image is
      rendered after the response so the buyer is not kept waiting. */
   if (enquiryId && pet.adoptionFeeCents > 0) {
-    const threadId = await buyerThreadId({ name: values.fullName, email: values.email });
+    // If this enquirer already has an account, bind the thread to it so their
+    // enquiry invoice follows them to another device once verified. We do NOT
+    // create an account here — an enquiry is not a checkout.
+    const account = await db.user
+      .findUnique({ where: { email: values.email.toLowerCase() }, select: { id: true } })
+      .catch(() => null);
+    const threadId = await buyerThreadId({
+      name: values.fullName,
+      email: values.email,
+      userId: account?.id ?? null,
+    });
     if (threadId) {
       const savedId = enquiryId;
       await db.puppyEnquiry

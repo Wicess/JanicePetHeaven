@@ -2,6 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import { isAdminRole } from "@/lib/permissions";
 import { DELIVERY_STATES } from "@/lib/locations";
 import { clientIpFrom } from "@/lib/chat/client-ip";
 import { pingStaff, pingThread } from "@/lib/chat/live-topic";
@@ -20,7 +22,74 @@ import { deriveDisplayName, newPublicId, previewLine } from "@/lib/chat/rules";
  * anyone read a stranger's conversation by typing their address. An email is
  * stored so the team knows who they are talking to, and never used to
  * retrieve anything.
+ *
+ * ── The one exception: a VERIFIED account, for cross-device ──────────────────
+ * The browser cookie alone can never follow a buyer to a new phone or laptop.
+ * So a thread also carries `userId`, and a signed-in customer whose account is
+ * VERIFIED (`User.emailVerified` — set only when they open a signed magic link
+ * we emailed to their inbox, lib/order-login.ts + /account/access) may also
+ * reach it by that id. This keeps the same guarantee: a bare passwordless
+ * sign-in (unverified) still resolves by cookie only and can read nobody
+ * else's chat. See currentCustomer / findCustomerThread below.
  */
+
+/**
+ * The signed-in customer, if any, for cross-device thread resolution.
+ *
+ * Returns null for anonymous visitors AND for staff/admins (an operator must
+ * never pull a customer thread into the public widget). `verified` gates the
+ * cross-device lookup: it is true only once the account's email is verified,
+ * which on this site means they opened a signed magic link delivered to that
+ * inbox — real proof of control, unlike the passwordless sign-in.
+ */
+export async function currentCustomer(): Promise<{ id: string; verified: boolean } | null> {
+  let user;
+  try {
+    user = await getSession();
+  } catch {
+    return null; // A sleeping DB must never break chat resolution.
+  }
+  if (!user || isAdminRole(user.role)) return null;
+  const row = await db.user.findUnique({
+    where: { id: user.id },
+    select: { emailVerified: true },
+  });
+  return { id: user.id, verified: Boolean(row?.emailVerified) };
+}
+
+/**
+ * The thread for this request, matched by the browser cookie and — only for a
+ * verified account — by account id too, so a returning buyer finds the same
+ * conversation on another device. Most recent wins when both resolve.
+ */
+export async function findCustomerThread(
+  visitor: string | null,
+  customer: { id: string; verified: boolean } | null,
+) {
+  const or: { visitorId?: string; userId?: string }[] = [];
+  if (visitor) or.push({ visitorId: visitor });
+  if (customer?.verified) or.push({ userId: customer.id });
+  if (or.length === 0) return null;
+  return db.supportThread.findFirst({
+    where: { OR: or },
+    orderBy: { lastMessageAt: "desc" },
+  });
+}
+
+/**
+ * One call for the customer read paths (poll, unread, attachment): the visitor
+ * cookie (never minted here), the signed-in customer, and their thread.
+ */
+export async function resolveCustomerThread(): Promise<{
+  visitor: string | null;
+  customer: { id: string; verified: boolean } | null;
+  thread: Awaited<ReturnType<typeof findCustomerThread>>;
+}> {
+  const visitor = await visitorId(false);
+  const customer = await currentCustomer();
+  const thread = await findCustomerThread(visitor, customer);
+  return { visitor, customer, thread };
+}
 
 /** Read the visitor id, optionally minting one. Only a route may mint. */
 export async function visitorId(create: boolean): Promise<string | null> {
@@ -72,20 +141,39 @@ async function reservePublicId(): Promise<string> {
   return `JP-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 }
 
-/** Find or create this visitor's thread, then backfill whatever identity has been learned. */
+/**
+ * Find or create this visitor's thread, then backfill whatever identity has
+ * been learned.
+ *
+ * `customer` is the signed-in buyer (never an admin — see currentCustomer).
+ * When present we resolve the existing thread by cookie OR verified account,
+ * so a logged-in buyer on a new device keeps one conversation instead of
+ * forking a second, and we stamp the account id onto the thread. Stamping is
+ * safe regardless of `verified`: the account id is only ever READ back for a
+ * verified account, so an unverified sign-in can bind but not retrieve.
+ */
 export async function ensureThread(input: {
   readonly visitor: string;
   readonly email?: string | null;
   readonly name?: string | null;
+  readonly customer?: { id: string; verified: boolean } | null;
 }) {
   const email = input.email?.trim().toLowerCase() || null;
   const name = input.name?.trim() || null;
-  const existing = await findThread(input.visitor);
+  const userId = input.customer?.id ?? null;
+  const existing = await findCustomerThread(input.visitor, input.customer ?? null);
 
   if (existing) {
-    const patch: { email?: string; name?: string; displayName?: string; publicId?: string } = {};
+    const patch: {
+      email?: string;
+      name?: string;
+      displayName?: string;
+      publicId?: string;
+      userId?: string;
+    } = {};
     if (!existing.email && email) patch.email = email;
     if (!existing.name && name) patch.name = name;
+    if (!existing.userId && userId) patch.userId = userId;
     if (!existing.publicId) patch.publicId = await reservePublicId();
     if (patch.email || patch.name || !existing.displayName) {
       patch.displayName = deriveDisplayName({
@@ -102,6 +190,7 @@ export async function ensureThread(input: {
   return db.supportThread.create({
     data: {
       visitorId: input.visitor,
+      userId,
       publicId,
       email,
       name,

@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
   customerViewing,
-  findThread,
   isChatUnavailable,
   markDelivered,
-  visitorId,
+  resolveCustomerThread,
 } from "@/lib/chat/core";
 import { getKnownEmail } from "@/lib/chat/known-email";
 import { threadTopic } from "@/lib/chat/live-topic";
@@ -28,8 +27,9 @@ const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(request: Request) {
   try {
-    const visitor = await visitorId(false);
-    const thread = await findThread(visitor);
+    // Resolved by the browser cookie and, for a verified account, by account
+    // id too — so a returning buyer sees this conversation on another device.
+    const { thread } = await resolveCustomerThread();
     const attachments = chatStorageConfigured();
 
     if (!thread) {

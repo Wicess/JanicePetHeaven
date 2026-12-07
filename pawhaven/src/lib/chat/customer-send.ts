@@ -5,8 +5,9 @@ import { db } from "@/lib/db";
 import { checkRateLimit } from "@/lib/security";
 import {
   clientIp,
+  currentCustomer,
   ensureThread,
-  findThread,
+  findCustomerThread,
   isBlocked,
   lastCustomerMessageAt,
   postMessage,
@@ -72,9 +73,14 @@ export async function openCustomerSend(input: {
     };
   }
 
+  // A signed-in buyer's thread may live under their account (another device),
+  // so resolve the existing one the same way the read paths do before deciding
+  // whether we still need an email and before touching it.
+  const customer = await currentCustomer();
+
   // An email before the first word: a conversation the team cannot answer
   // once the visitor closes the tab is one that never finishes.
-  const existing = await findThread(visitor);
+  const existing = await findCustomerThread(visitor, customer);
   const known = existing?.email ? null : await getKnownEmail();
   if (!existing?.email && !input.typedEmail && !known) {
     return {
@@ -90,6 +96,7 @@ export async function openCustomerSend(input: {
     visitor,
     email: input.typedEmail ?? known,
     name: input.name ?? null,
+    customer,
   });
   // Read BEFORE writing: an alert fires when the thread goes from nothing
   // waiting to something waiting, or after five quiet minutes.

@@ -1231,6 +1231,13 @@ model SupportThread {
   /// is found by: an email typed into the chat is unverified, so it is stored
   /// for the team and never used to retrieve anything.
   visitorId String?
+  /// The buyer's account id, stamped when a signed-in customer owns this
+  /// thread (at checkout, or when they chat while logged in). A thread is
+  /// matched by it ONLY for a VERIFIED account (User.emailVerified set, which
+  /// happens when they open a signed magic link sent to their inbox) — that is
+  /// what lets the same person reach their conversation from another device
+  /// without letting the passwordless sign-in read a stranger's chat.
+  userId    String?
   /// Short quotable handle — "PB-7K3M9". Not a credential.
   publicId  String? @unique
 
@@ -1261,6 +1268,7 @@ model SupportThread {
 
   @@index([isOpen, lastMessageAt])
   @@index([visitorId])
+  @@index([userId])
   @@index([lastMessageAt])
   @@index([email])
 }

@@ -79,7 +79,14 @@ export async function placeOrder(
 
   const number = generateOrderNumber();
   // Resolved inside the request: it reads (and may set) the chat cookie.
-  const threadId = await buyerThreadId({ name: data.name, email: data.email.toLowerCase() });
+  const threadId = await buyerThreadId({
+    name: data.name,
+    email: data.email.toLowerCase(),
+    // Bind the thread to the buyer's account so, once they verify (a magic
+    // link opened from their inbox), their invoice and chat follow them to
+    // another device — see lib/chat/core.ts.
+    userId: account.id,
+  });
 
   const order = await db.$transaction(async (tx) => {
     const created = await tx.order.create({

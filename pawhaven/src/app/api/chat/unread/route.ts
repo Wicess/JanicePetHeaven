@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findThread, visitorId } from "@/lib/chat/core";
+import { resolveCustomerThread } from "@/lib/chat/core";
 import { threadTopic } from "@/lib/chat/live-topic";
 
 /**
@@ -12,7 +12,7 @@ import { threadTopic } from "@/lib/chat/live-topic";
  */
 export async function GET(): Promise<Response> {
   try {
-    const thread = await findThread(await visitorId(false));
+    const { thread } = await resolveCustomerThread();
     return NextResponse.json(
       {
         unread: thread?.unreadForCustomer ?? 0,

@@ -1,20 +1,22 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { findThread, visitorId } from "@/lib/chat/core";
+import { resolveCustomerThread } from "@/lib/chat/core";
 import { getChatObject } from "@/lib/chat/storage";
 
 /**
- * Open a photo from the customer's OWN conversation.
+ * Open a photo (or the posted invoice) from the customer's OWN conversation.
  *
  * Ownership is the whole check: the message must belong to the thread this
- * visitor cookie resolves to. The key is read from the database, never taken
- * from the request, and the bytes are streamed through this route — no
- * storage URL is ever handed to the browser.
+ * request resolves to — the browser's visitor cookie, or, for a verified
+ * account, the thread bound to that account so the invoice opens on another
+ * device too. The key is read from the database, never taken from the request,
+ * and the bytes are streamed through this route — no storage URL ever reaches
+ * the browser.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const thread = await findThread(await visitorId(false));
+    const { thread } = await resolveCustomerThread();
     if (!thread) return new NextResponse("Not found", { status: 404 });
 
     const message = await db.supportMessage.findFirst({
