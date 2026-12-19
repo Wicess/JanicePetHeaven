@@ -262,7 +262,7 @@ function MobileHeroVideo() {
         fill
         priority
         fetchPriority="high"
-        quality={70}
+        quality={75}
         sizes="(max-width: 767px) 100vw, 1px"
         className="object-cover"
       />

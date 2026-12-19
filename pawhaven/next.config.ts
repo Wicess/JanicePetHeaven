@@ -69,6 +69,30 @@ const nextConfig: NextConfig = {
         destination: "/adopt/:slug/request",
         permanent: true,
       },
+      // Addresses people type or other sites guess; each has a real home.
+      ...Object.entries({
+        "/home": "/",
+        "/index.html": "/",
+        "/puppies": "/adopt",
+        "/available-puppies": "/adopt",
+        "/pets": "/adopt",
+        "/french-bulldog": "/breeds/french-bulldog",
+        "/french-bulldogs": "/breeds/french-bulldog",
+        "/cavapoo": "/breeds/cavapoo",
+        "/cavapoos": "/breeds/cavapoo",
+        "/poodle": "/breeds/poodle",
+        "/poodles": "/breeds/poodle",
+        "/dachshund": "/breeds/dachshund",
+        "/dachshunds": "/breeds/dachshund",
+        "/faqs": "/faq",
+        "/contact-us": "/contact",
+        "/about-us": "/about",
+        "/privacy-policy": "/privacy",
+        "/terms-of-service": "/terms",
+        "/login": "/sign-in",
+        "/signin": "/sign-in",
+        "/sitemap": "/site-map",
+      }).map(([source, destination]) => ({ source, destination, permanent: true })),
       // Rescue-era sections, deleted: send old links and bookmarks somewhere
       // useful instead of a 404.
       ...["donate", "foster", "volunteer", "events"].flatMap((section) => [

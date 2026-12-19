@@ -3,6 +3,9 @@
 import * as React from "react";
 import { Check, Copy, Mail, Share2 } from "lucide-react";
 
+const SITE_ORIGIN =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://janicepetheaven.com";
+
 export function ShareButtons({
   title,
   slug,
@@ -11,10 +14,9 @@ export function ShareButtons({
   slug: string;
 }) {
   const [copied, setCopied] = React.useState(false);
-  const url =
-    typeof window !== "undefined"
-      ? new URL(slug, window.location.origin).toString()
-      : slug;
+  // Same absolute address on server and client. Reading window here left the
+  // server's bare "/blog/…" in the cached page's email link.
+  const url = new URL(slug, SITE_ORIGIN).toString();
 
   const onShare = async () => {
     if (typeof navigator !== "undefined" && navigator.share) {
